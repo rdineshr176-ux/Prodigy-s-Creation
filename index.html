@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Prodigy's Creation — We Engineer How Your Customers Feel</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<style>
+:root {
+  --bg: #07080B;
+  --ink: #F2F4F8;
+  --muted: #8C96A8;
+  --silver: #C8D4E6;
+  --clinic: #B8D4E8;
+  --gym: #E06338;
+  --student: #7AA2F7;
+  --line: rgba(242, 244, 248, 0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: var(--bg); color: var(--ink);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  overflow-x: hidden; -webkit-font-smoothing: antialiased;
+}
+#webgl-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; display: block; }
+.aperture-curtain {
+  position: fixed; inset: 0; background: #040508; z-index: 9999;
+  pointer-events: none; opacity: 0; transition: opacity 0.35s ease;
+}
+.aperture-curtain.cover { opacity: 1; }
+
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 36px; background: linear-gradient(180deg, rgba(7,8,11,0.88), transparent);
+}
+.brand { font-family: 'Instrument Serif', serif; font-size: 1.45rem; letter-spacing: 0.03em; color: var(--ink); text-decoration: none; }
+.top-nav { display: flex; gap: 18px; align-items: center; }
+.top-nav a {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; letter-spacing: 0.1em;
+  color: var(--muted); text-decoration: none; transition: color 0.2s;
+}
+.top-nav a:hover { color: var(--ink); }
+
+main { position: relative; z-index: 10; }
+section.beat {
+  min-height: 100vh; width: 100%; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; padding: 100px 6vw; text-align: center;
+}
+
+/* BEAT 0: THRESHOLD */
+.threshold-title {
+  font-family: 'Instrument Serif', serif; font-size: clamp(3.2rem, 8.2vw, 6.8rem);
+  font-weight: 400; letter-spacing: -0.02em; line-height: 1;
+}
+.threshold-sub { margin-top: 18px; color: var(--muted); max-width: 520px; line-height: 1.6; }
+.enter-row { margin-top: 32px; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.btn-silver {
+  padding: 13px 28px; background: var(--ink); color: #07080B; border: none;
+  font-weight: 700; font-size: 0.88rem; letter-spacing: 0.06em; cursor: pointer; transition: all 0.25s;
+}
+.btn-silver:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(200,212,230,0.28); }
+.btn-outline {
+  padding: 13px 24px; background: rgba(7,8,11,0.65); color: var(--ink);
+  border: 1px solid var(--line); font-size: 0.86rem; cursor: pointer; transition: border-color 0.2s;
+}
+.btn-outline:hover { border-color: var(--silver); }
+
+/* BEAT 1: DOUBLE-DOOR SPLIT (ZERO CENTER WHITE LINE) */
+.split-stage {
+  display: flex; gap: 0.34em; flex-wrap: wrap; justify-content: center;
+  font-size: clamp(2.1rem, 5.2vw, 4.4rem); font-weight: 700; letter-spacing: -0.025em;
+}
+.split-left, .split-right { display: inline-block; will-change: transform, opacity; transition: transform 0.1s linear; }
+.split-sub { margin-top: 22px; color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; letter-spacing: 0.1em; }
+
+/* BEAT 2: EMOTIONAL RESONANCE CORE */
+.beat2-head { font-size: clamp(2.4rem, 5.8vw, 4.8rem); line-height: 1.05; }
+.beat2-head .serif { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; color: var(--silver); }
+.triad-row { margin-top: 28px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.triad-btn {
+  padding: 10px 22px; background: rgba(7,8,11,0.75); border: 1px solid var(--line);
+  color: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: 0.78rem;
+  letter-spacing: 0.1em; cursor: pointer; transition: all 0.25s; backdrop-filter: blur(8px);
+}
+.triad-btn.active, .triad-btn:hover { border-color: var(--silver); background: rgba(200,212,230,0.14); }
+.triad-caption { margin-top: 16px; color: var(--muted); max-width: 520px; font-size: 0.94rem; }
+
+/* BEAT 3: 3-WAY CROSSROADS RAIL */
+#beat-3 { justify-content: flex-end; padding-bottom: 72px; }
+.crossroads-rail {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+  max-width: 1020px; width: 100%;
+}
+@media (max-width: 780px) { .crossroads-rail { grid-template-columns: 1fr; } }
+.door-card {
+  text-align: left; text-decoration: none; color: var(--ink);
+  background: rgba(10,12,18,0.84); border: 1px solid var(--line); padding: 24px;
+  backdrop-filter: blur(12px); transition: all 0.28s; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+}
+.door-card:hover { transform: translateY(-6px); }
+.door-card.c-clinic:hover { border-color: var(--clinic); box-shadow: 0 14px 36px rgba(184,212,232,0.16); }
+.door-card.c-gym:hover { border-color: var(--gym); box-shadow: 0 14px 36px rgba(224,99,56,0.2); }
+.door-card.c-student:hover { border-color: var(--student); box-shadow: 0 14px 36px rgba(122,162,247,0.2); }
+.door-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.1em; }
+.door-card h3 { font-family: 'Instrument Serif', serif; font-size: 1.95rem; font-weight: 400; }
+.door-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.55; }
+
+/* BEAT 4: BINARY CHOICE */
+.choice-title { font-family: 'Instrument Serif', serif; font-size: clamp(3rem, 7vw, 5.4rem); }
+.lag-banner {
+  display: none; position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 90;
+  background: #fff; color: #111; padding: 14px 24px; border: 2px solid #111; gap: 16px; align-items: center;
+}
+body.lag-mode { filter: grayscale(1) contrast(0.85); }
+body.lag-mode .lag-banner { display: flex; }
+</style>
+</head>
+<body>
+<div class="aperture-curtain" id="curtain"></div>
+<canvas id="webgl-canvas"></canvas>
+
+<header class="topbar">
+  <a href="#beat-0" class="brand">Prodigy's Creation</a>
+  <nav class="top-nav">
+    <a href="/clinic" class="nav-portal">CLINIC</a>
+    <a href="/gym" class="nav-portal">GYM</a>
+    <a href="/student" class="nav-portal">STUDENT</a>
+  </nav>
+</header>
+
+<main>
+  <section class="beat" id="beat-0">
+    <h1 class="threshold-title">Prodigy's Creation</h1>
+    <p class="threshold-sub">Bespoke 3D web architecture, kinetic typography, and human-centric psychology engineered for clinics, strength houses, and flagship engineering portfolios.</p>
+    <div class="enter-row">
+      <button class="btn-silver" onclick="document.querySelector('#beat-1').scrollIntoView({behavior:'smooth'})">Enter Studio</button>
+      <button class="btn-outline" onclick="document.querySelector('#beat-3').scrollIntoView({behavior:'smooth'})">Jump to 3 Worlds</button>
+    </div>
+  </section>
+
+  <section class="beat" id="beat-1">
+    <div class="split-stage">
+      <span class="split-left" id="splitL">Anyone can generate</span>
+      <span class="split-right" id="splitR">a website in 2026.</span>
+    </div>
+    <p class="split-sub">TEMPLATES CLONE LAYOUTS. THEY NEVER ENGINEER TRUST.</p>
+  </section>
+
+  <section class="beat" id="beat-2">
+    <h2 class="beat2-head">We engineer <span class="serif">how your customers feel.</span></h2>
+    <div class="triad-row">
+      <button class="triad-btn active" onclick="setTriad('relief', this)">RELIEF</button>
+      <button class="triad-btn" onclick="setTriad('drive', this)">DRIVE</button>
+      <button class="triad-btn" onclick="setTriad('clarity', this)">CLARITY</button>
+    </div>
+    <p class="triad-caption" id="triadCap">Clinics: lower patient cortisol in 3 seconds through unhurried typography and 0.1 Hz somatic rhythm.</p>
+  </section>
+
+  <section class="beat" id="beat-3">
+    <div style="margin-bottom:24px;">
+      <p style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:var(--silver);letter-spacing:0.12em;">CHOOSE A CORRIDOR TO ENTER</p>
+    </div>
+    <div class="crossroads-rail">
+      <a href="/clinic" class="door-card c-clinic nav-portal" onmouseenter="steerWing(-0.65)">
+        <div>
+          <span class="door-tag" style="color:var(--clinic);">WING 01 · -38° · CLINICS</span>
+          <h3 style="margin-top:8px;">Nila Medical Sanctuary</h3>
+          <p style="margin-top:8px;">60/30/10 Alabaster &amp; Champagne Gold, 0.1 Hz Somatic Astrolabe, 6 Hz Stereo Binaural audio, and Doctor-First care flow.</p>
+        </div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:var(--clinic);">ENTER SANCTUARY ↗</span>
+      </a>
+      <a href="/gym" class="door-card c-gym nav-portal" onmouseenter="steerWing(0)">
+        <div>
+          <span class="door-tag" style="color:var(--gym);">WING 02 · 0° · GYM OWNERS</span>
+          <h3 style="margin-top:8px;">VAJRA IRON</h3>
+          <p style="margin-top:8px;">Full 8-station 3D underground gym hall, live 3D Barbell Plate Loader, Anton wireframe hover, RAX pet, and 128 BPM pump audio.</p>
+        </div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:var(--gym);">STEP ONTO FLOOR ↗</span>
+      </a>
+      <a href="/student" class="door-card c-student nav-portal" onmouseenter="steerWing(0.65)">
+        <div>
+          <span class="door-tag" style="color:var(--student);">WING 03 · +38° · STUDENTS</span>
+          <h3 style="margin-top:8px;">PRODIGY // Systems</h3>
+          <p style="margin-top:8px;">Full 7-act engineering portfolio with 3D Precision Gyroscope, 6-project architecture vault, live Kali CLI sandbox, and recruiter dossier.</p>
+        </div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:var(--student);">LAUNCH PORTFOLIO ↗</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="beat" id="beat-4">
+    <h2 class="choice-title">Two choices.</h2>
+    <p class="threshold-sub">Commission an experience your market remembers — or blend into another generated template.</p>
+    <div class="enter-row">
+      <a href="https://wa.me/?text=Hi%20Prodigy's%20Creation%2C%20I%20want%20to%20commission%20a%20custom%203D%20website." target="_blank" rel="noopener" class="btn-silver" style="text-decoration:none;">Book an appointment</a>
+      <button class="btn-outline" onclick="document.body.classList.add('lag-mode')">Lag behind</button>
+    </div>
+  </section>
+</main>
+
+<div class="lag-banner">
+  <span style="font-family:'JetBrains Mono',monospace;font-size:0.8rem;">ENTROPY PREVIEW: GENERIC TEMPLATE MODE</span>
+  <button class="btn-silver" style="padding:8px 16px;" onclick="document.body.classList.remove('lag-mode')">Restore the craft</button>
+</div>
+
+<script>
+document.querySelectorAll('.nav-portal').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const href = a.getAttribute('href');
+    document.getElementById('curtain').classList.add('cover');
+    setTimeout(() => { window.location.href = href; }, 320);
+  });
+});
+
+// Three.js Crossroads Corridor + Emotional Core + 3 Diverging Wing Portals
+const canvas = document.getElementById('webgl-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x06070A);
+scene.fog = new THREE.FogExp2(0x06070A, 0.032);
+
+const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 120);
+camera.position.set(0, 1.8, 8);
+
+scene.add(new THREE.HemisphereLight(0x9FB4D6, 0x101218, 0.9));
+const pLight = new THREE.PointLight(0xB8D4E8, 2.0, 28);
+pLight.position.set(0, 3.2, -16); scene.add(pLight);
+
+// Obsidian Reflective Floor
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(40, 90),
+  new THREE.MeshStandardMaterial({ color: 0x0A0C12, metalness: 0.65, roughness: 0.25 })
+);
+floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -25); scene.add(floor);
+
+// Brutalist Corridor Ribs
+const ribMat = new THREE.MeshStandardMaterial({ color: 0x181C26, metalness: 0.4, roughness: 0.5 });
+for (let z = 2; z >= -26; z -= 4.5) {
+  [-4.2, 4.2].forEach(x => {
+    const col = new THREE.Mesh(new THREE.BoxGeometry(0.28, 5.2, 0.28), ribMat);
+    col.position.set(x, 2.6, z); scene.add(col);
+  });
+  const top = new THREE.Mesh(new THREE.BoxGeometry(8.7, 0.22, 0.28), ribMat);
+  top.position.set(0, 5.2, z); scene.add(top);
+}
+
+// Beat 2: 3D Emotional Resonance Core (z = -16)
+const coreMat = new THREE.MeshStandardMaterial({ color: 0xB8D4E8, wireframe: true, emissive: 0x2B4C7E, emissiveIntensity: 0.7 });
+const resCore = new THREE.Mesh(new THREE.IcosahedronGeometry(1.15, 2), coreMat);
+resCore.position.set(0, 2.1, -16); scene.add(resCore);
+
+// Beat 3: Three Diverging Glowing Portal Arches (-38 deg Clinic, 0 deg Gym, +38 deg Student)
+const portalDefs = [
+  { x: -6.2, z: -33, ry: 0.52, color: 0xB8D4E8 },
+  { x:  0.0, z: -35, ry: 0.0,  color: 0xE06338 },
+  { x:  6.2, z: -33, ry: -0.52, color: 0x7AA2F7 }
+];
+portalDefs.forEach(d => {
+  const g = new THREE.Group();
+  g.position.set(d.x, 0, d.z); g.rotation.y = d.ry;
+  const glowMat = new THREE.MeshBasicMaterial({ color: d.color });
+  const l = new THREE.Mesh(new THREE.BoxGeometry(0.16, 4.2, 0.16), glowMat); l.position.set(-1.35, 2.1, 0); g.add(l);
+  const r = new THREE.Mesh(new THREE.BoxGeometry(0.16, 4.2, 0.16), glowMat); r.position.set(1.35, 2.1, 0); g.add(r);
+  const t = new THREE.Mesh(new THREE.BoxGeometry(2.86, 0.16, 0.16), glowMat); t.position.set(0, 4.2, 0); g.add(t);
+  scene.add(g);
+});
+
+let wingYaw = 0;
+window.steerWing = function(yaw) { wingYaw = yaw; };
+
+const TRIADS = {
+  relief:  { col: 0xB8D4E8, cap: 'Clinics: lower patient cortisol in 3 seconds through unhurried typography and 0.1 Hz somatic rhythm.' },
+  drive:   { col: 0xE06338, cap: 'Gyms: drop lifters straight onto an iron floor with tactile 3D equipment, weight physics, and 128 BPM energy.' },
+  clarity: { col: 0x7AA2F7, cap: 'Students: prove systems engineering depth via interactive architecture vaults, benchmarks, and a live CLI.' }
+};
+window.setTriad = function(k, btn) {
+  document.querySelectorAll('.triad-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('triadCap').textContent = TRIADS[k].cap;
+  coreMat.color.setHex(TRIADS[k].col);
+  pLight.color.setHex(TRIADS[k].col);
+};
+
+let scrollP = 0;
+window.addEventListener('scroll', () => {
+  const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  scrollP = Math.min(1, Math.max(0, window.scrollY / max));
+  // Beat 1 Double-Door Typography Split
+  const splitProgress = Math.max(0, Math.min(1, (scrollP - 0.16) / 0.16));
+  document.getElementById('splitL').style.transform = 'translateX(' + (-splitProgress * 120) + 'px)';
+  document.getElementById('splitR').style.transform = 'translateX(' + (splitProgress * 120) + 'px)';
+  if (scrollP < 0.56 || scrollP > 0.86) wingYaw = 0; // strict scroll-window gating
+});
+
+const camPos = new THREE.Vector3(0, 1.8, 8);
+const camLook = new THREE.Vector3(0, 1.8, -10);
+const tPos = new THREE.Vector3();
+const tLook = new THREE.Vector3();
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  resCore.rotation.y = t * 0.4; resCore.rotation.x = t * 0.25;
+  const z = 8 - scrollP * 34;
+  tPos.set(wingYaw * 2.5, 1.9, z);
+  tLook.set(wingYaw * 8.5, 1.95, z - 14);
+  camPos.lerp(tPos, 0.075);
+  camLook.lerp(tLook, 0.085);
+  camera.position.copy(camPos);
+  camera.lookAt(camLook);
+  renderer.render(scene, camera);
+}
+animate();
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>
