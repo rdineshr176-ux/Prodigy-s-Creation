@@ -1,58 +1,44 @@
-# Prodigy's Creation — Vercel-Ready 3D Web Suite
+# Prodigy's Creation — Dual-Platform (Desktop + Dedicated Mobile) Vercel Suite
 
 > **"Anyone can generate a website in 2026. We engineer how your customers feel."**
 
-This package is pre-configured for **zero-config Vercel deployment** with clean URLs (`/`, `/clinic`, `/gym`, `/student`), security headers, a custom `404.html`, and zero build-step overhead.
+This production-ready Vercel bundle serves **two purpose-built experiences automatically**:
+- **Desktop visitors** receive the full widescreen 3D suite (`/`, `/clinic`, `/gym`, `/student`).
+- **Mobile visitors** are automatically routed — via both **Vercel Edge User-Agent rewrites** in `vercel.json` AND a **zero-flicker viewport detector** — to dedicated 9:16 portrait-engineered mobile worlds (`/m`, `/m/clinic`, `/m/gym`, `/m/student`).
 
 ---
 
-## Vercel Project Structure
+## Project Structure
 
 ```text
 .
-├── index.html          # Route: /          (Prodigy's Creation Crossroads Hub)
-├── 404.html            # Custom branded 404 page
+├── index.html          # Desktop Hub (/)
+├── 404.html            # Branded 404 fallback
 ├── favicon.svg         # Vector monogram favicon
-├── robots.txt          # Search engine crawler config
-├── vercel.json         # Clean URLs, rewrites & HTTP security headers
-├── package.json        # Local dev & Vercel CLI scripts
-├── .gitignore          # Ignores .vercel, node_modules, OS artifacts
-├── README.md           # Deployment & architecture guide
+├── robots.txt          # Crawler rules
+├── vercel.json         # Edge Mobile UA rewrites + clean URLs + security headers
+├── package.json        # Dev & deploy scripts
+├── .gitignore
+├── README.md
 ├── SKILL.md            # Reusable Luxury 3D Web Engineering Playbook
-├── WHAT_IS.md          # Complete system-by-system encyclopedia
-└── worlds/
-    ├── clinic.html     # Route: /clinic    (Nila Medical Sanctuary)
-    ├── gym.html        # Route: /gym       (VAJRA IRON Underground Strength House)
-    └── student.html    # Route: /student   (PRODIGY // 7-Act Systems Portfolio)
+├── WHAT_IS.md          # Complete System Encyclopedia
+├── worlds/             # Dedicated Desktop Worlds
+│   ├── clinic.html     # /clinic
+│   ├── gym.html        # /gym
+│   └── student.html    # /student
+└── m/                  # Dedicated Mobile Worlds (9:16 Portrait + Touch-Scrub + Thumb Dock)
+    ├── index.html      # /m
+    ├── clinic.html     # /m/clinic
+    ├── gym.html        # /m/gym
+    └── student.html    # /m/student
 ```
 
 ---
 
-## Deploy to Vercel (3 Ways)
-
-### Option 1 — GitHub + Vercel Dashboard (Recommended)
-1. Unzip this archive directly into your repository root (so `index.html` and `vercel.json` sit at the top level).
-2. Push to GitHub:
+## Deploy to Vercel
+1. Extract this ZIP directly into your repository root (so `index.html` and `vercel.json` are at the top level).
+2. Import into [Vercel](https://vercel.com/new) with **Framework Preset: `Other`**, empty Build Command, Output Directory `.`, and click **Deploy** — or run:
    ```bash
-   git init
-   git add .
-   git commit -m "Initial Prodigy's Creation Vercel deploy"
-   git push -u origin main
+   npx vercel --prod
    ```
-3. In [Vercel](https://vercel.com/new), import the repository:
-   - **Framework Preset:** `Other`
-   - **Build Command:** *(leave empty — static zero-build)*
-   - **Output Directory:** `.` *(or leave default)*
-4. Click **Deploy**. Your live routes will be `/`, `/clinic`, `/gym`, and `/student`.
-
-### Option 2 — Vercel CLI (One Command)
-```bash
-npm i -g vercel
-vercel --prod
-```
-
-### Option 3 — Local Preview Before Deploying
-Use Vercel's local dev server so clean-URL rewrites (`/clinic`, `/gym`, `/student`) work identically to production:
-```bash
-npx vercel dev
-```
+3. To preview the Desktop site on a phone, append `?view=desktop` (or tap **DESKTOP ↗** in the mobile header).

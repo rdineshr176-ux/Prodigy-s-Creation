@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="description" content="Mobile-native 3D web showcase featuring Nila Medical Sanctuary, VAJRA IRON Gym, and PRODIGY Systems Portfolio." />
+<meta property="og:title" content="Prodigy's Creation — Mobile 3D Studio" />
+<meta property="og:description" content="Mobile-native 3D web showcase featuring Nila Medical Sanctuary, VAJRA IRON Gym, and PRODIGY Systems Portfolio." />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<script>(function(){try{var q=new URLSearchParams(location.search);if(q.get('view')==='mobile'){sessionStorage.setItem('pc_view','mobile');return;}if(sessionStorage.getItem('pc_view')==='mobile')return;var isMob=/Mobi|Android|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)||(navigator.maxTouchPoints>0&&window.innerWidth<=820);if(!isMob){location.replace('/'+location.search+location.hash);}}catch(e){}})();</script>
+<meta name="theme-color" content="#07080B" />
+<title>Prodigy's Creation — Mobile Studio</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<style>
+:root {
+  --bg: #07080B; --ink: #F2F4F8; --muted: #939DB0; --silver: #C8D4E6;
+  --clinic: #B8D4E8; --gym: #E06338; --student: #7AA2F7;
+  --line: rgba(242,244,248,0.14); --safe-b: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  background: var(--bg); color: var(--ink); font-family: 'Space Grotesk', system-ui, sans-serif;
+  overflow-x: clip; max-width: 100vw; -webkit-font-smoothing: antialiased;
+}
+#webgl-canvas { position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 1; display: block; }
+.curtain { position: fixed; inset: 0; background: #040508; z-index: 9999; pointer-events: none; opacity: 1; transition: opacity 0.35s; }
+.curtain.clear { opacity: 0; }
+
+.appbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px; background: linear-gradient(180deg, rgba(7,8,11,0.92), rgba(7,8,11,0));
+  backdrop-filter: blur(8px);
+}
+.brand { font-family: 'Instrument Serif', serif; font-size: 1.3rem; color: var(--ink); text-decoration: none; }
+.desk-switch {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; color: var(--muted);
+  text-decoration: none; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px;
+}
+
+main { position: relative; z-index: 10; }
+section.beat {
+  min-height: 100svh; padding: 84px 18px 96px;
+  display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+}
+.title { font-family: 'Instrument Serif', serif; font-size: clamp(2.8rem, 12vw, 4.2rem); font-weight: 400; line-height: 0.98; }
+.sub { margin-top: 14px; color: var(--muted); font-size: 0.95rem; line-height: 1.55; max-width: 340px; }
+.btn-stack { margin-top: 26px; display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 320px; }
+.btn-primary {
+  padding: 14px 20px; min-height: 48px; background: var(--ink); color: #07080B;
+  font-weight: 700; font-size: 0.92rem; border: none; cursor: pointer; text-decoration: none;
+  display: flex; align-items: center; justify-content: center;
+}
+.btn-ghost {
+  padding: 14px 20px; min-height: 48px; background: rgba(7,8,11,0.72); color: var(--ink);
+  border: 1px solid var(--line); font-size: 0.9rem; cursor: pointer;
+}
+
+/* BEAT 1: DOUBLE-DOOR SPLIT (MOBILE TUNED) */
+.split-wrap { font-size: clamp(1.9rem, 8.2vw, 2.8rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+.split-l, .split-r { display: block; will-change: transform; }
+.kicker { margin-top: 18px; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--muted); letter-spacing: 0.1em; }
+
+/* BEAT 2: EMOTIONAL CORE */
+.b2-title { font-size: clamp(2rem, 8.6vw, 3rem); line-height: 1.08; }
+.b2-title em { font-family: 'Instrument Serif', serif; font-weight: 400; color: var(--silver); }
+.triad { margin-top: 22px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 340px; }
+.triad button {
+  padding: 11px 6px; background: rgba(7,8,11,0.78); border: 1px solid var(--line);
+  color: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; letter-spacing: 0.08em;
+}
+.triad button.active { border-color: var(--silver); background: rgba(200,212,230,0.16); }
+
+/* BEAT 3: 3 WORLDS STACK */
+.world-stack { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 380px; text-align: left; }
+.w-card {
+  text-decoration: none; color: var(--ink); background: rgba(10,12,18,0.88);
+  border: 1px solid var(--line); padding: 18px; backdrop-filter: blur(12px);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.w-card.c-clinic { border-left: 3px solid var(--clinic); }
+.w-card.c-gym { border-left: 3px solid var(--gym); }
+.w-card.c-student { border-left: 3px solid var(--student); }
+.w-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; letter-spacing: 0.08em; }
+.w-card h3 { font-family: 'Instrument Serif', serif; font-size: 1.65rem; font-weight: 400; }
+.w-card p { font-size: 0.84rem; color: var(--muted); line-height: 1.48; }
+
+.lag-bar {
+  display: none; position: fixed; top: 64px; left: 14px; right: 14px; z-index: 90;
+  background: #fff; color: #111; padding: 12px 14px; justify-content: space-between; align-items: center;
+}
+body.lag-mode { filter: grayscale(1) contrast(0.85); }
+body.lag-mode .lag-bar { display: flex; }
+
+/* BOTTOM THUMB DOCK */
+.dock {
+  position: fixed; bottom: calc(12px + var(--safe-b)); left: 12px; right: 12px; z-index: 60;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 5px;
+  background: rgba(10,12,18,0.92); border: 1px solid var(--line); border-radius: 16px;
+  backdrop-filter: blur(14px);
+}
+.dock a {
+  padding: 10px 4px; text-align: center; text-decoration: none; border-radius: 11px;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.06em; color: var(--muted);
+}
+.dock a.active { background: var(--ink); color: #07080B; font-weight: 700; }
+
+/* AUDIT FIXES: 44px TAP TARGETS + REDUCED MOTION + MOBILE BACK BUTTON */
+.portal-pill a, .dock a { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.rax-toggle { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+#waLink, #waClinic { min-height: 44px; display: inline-flex; align-items: center; padding: 6px 10px; }
+.mob-return-btn {
+  display: none; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+  padding: 8px 12px; min-height: 40px; border: 1px solid rgba(255,255,255,0.22);
+  color: inherit; text-decoration: none; align-items: center;
+}
+.mob-return-btn.show { display: inline-flex; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+
+</style>
+</head>
+<body>
+<div class="curtain" id="curtain"></div>
+<canvas id="webgl-canvas"></canvas>
+
+<header class="appbar">
+  <a href="/m" class="brand">Prodigy's Creation</a>
+  <a href="/?view=desktop" class="desk-switch">DESKTOP ↗</a>
+</header>
+
+<div class="lag-bar">
+  <span style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;">GENERIC TEMPLATE MODE</span>
+  <button class="btn-primary" style="padding:7px 12px;min-height:34px;font-size:0.76rem;" onclick="document.body.classList.remove('lag-mode')">Restore</button>
+</div>
+
+<main>
+  <section class="beat" id="b0">
+    <h1 class="title">Prodigy's<br/>Creation</h1>
+    <p class="sub">Bespoke 3D web architecture, kinetic typography, and human-centric psychology — engineered natively for mobile and desktop.</p>
+    <div class="btn-stack">
+      <button class="btn-primary" onclick="document.querySelector('#b1').scrollIntoView({behavior:'smooth'})">Enter Studio</button>
+      <button class="btn-ghost" onclick="document.querySelector('#b3').scrollIntoView({behavior:'smooth'})">Explore 3 Worlds</button>
+    </div>
+  </section>
+
+  <section class="beat" id="b1">
+    <div class="split-wrap">
+      <span class="split-l" id="splitL">Anyone can generate</span>
+      <span class="split-r" id="splitR">a website in 2026.</span>
+    </div>
+    <p class="kicker">TEMPLATES CLONE LAYOUTS. NEVER TRUST.</p>
+  </section>
+
+  <section class="beat" id="b2">
+    <h2 class="b2-title">We engineer<br/><em>how your customers feel.</em></h2>
+    <div class="triad">
+      <button class="active" onclick="setTriad('relief', this)">RELIEF</button>
+      <button onclick="setTriad('drive', this)">DRIVE</button>
+      <button onclick="setTriad('clarity', this)">CLARITY</button>
+    </div>
+    <p class="sub" id="triadCap">Clinics: lower patient cortisol in 3 seconds through unhurried typography and 0.1 Hz somatic rhythm.</p>
+  </section>
+
+  <section class="beat" id="b3">
+    <p class="kicker" style="margin-top:0;margin-bottom:14px;color:var(--silver);">TAP A CORRIDOR TO ENTER</p>
+    <div class="world-stack">
+      <a href="/m/clinic" class="w-card c-clinic nav-go">
+        <span class="w-tag" style="color:var(--clinic);">WING 01 · CLINICS</span>
+        <h3>Nila Medical Sanctuary</h3>
+        <p>0.1 Hz Somatic Astrolabe, 6 Hz Stereo Binaural audio, 10s breath sync, and Doctor-First booking.</p>
+      </a>
+      <a href="/m/gym" class="w-card c-gym nav-go">
+        <span class="w-tag" style="color:var(--gym);">WING 02 · GYM OWNERS</span>
+        <h3>VAJRA IRON</h3>
+        <p>Full 8-station 3D underground gym, Live Barbell Plate Loader, Anton wireframe touch-scrub, RAX pet &amp; 128 BPM pump.</p>
+      </a>
+      <a href="/m/student" class="w-card c-student nav-go">
+        <span class="w-tag" style="color:var(--student);">WING 03 · STUDENTS</span>
+        <h3>PRODIGY // Systems</h3>
+        <p>7-act engineering portfolio with 3D Gyroscope, 6-project architecture vault, live Kali CLI, and recruiter dossier.</p>
+      </a>
+    </div>
+  </section>
+
+  <section class="beat" id="b4" style="padding-bottom:120px;">
+    <h2 class="title">Two choices.</h2>
+    <p class="sub">Commission an experience your market remembers — or blend into another generated template.</p>
+    <div class="btn-stack">
+      <a href="https://wa.me/919361905070?text=Hi%20Prodigy's%20Creation%2C%20I%20want%20to%20commission%20a%20custom%203D%20website." target="_blank" rel="noopener" class="btn-primary">Book an appointment</a>
+      <button class="btn-ghost" onclick="document.body.classList.add('lag-mode')">Lag behind</button>
+    </div>
+  </section>
+</main>
+
+<nav class="dock" aria-label="Worlds">
+  <a href="/m" class="active">HUB</a>
+  <a href="/m/clinic" class="nav-go">CLINIC</a>
+  <a href="/m/gym" class="nav-go">GYM</a>
+  <a href="/m/student" class="nav-go">STUDENT</a>
+</nav>
+
+<script>
+function _cc(){document.getElementById('curtain').classList.add('clear');}
+window.addEventListener('load',()=>requestAnimationFrame(_cc));
+window.addEventListener('pageshow',_cc);
+document.querySelectorAll('.nav-go').forEach(a=>{
+  a.addEventListener('click',e=>{e.preventDefault();const h=a.getAttribute('href');document.getElementById('curtain').classList.remove('clear');setTimeout(()=>{location.href=h;},260);});
+});
+
+const canvas=document.getElementById('webgl-canvas');
+if(typeof THREE!=='undefined'&&canvas){try{
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
+renderer.setSize(window.innerWidth,window.innerHeight);
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x06070A);
+scene.fog=new THREE.FogExp2(0x06070A,0.032);
+const camera=new THREE.PerspectiveCamera(64,window.innerWidth/window.innerHeight,0.1,110);
+camera.position.set(0,1.8,8);
+
+scene.add(new THREE.HemisphereLight(0x9FB4D6,0x101218,0.95));
+const pLight=new THREE.PointLight(0xB8D4E8,2.0,26);
+pLight.position.set(0,3.2,-16); scene.add(pLight);
+
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(36,86),new THREE.MeshStandardMaterial({color:0x0A0C12,metalness:0.6,roughness:0.28}));
+floor.rotation.x=-Math.PI/2; floor.position.set(0,0,-24); scene.add(floor);
+
+const ribMat=new THREE.MeshStandardMaterial({color:0x181C26,metalness:0.4,roughness:0.5});
+for(let z=2;z>=-26;z-=4.5){
+  [-3.8,3.8].forEach(x=>{const c=new THREE.Mesh(new THREE.BoxGeometry(0.26,5.2,0.26),ribMat);c.position.set(x,2.6,z);scene.add(c);});
+  const t=new THREE.Mesh(new THREE.BoxGeometry(7.9,0.22,0.26),ribMat);t.position.set(0,5.2,z);scene.add(t);
+}
+
+const coreMat=new THREE.MeshStandardMaterial({color:0xB8D4E8,wireframe:true,emissive:0x2B4C7E,emissiveIntensity:0.75});
+const resCore=new THREE.Mesh(new THREE.IcosahedronGeometry(1.05,2),coreMat);
+resCore.position.set(0,2.1,-16); scene.add(resCore);
+
+[{x:-4.6,z:-33,ry:0.45,c:0xB8D4E8},{x:0,z:-35,ry:0,c:0xE06338},{x:4.6,z:-33,ry:-0.45,c:0x7AA2F7}].forEach(d=>{
+  const g=new THREE.Group(); g.position.set(d.x,0,d.z); g.rotation.y=d.ry;
+  const gm=new THREE.MeshBasicMaterial({color:d.c});
+  const l=new THREE.Mesh(new THREE.BoxGeometry(0.14,4.0,0.14),gm);l.position.set(-1.15,2,0);g.add(l);
+  const r=new THREE.Mesh(new THREE.BoxGeometry(0.14,4.0,0.14),gm);r.position.set(1.15,2,0);g.add(r);
+  const t=new THREE.Mesh(new THREE.BoxGeometry(2.44,0.14,0.14),gm);t.position.set(0,4,0);g.add(t);
+  scene.add(g);
+});
+
+const TRIADS={
+  relief:{col:0xB8D4E8,cap:'Clinics: lower patient cortisol in 3 seconds through unhurried typography and 0.1 Hz somatic rhythm.'},
+  drive:{col:0xE06338,cap:'Gyms: drop lifters straight onto an iron floor with tactile 3D equipment, weight physics, and 128 BPM energy.'},
+  clarity:{col:0x7AA2F7,cap:'Students: prove systems engineering depth via interactive architecture vaults, benchmarks, and a live CLI.'}
+};
+window.setTriad=function(k,btn){
+  document.querySelectorAll('.triad button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('triadCap').textContent=TRIADS[k].cap;
+  coreMat.color.setHex(TRIADS[k].col); pLight.color.setHex(TRIADS[k].col);
+};
+
+let scrollP=0;
+window.addEventListener('scroll',()=>{
+  const max=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+  scrollP=Math.min(1,Math.max(0,window.scrollY/max));
+  const sp=Math.max(0,Math.min(1,(scrollP-0.16)/0.16));
+  document.getElementById('splitL').style.transform='translateX('+(-sp*48)+'px)';
+  document.getElementById('splitR').style.transform='translateX('+(sp*48)+'px)';
+},{passive:true});
+
+const clock=new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  const t=clock.getElapsedTime();
+  resCore.rotation.y=t*0.4; resCore.rotation.x=t*0.25;
+  const z=8-scrollP*34;
+  camera.position.z+=(z-camera.position.z)*0.08;
+  camera.lookAt(0,1.85,camera.position.z-14);
+  renderer.render(scene,camera);
+}
+animate();
+window.addEventListener('resize',()=>{
+  camera.aspect=window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+});
+
+}catch(e){console.warn('3D fallback active:',e);}}
+</script>
+</body>
+</html>

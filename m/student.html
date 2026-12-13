@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="description" content="Mobile-native 7-act systems and cybersecurity engineering portfolio." />
+<meta property="og:title" content="PRODIGY // Mobile Systems Portfolio" />
+<meta property="og:description" content="Mobile-native 7-act systems and cybersecurity engineering portfolio." />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<script>(function(){try{var q=new URLSearchParams(location.search);if(q.get('view')==='mobile'){sessionStorage.setItem('pc_view','mobile');return;}if(sessionStorage.getItem('pc_view')==='mobile')return;var isMob=/Mobi|Android|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)||(navigator.maxTouchPoints>0&&window.innerWidth<=820);if(!isMob){location.replace('/student'+location.search+location.hash);}}catch(e){}})();</script>
+<meta name="theme-color" content="#07090F" />
+<title>PRODIGY // Mobile Systems Portfolio</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<style>
+:root {
+  --bg: #07090F;
+  --surface: #0F1420;
+  --surface-2: #151C2C;
+  --ink: #EEF2FF;
+  --muted: #8E9BB5;
+  --accent: #7AA2F7;
+  --cyan: #38BDF8;
+  --emerald: #34D399;
+  --line: rgba(122, 162, 247, 0.16);
+  --accent-line: rgba(122, 162, 247, 0.45);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: var(--bg); color: var(--ink);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  overflow-x: hidden; -webkit-font-smoothing: antialiased;
+}
+#webgl-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; display: block; }
+.aperture-curtain {
+  position: fixed; inset: 0; background: #04060A; z-index: 9999;
+  pointer-events: none; opacity: 1; transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.aperture-curtain.clear { opacity: 0; }
+
+/* TOPBAR */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 15px 32px;
+  background: linear-gradient(180deg, rgba(7,9,15,0.92) 0%, rgba(7,9,15,0) 100%);
+  backdrop-filter: blur(8px);
+}
+.brand {
+  font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.95rem;
+  letter-spacing: 0.12em; color: var(--ink); text-decoration: none; display: flex; align-items: center; gap: 10px;
+}
+.brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+.nav-links { display: flex; gap: 18px; align-items: center; }
+.nav-link {
+  color: var(--muted); text-decoration: none; font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.2s;
+}
+.nav-link:hover, .nav-link.active { color: var(--cyan); }
+.audio-btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px;
+  border: 1px solid var(--accent-line); background: rgba(15,20,32,0.82); color: var(--ink);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; cursor: pointer; transition: all 0.2s;
+}
+.audio-btn:hover, .audio-btn.on { border-color: var(--cyan); background: rgba(56,189,248,0.14); color: var(--cyan); }
+
+/* RIGHT CHAPTER RAIL */
+.chapter-rail {
+  position: fixed; right: 20px; top: 50%; transform: translateY(-50%); z-index: 45;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.chapter-readout { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--accent); writing-mode: vertical-rl; letter-spacing: 0.14em; }
+.c-dot { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--muted); background: transparent; cursor: pointer; transition: all 0.22s; }
+.c-dot.active { background: var(--cyan); border-color: var(--cyan); transform: scale(1.35); box-shadow: 0 0 10px var(--cyan); }
+
+/* LAYOUT */
+main { position: relative; z-index: 10; }
+section.act {
+  min-height: 100vh; width: 100%; max-width: 1180px; margin: 0 auto;
+  padding: 112px 32px 84px; display: flex; flex-direction: column; justify-content: center;
+}
+.act-kicker {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--cyan);
+  letter-spacing: 0.12em; margin-bottom: 14px; display: flex; align-items: center; gap: 10px;
+}
+.act-kicker::before { content: ''; width: 22px; height: 1px; background: var(--cyan); display: inline-block; }
+.act-title { font-size: clamp(2.1rem, 4.4vw, 3.4rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1.08; margin-bottom: 16px; }
+.act-lead { font-size: 1.02rem; color: var(--muted); max-width: 660px; line-height: 1.65; margin-bottom: 34px; }
+
+/* ACT 1: HERO + KINETIC OVERLAY + SYSTEMS MODE */
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px;
+  border: 1px solid var(--line); background: rgba(15,20,32,0.78);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; color: var(--emerald);
+  width: fit-content; margin-bottom: 22px; backdrop-filter: blur(8px);
+}
+.hero-badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); display: inline-block; }
+.hero-frame {
+  position: relative; padding: 26px 30px 28px;
+  border-top: 1px solid var(--accent-line); border-bottom: 1px solid var(--accent-line);
+  background: radial-gradient(560px circle at var(--mx, 50%) var(--my, 50%), rgba(122,162,247,0.14), rgba(7,9,15,0.6) 65%);
+  backdrop-filter: blur(5px); max-width: 900px;
+}
+.hero-title {
+  font-size: clamp(2.8rem, 7.2vw, 6.1rem); font-weight: 700; line-height: 0.98;
+  letter-spacing: -0.03em; cursor: crosshair; user-select: none;
+}
+.hero-line { display: block; }
+.k-char { display: inline-block; position: relative; }
+.k-char.space { width: 0.28em; }
+.k-fg {
+  display: inline-block; position: relative; z-index: 2; color: var(--ink);
+  transform: translate3d(0, var(--ly, 0px), 0); transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.k-ghost {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none; color: transparent;
+  -webkit-text-stroke: 1.3px var(--cyan); opacity: var(--go, 0.25);
+  transform: translate3d(var(--gx, 3px), calc(var(--ly, 0px) + var(--gy, 3px)), 0);
+  transition: transform 0.16s ease-out, opacity 0.16s;
+}
+.mode-bar { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.mode-btn {
+  padding: 10px 18px; background: rgba(15,20,32,0.85); border: 1px solid var(--line);
+  color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 0.74rem;
+  letter-spacing: 0.08em; cursor: pointer; transition: all 0.22s;
+}
+.mode-btn:hover, .mode-btn.active { border-color: var(--cyan); color: var(--ink); background: rgba(56,189,248,0.14); }
+.mode-telemetry {
+  margin-top: 16px; max-width: 680px; padding: 14px 18px;
+  background: rgba(15,20,32,0.78); border-left: 2px solid var(--cyan);
+  font-size: 0.94rem; color: #D2DCF5; line-height: 1.55; backdrop-filter: blur(8px);
+}
+.hero-cta-row { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; }
+.btn-primary {
+  padding: 13px 24px; background: var(--accent); color: #07090F; font-weight: 700;
+  font-size: 0.88rem; letter-spacing: 0.04em; border: none; cursor: pointer; transition: all 0.2s;
+}
+.btn-primary:hover { background: var(--cyan); transform: translateY(-2px); box-shadow: 0 10px 26px rgba(56,189,248,0.3); }
+.btn-secondary {
+  padding: 13px 22px; background: rgba(15,20,32,0.82); color: var(--ink);
+  border: 1px solid var(--line); font-size: 0.88rem; cursor: pointer; transition: all 0.2s;
+}
+.btn-secondary:hover { border-color: var(--accent); color: var(--cyan); }
+
+/* ACT 2: 4-PILLAR CAPABILITIES MATRIX */
+.cap-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+@media (max-width: 820px) { .cap-grid { grid-template-columns: 1fr; } }
+.cap-panel {
+  background: rgba(15,20,32,0.86); border: 1px solid var(--line); padding: 26px;
+  backdrop-filter: blur(10px); transition: border-color 0.25s, transform 0.25s;
+}
+.cap-panel:hover { border-color: var(--accent-line); transform: translateY(-3px); }
+.cap-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+.cap-head h3 { font-size: 1.25rem; font-weight: 700; }
+.cap-code { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--cyan); }
+.cap-desc { font-size: 0.92rem; color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.tag {
+  padding: 4px 10px; background: rgba(122,162,247,0.09); border: 1px solid var(--line);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: #C9D8FF;
+}
+
+/* ACT 3: DEEP PROJECT VAULT (6 FILTERABLE CASE STUDIES + ARCHITECTURE DRAWER) */
+.filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.filter-btn {
+  padding: 8px 16px; background: rgba(15,20,32,0.85); border: 1px solid var(--line);
+  color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; cursor: pointer; transition: all 0.2s;
+}
+.filter-btn.active, .filter-btn:hover { border-color: var(--cyan); color: var(--ink); background: rgba(56,189,248,0.14); }
+.vault-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+@media (max-width: 980px) { .vault-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .vault-grid { grid-template-columns: 1fr; } }
+.proj-card {
+  background: rgba(15,20,32,0.88); border: 1px solid var(--line); padding: 22px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+  backdrop-filter: blur(10px); transition: border-color 0.22s, transform 0.22s; cursor: pointer;
+}
+.proj-card:hover { border-color: var(--cyan); transform: translateY(-4px); }
+.proj-cat { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--cyan); letter-spacing: 0.08em; }
+.proj-card h3 { font-size: 1.2rem; font-weight: 700; margin-top: 6px; }
+.proj-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.55; }
+.proj-metric {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; color: var(--emerald);
+  padding-top: 12px; border-top: 1px solid var(--line); display: flex; justify-content: space-between;
+}
+
+/* ARCHITECTURE MODAL DRAWER */
+.drawer-backdrop {
+  position: fixed; inset: 0; background: rgba(4,6,10,0.82); z-index: 90;
+  display: none; align-items: center; justify-content: center; padding: 24px; backdrop-filter: blur(8px);
+}
+.drawer-backdrop.open { display: flex; }
+.drawer {
+  background: var(--surface); border: 1px solid var(--accent-line); max-width: 780px; width: 100%;
+  max-height: 88vh; overflow-y: auto; padding: 30px; position: relative;
+}
+.drawer-close {
+  position: absolute; top: 18px; right: 20px; background: none; border: 1px solid var(--line);
+  color: var(--ink); padding: 5px 12px; font-family: 'JetBrains Mono', monospace; cursor: pointer;
+}
+.drawer pre {
+  background: #06080D; border: 1px solid var(--line); padding: 16px; overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: var(--cyan); line-height: 1.55; margin: 16px 0;
+}
+
+/* ACT 4: LIVE INTERACTIVE TERMINAL SANDBOX */
+.term-window {
+  background: rgba(8,11,18,0.94); border: 1px solid var(--accent-line);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.65); overflow: hidden; backdrop-filter: blur(12px);
+}
+.term-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 16px; background: var(--surface-2); border-bottom: 1px solid var(--line);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: var(--muted);
+}
+.term-dots { display: flex; gap: 6px; }
+.term-dots span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.term-output {
+  padding: 20px; height: 290px; overflow-y: auto;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; line-height: 1.65; color: #D5E2FF;
+}
+.term-line { margin-bottom: 6px; white-space: pre-wrap; }
+.term-cmd { color: var(--emerald); }
+.term-input-row {
+  display: flex; align-items: center; gap: 10px; padding: 12px 18px;
+  border-top: 1px solid var(--line); background: #06080D;
+}
+.term-prompt { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; color: var(--emerald); white-space: nowrap; }
+.term-input {
+  flex: 1; background: transparent; border: none; color: var(--ink);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; outline: none;
+}
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.cmd-chip {
+  padding: 6px 12px; background: rgba(15,20,32,0.86); border: 1px solid var(--line);
+  color: var(--cyan); font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; cursor: pointer;
+}
+.cmd-chip:hover { border-color: var(--cyan); background: rgba(56,189,248,0.14); }
+
+/* ACT 5: BENCHMARKS, CTF & HARDWARE LAB */
+.bench-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; }
+@media (max-width: 860px) { .bench-grid { grid-template-columns: 1fr; } }
+.panel-box {
+  background: rgba(15,20,32,0.88); border: 1px solid var(--line); padding: 26px; backdrop-filter: blur(10px);
+}
+.panel-box h3 { font-size: 1.15rem; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+.bar-row { margin-bottom: 14px; }
+.bar-meta { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; margin-bottom: 5px; }
+.bar-track { height: 7px; background: rgba(255,255,255,0.06); overflow: hidden; }
+.bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--cyan)); }
+.ctf-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.ctf-list li {
+  padding: 10px 12px; background: rgba(255,255,255,0.025); border-left: 2px solid var(--emerald);
+  font-size: 0.88rem; display: flex; justify-content: space-between; gap: 10px;
+}
+.ctf-list span { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--emerald); }
+
+/* ACT 6: TIMELINE */
+.timeline { border-left: 1px solid var(--accent-line); padding-left: 26px; display: flex; flex-direction: column; gap: 22px; }
+.tl-item { position: relative; background: rgba(15,20,32,0.82); border: 1px solid var(--line); padding: 20px 24px; backdrop-filter: blur(8px); }
+.tl-item::before {
+  content: ''; position: absolute; left: -32px; top: 24px; width: 11px; height: 11px;
+  border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan);
+}
+.tl-date { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: var(--cyan); margin-bottom: 6px; }
+.tl-item h4 { font-size: 1.12rem; margin-bottom: 6px; }
+.tl-item p { font-size: 0.9rem; color: var(--muted); line-height: 1.55; }
+
+/* ACT 7: RECRUITER & COLLABORATION DOSSIER */
+.dossier-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+  background: rgba(15,20,32,0.92); border: 1px solid var(--accent-line); padding: 32px;
+  backdrop-filter: blur(12px); margin-bottom: 64px;
+}
+@media (max-width: 820px) { .dossier-grid { grid-template-columns: 1fr; } }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); margin-bottom: 6px; }
+.field input, .field select, .field textarea {
+  width: 100%; padding: 11px 13px; background: var(--bg); border: 1px solid var(--line);
+  color: var(--ink); font-family: 'Space Grotesk', sans-serif; font-size: 0.92rem;
+}
+.dossier-preview {
+  background: #06080D; border: 1px solid var(--line); padding: 22px;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; line-height: 1.7; color: #C9D8FF;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+
+/* PORTAL NAV PILL */
+.portal-pill {
+  position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 55;
+  display: flex; gap: 6px; padding: 6px; background: rgba(7,9,15,0.9);
+  border: 1px solid var(--line); border-radius: 999px; backdrop-filter: blur(10px);
+}
+.portal-pill a {
+  padding: 7px 14px; border-radius: 999px; text-decoration: none;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.08em;
+  color: var(--muted); transition: all 0.2s;
+}
+.portal-pill a:hover { color: var(--ink); background: rgba(255,255,255,0.06); }
+.portal-pill a.current { background: var(--accent); color: #07090F; font-weight: 700; }
+
+@media (max-width: 780px) {
+  .nav-links, .chapter-rail { display: none; }
+}
+
+/* DEDICATED MOBILE-NATIVE PRODIGY PORTFOLIO OVERRIDES */
+html, body { overflow-x: clip; max-width: 100vw; }
+.topbar { padding: 12px 16px; }
+.nav-links, .chapter-rail { display: none !important; }
+section.act { min-height: auto; padding: 88px 16px 64px; }
+#act-7 { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+.hero-frame { padding: 20px 16px; touch-action: pan-y; }
+.hero-title { font-size: clamp(2.3rem, 11.2vw, 3.6rem); }
+.mode-bar { display: grid; grid-template-columns: 1fr; width: 100%; }
+.mode-btn { text-align: left; min-height: 44px; }
+.hero-cta-row { width: 100%; }
+.hero-cta-row button { flex: 1; min-width: 140px; min-height: 46px; }
+.cap-grid, .vault-grid, .bench-grid, .dossier-grid { grid-template-columns: 1fr !important; }
+.dossier-grid { padding: 20px 16px; }
+.field input, .field select, .field textarea { font-size: 16px; }
+.term-output { height: 220px; font-size: 0.76rem; }
+.chip-row { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+.cmd-chip { flex-shrink: 0; }
+.drawer { padding: 22px 16px; }
+.portal-pill {
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px)); left: 12px; right: 12px; transform: none;
+  display: grid; grid-template-columns: repeat(4, 1fr); border-radius: 16px; padding: 5px;
+}
+.portal-pill a { text-align: center; padding: 10px 4px; border-radius: 11px; }
+
+/* AUDIT FIXES: 44px TAP TARGETS + REDUCED MOTION + MOBILE BACK BUTTON */
+.portal-pill a, .dock a { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.rax-toggle { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+#waLink, #waClinic { min-height: 44px; display: inline-flex; align-items: center; padding: 6px 10px; }
+.mob-return-btn {
+  display: none; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+  padding: 8px 12px; min-height: 40px; border: 1px solid rgba(255,255,255,0.22);
+  color: inherit; text-decoration: none; align-items: center;
+}
+.mob-return-btn.show { display: inline-flex; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+
+
+/* AUDIT FIXES: PRESERVE DOSSIER LINE BREAKS + CRISP CONTRAST OVER 3D */
+#dossierText { white-space: pre-wrap; word-break: break-word; }
+.hero-frame, .mode-telemetry, .cap-panel, .proj-card, .panel-box, .tl-item {
+  background: rgba(10, 14, 24, 0.90) !important;
+}
+
+</style>
+
+</head>
+<body>
+<div class="aperture-curtain" id="curtain"></div>
+<canvas id="webgl-canvas"></canvas>
+
+<header class="topbar">
+  <a href="/m" class="brand nav-portal"><span class="brand-dot"></span>PRODIGY // SYS</a>
+  <nav class="nav-links">
+    <a class="nav-link active" href="#act-1">Core</a>
+    <a class="nav-link" href="#act-2">Matrix</a>
+    <a class="nav-link" href="#act-3">Vault</a>
+    <a class="nav-link" href="#act-4">Terminal</a>
+    <a class="nav-link" href="#act-5">Lab</a>
+    <a class="nav-link" href="#act-6">Timeline</a>
+    <a class="nav-link" href="#act-7">Dossier</a>
+  </nav>
+  <button class="audio-btn" id="audioToggle" type="button">14 HZ FOCUS: OFF</button>
+</header>
+
+<aside class="chapter-rail" aria-label="Portfolio chapters">
+  <span class="chapter-readout" id="chapText">01 / 07</span>
+  <button class="c-dot active" data-target="#act-1"></button>
+  <button class="c-dot" data-target="#act-2"></button>
+  <button class="c-dot" data-target="#act-3"></button>
+  <button class="c-dot" data-target="#act-4"></button>
+  <button class="c-dot" data-target="#act-5"></button>
+  <button class="c-dot" data-target="#act-6"></button>
+  <button class="c-dot" data-target="#act-7"></button>
+</aside>
+
+<main>
+  <!-- ACT 1: HERO & SYSTEMS MODE -->
+  <section class="act" id="act-1">
+    <div class="hero-badge"><i></i>B.E. CYBER SECURITY · SOC ANALYST TRACK · LOCAL AI &amp; IOT ENGINEER</div>
+    <div class="hero-frame" id="heroFrame">
+      <h1 class="hero-title" id="heroTitle" aria-label="ENGINEERED TO BREAK & BUILD.">
+        <span class="hero-line">ENGINEERED TO</span>
+        <span class="hero-line">BREAK &amp; BUILD.</span>
+      </h1>
+    </div>
+    <div class="mode-bar">
+      <button class="mode-btn active" onclick="setMode('sec', this)">01 · OFFENSIVE SECURITY &amp; SOC</button>
+      <button class="mode-btn" onclick="setMode('ai', this)">02 · LOCAL AI &amp; LLM FINE-TUNING</button>
+      <button class="mode-btn" onclick="setMode('iot', this)">03 · EMBEDDED IOT &amp; HARDWARE</button>
+    </div>
+    <div class="mode-telemetry" id="modeTelemetry">
+      <strong>Active Focus — Offensive Security &amp; SOC Operations:</strong> Network reconnaissance, web exploitation, steganography forensics, custom CTF challenge authoring, and SIEM/log-driven defensive engineering.
+    </div>
+    <div class="hero-cta-row">
+      <button class="btn-primary" onclick="document.querySelector('#act-3').scrollIntoView({behavior:'smooth'})">EXPLORE 6-PROJECT VAULT</button>
+      <button class="btn-secondary" onclick="document.querySelector('#act-4').scrollIntoView({behavior:'smooth'})">LAUNCH LIVE TERMINAL</button>
+    </div>
+  </section>
+
+  <!-- ACT 2: 4-PILLAR CAPABILITIES MATRIX -->
+  <section class="act" id="act-2">
+    <div class="act-kicker">02 · ENGINEERING CAPABILITIES MATRIX</div>
+    <h2 class="act-title">Four deep technical stacks, one unified systems mindset.</h2>
+    <p class="act-lead">Instead of surface-level tutorials, every discipline below is backed by shipped repositories, hardware prototypes, and live competition benchmarks.</p>
+    <div class="cap-grid">
+      <div class="cap-panel">
+        <div class="cap-head"><h3>Cybersecurity, CTF &amp; SOC</h3><span class="cap-code">SEC // 01</span></div>
+        <p class="cap-desc">Web exploitation, cryptography, APK reverse engineering, steganography automation, and firewall log triage built for real-world threat detection.</p>
+        <div class="tag-row"><span class="tag">Kali Linux</span><span class="tag">Burp Suite</span><span class="tag">TryHackMe Gold</span><span class="tag">OSINT</span><span class="tag">Python Forensics</span></div>
+      </div>
+      <div class="cap-panel">
+        <div class="cap-head"><h3>Local AI &amp; Edge LLMs</h3><span class="cap-code">AI // 02</span></div>
+        <p class="cap-desc">Fine-tuning compact 3B models with Unsloth on Kaggle GPUs, quantizing GGUF weights for 4GB VRAM execution, embedding memory, and neural TTS pipelines.</p>
+        <div class="tag-row"><span class="tag">Qwen 2.5 3B</span><span class="tag">Unsloth</span><span class="tag">Ollama</span><span class="tag">Kokoro-82M TTS</span><span class="tag">YOLOv8</span></div>
+      </div>
+      <div class="cap-panel">
+        <div class="cap-head"><h3>Embedded IoT &amp; Automation</h3><span class="cap-code">IOT // 03</span></div>
+        <p class="cap-desc">Offline microcontroller firmware, 4-channel relay room automation, air-quality sensor nodes, and headless Linux edge servers running on repurposed hardware.</p>
+        <div class="tag-row"><span class="tag">ESP8266 / ESP32</span><span class="tag">Arduino</span><span class="tag">nRF24L01</span><span class="tag">MQ135 / DHT11</span><span class="tag">Ubuntu Server</span></div>
+      </div>
+      <div class="cap-panel">
+        <div class="cap-head"><h3>Full-Stack &amp; 3D Web Systems</h3><span class="cap-code">WEB // 04</span></div>
+        <p class="cap-desc">Production web platforms backed by Flask, FastAPI, Supabase, and Three.js motion graphics engineered for tactile speed and psychological clarity.</p>
+        <div class="tag-row"><span class="tag">Python / Flask</span><span class="tag">FastAPI</span><span class="tag">Supabase</span><span class="tag">Three.js</span><span class="tag">Web Audio API</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 3: DEEP PROJECT VAULT (6 CASE STUDIES) -->
+  <section class="act" id="act-3">
+    <div class="act-kicker">03 · DEEP PROJECT VAULT</div>
+    <h2 class="act-title">Six shipped systems. Click any card for full architecture.</h2>
+    <p class="act-lead">Filter by domain and inspect the exact system schematics, constraints, and verified metrics behind each build.</p>
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterVault('all', this)">ALL (6)</button>
+      <button class="filter-btn" onclick="filterVault('ai', this)">AI / LLM</button>
+      <button class="filter-btn" onclick="filterVault('sec', this)">CYBERSECURITY</button>
+      <button class="filter-btn" onclick="filterVault('iot', this)">IOT / HARDWARE</button>
+      <button class="filter-btn" onclick="filterVault('web', this)">WEB SYSTEMS</button>
+    </div>
+    <div class="vault-grid" id="vaultGrid"></div>
+  </section>
+
+  <!-- ACT 4: LIVE INTERACTIVE TERMINAL SANDBOX -->
+  <section class="act" id="act-4">
+    <div class="act-kicker">04 · INTERACTIVE COMMAND SANDBOX</div>
+    <h2 class="act-title">Inspect credentials directly from the shell.</h2>
+    <p class="act-lead">Type a command below or click any quick-command chip to query live portfolio telemetry.</p>
+    <div class="term-window">
+      <div class="term-bar">
+        <div class="term-dots"><span style="background:#EF4444"></span><span style="background:#F59E0B"></span><span style="background:#10B981"></span></div>
+        <span>prodigy@kali: ~/portfolio-v2</span>
+        <span>BASH 5.2</span>
+      </div>
+      <div class="term-output" id="termOut">
+        <div class="term-line">PRODIGY OS [Systems &amp; Security Telemetry Shell]</div>
+        <div class="term-line">Type <span class="term-cmd">help</span> to list available commands.</div>
+      </div>
+      <form class="term-input-row" id="termForm">
+        <span class="term-prompt">prodigy@kali:~$</span>
+        <input class="term-input" id="termInput" type="text" autocomplete="off" placeholder="Try: whoami, ls projects, ctf, benchmarks, hardware..." />
+      </form>
+    </div>
+    <div class="chip-row">
+      <button class="cmd-chip" onclick="runCmd('whoami')">whoami</button>
+      <button class="cmd-chip" onclick="runCmd('ls projects')">ls projects</button>
+      <button class="cmd-chip" onclick="runCmd('cat stack')">cat stack</button>
+      <button class="cmd-chip" onclick="runCmd('ctf')">ctf</button>
+      <button class="cmd-chip" onclick="runCmd('benchmarks')">benchmarks</button>
+      <button class="cmd-chip" onclick="runCmd('hardware')">hardware</button>
+      <button class="cmd-chip" onclick="runCmd('clear')">clear</button>
+    </div>
+  </section>
+
+  <!-- ACT 5: BENCHMARKS, CTF & HARDWARE LAB -->
+  <section class="act" id="act-5">
+    <div class="act-kicker">05 · BENCHMARKS, CTF &amp; LAB TELEMETRY</div>
+    <h2 class="act-title">Measured under 4GB VRAM and 24-hour competition clocks.</h2>
+    <div class="bench-grid">
+      <div class="panel-box">
+        <h3>Local LLM &amp; Security Eval Suite <span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--cyan);">RTX 3050 4GB</span></h3>
+        <div class="bar-row">
+          <div class="bar-meta"><span>Luna Qwen 2.5 3B (Fine-Tuned, 939 convs)</span><span>Loss 1.026</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:92%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-meta"><span>Gemma 4 Security Benchmark (50 CWE Tasks)</span><span>100 Prompts</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:86%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-meta"><span>YOLOv8 CrowdMind / Sentinel Inference</span><span>Real-Time</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:88%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-meta"><span>100 Days of 100 Python Projects</span><span>100 / 100</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+        </div>
+      </div>
+      <div class="panel-box">
+        <h3>Competitions &amp; Field Track Record</h3>
+        <ul class="ctf-list">
+          <li>INCURSION 2026 (24h CTF · Team Captain) <span>SALEM</span></li>
+          <li>Smart India Hackathon 2026 (IBVAP Sentinel) <span>ID 26187</span></li>
+          <li>CATCH Hackathon Finalist (AeroSense IoT) <span>FINALS</span></li>
+          <li>TryHackMe Gold League &amp; AURA CTF Author <span>GOLD</span></li>
+          <li>National Technical Symposium <span>3RD PRIZE</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 6: ENGINEERING TIMELINE -->
+  <section class="act" id="act-6">
+    <div class="act-kicker">06 · ENGINEERING TIMELINE</div>
+    <h2 class="act-title">Consistent execution across code, hardware, and security.</h2>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-date">DEC 2026 · LOCAL AI &amp; EDGE AUTOMATION</div>
+        <h4>Luna Qwen 2.5 3B v3f &amp; Grassy Offline Room OS</h4>
+        <p>Fine-tuned 3B companion model on 939 conversations via Unsloth; engineered offline ESP8266 4-channel relay HUD + headless Ubuntu edge node.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">SEP – NOV 2026 · PRODUCTION WEB &amp; CTF LEADERSHIP</div>
+        <h4>Prodigy Amp, Prodigy Archive (246 Users) &amp; INCURSION CTF</h4>
+        <p>Deployed mobile-first streaming and student portals on Supabase; captained 24-hour CTF team and collaborated on college patent filings.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">APR – AUG 2026 · SECURITY BENCHMARKS &amp; INTERNSHIP</div>
+        <h4>Gemma 4 Security Benchmark, AURA CTF Authoring &amp; CodeAlpha</h4>
+        <p>Published open-source 50-CWE offensive LLM benchmark on GitHub, authored multi-stage reverse-engineering/OSINT CTF challenges, and completed cybersecurity internship tasks.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-date">SEP 2025 – MAR 2026 · FOUNDATIONS &amp; 100 PYTHON PROJECTS</div>
+        <h4>100 Days of 100 Python Projects &amp; B.E. Cyber Security</h4>
+        <p>Shipped 100 consecutive Python builds culminating in an AI-Based Firewall with ESP8266 hardware alerts; built CrowdMind AI and Nero Learn.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 7: RECRUITER & COLLABORATION DOSSIER -->
+  <section class="act" id="act-7">
+    <div class="act-kicker">07 · DIRECT COLLABORATION &amp; RECRUITER DOSSIER</div>
+    <h2 class="act-title">Ready for SOC internships, security research, or custom builds.</h2>
+    <div class="dossier-grid">
+      <div>
+        <div class="field">
+          <label for="inqType">INQUIRY TYPE</label>
+          <select id="inqType" onchange="updateDossier()">
+            <option value="SOC ANALYST / CYBERSECURITY INTERNSHIP">SOC Analyst / Cybersecurity Internship</option>
+            <option value="CUSTOM 3D WEB / AGENCY BUILD">Custom 3D Web / Agency Build</option>
+            <option value="LOCAL AI / IOT COLLABORATION">Local AI / IoT Collaboration</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="orgName">YOUR NAME OR ORGANIZATION</label>
+          <input id="orgName" type="text" placeholder="e.g. Security Team, Acme Corp" oninput="updateDossier()" />
+        </div>
+        <div class="field">
+          <label for="orgNote">MISSION BRIEF</label>
+          <textarea id="orgNote" rows="3" placeholder="Role details, project scope, or timeline..." oninput="updateDossier()"></textarea>
+        </div>
+        <button class="btn-primary" style="width:100%;" onclick="copyDossier()">COPY BRIEF &amp; DISPATCH</button>
+      </div>
+      <div class="dossier-preview">
+        <div id="dossierText">
+CANDIDATE: R. DINESH ("PRODIGY")
+DEGREE: B.E. CYBER SECURITY (2ND YEAR · 8.42 CGPA)
+TARGET: SOC ANALYST / SYSTEMS ENGINEER
+LOCATION: SALEM, TAMIL NADU (REMOTE / HYBRID)
+CORE: PYTHON · KALI · BURP · UNSLOTH · ESP8266 · THREE.JS
+GITHUB: github.com/rdineshd176-png
+LINKEDIN: linkedin.com/in/dinesh-r-cybersec
+        </div>
+        <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;">
+          <span id="copyStatus" style="color:var(--emerald);">READY</span>
+          <a href="https://github.com/rdineshd176-png" target="_blank" rel="noopener" style="color:var(--cyan);text-decoration:underline;">GITHUB ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ARCHITECTURE DRAWER MODAL -->
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="if(event.target===this) closeDrawer()">
+  <div class="drawer">
+    <button class="drawer-close" onclick="closeDrawer()">[ESC] CLOSE</button>
+    <div class="proj-cat" id="dCat"></div>
+    <h2 id="dTitle" style="font-size:1.75rem;margin:6px 0 10px;"></h2>
+    <p id="dDesc" style="color:var(--muted);line-height:1.6;"></p>
+    <pre id="dArch"></pre>
+    <div class="tag-row" id="dTags"></div>
+  </div>
+</div>
+
+<!-- PORTAL NAV PILL -->
+<nav class="portal-pill" aria-label="Prodigy's Creation Worlds">
+  <a href="/m" class="nav-portal">HUB</a>
+  <a href="/m/clinic" class="nav-portal">CLINIC</a>
+  <a href="/m/gym" class="nav-portal">GYM</a>
+  <a href="/m/student" class="current">STUDENT</a>
+</nav>
+
+<script>
+function _cc(){var c=document.getElementById('curtain');if(c)c.classList.add('clear');}window.addEventListener('load',()=>requestAnimationFrame(_cc));window.addEventListener('pageshow',_cc);
+document.querySelectorAll('.nav-portal').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const href = a.getAttribute('href');
+    document.getElementById('curtain').classList.remove('clear');
+    setTimeout(() => { window.location.href = href; }, 320);
+  });
+});
+
+// 1. HERO KINETIC OVERLAY HOVER
+(function initHero() {
+  const title = document.getElementById('heroTitle');
+  const frame = document.getElementById('heroFrame');
+  const chars = [];
+  title.querySelectorAll('.hero-line').forEach(line => {
+    const words = line.textContent.trim().split(/\s+/);
+    line.textContent = '';
+    words.forEach((word, wi) => {
+      const wSpan = document.createElement('span');
+      wSpan.style.display = 'inline-block';
+      wSpan.style.whiteSpace = 'nowrap';
+      for (const ch of word) {
+        const s = document.createElement('span');
+        s.className = 'k-char';
+        s.innerHTML = '<span class="k-fg">' + ch + '</span><span class="k-ghost" aria-hidden="true">' + ch + '</span>';
+        chars.push(s);
+        wSpan.appendChild(s);
+      }
+      line.appendChild(wSpan);
+      if (wi < words.length - 1) {
+        const sp = document.createElement('span');
+        sp.className = 'k-char space';
+        sp.innerHTML = '&nbsp;';
+        line.appendChild(sp);
+      }
+    });
+  });
+  frame.addEventListener('mousemove', e => {
+    const r = frame.getBoundingClientRect();
+    frame.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    frame.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    chars.forEach(el => {
+      const cr = el.getBoundingClientRect();
+      const d = Math.hypot(e.clientX - (cr.left + cr.width / 2), e.clientY - (cr.top + cr.height / 2));
+      const rad = 140;
+      if (d < rad) {
+        const t = Math.cos((d / rad) * (Math.PI * 0.5));
+        el.style.setProperty('--ly', (-11 * t).toFixed(1) + 'px');
+        el.style.setProperty('--gx', (4 + 6 * t).toFixed(1) + 'px');
+        el.style.setProperty('--gy', (4 + 5 * t).toFixed(1) + 'px');
+        el.style.setProperty('--go', (0.3 + 0.7 * t).toFixed(2));
+      } else {
+        el.style.setProperty('--ly', '0px');
+        el.style.setProperty('--gx', '3px');
+        el.style.setProperty('--gy', '3px');
+        el.style.setProperty('--go', '0.24');
+      }
+    });
+  });
+  frame.addEventListener('mouseleave', () => {
+    chars.forEach(el => { el.style.setProperty('--ly', '0px'); el.style.setProperty('--go', '0.24'); });
+  });
+})();
+
+// 2. PROJECT VAULT DATA & DRAWER
+const PROJECTS = [
+  {
+    id: 'luna', cat: 'ai', catLabel: 'AI / LOCAL LLM',
+    title: 'Luna Companion 3B',
+    summary: 'Fine-tuned Qwen 2.5 3B local AI companion & Live2D VTuber pipeline engineered for 4GB VRAM GPUs with neural TTS and vector memory.',
+    metric: '939 Convs · Loss 1.026 · 4GB VRAM',
+    tags: ['Qwen 2.5 3B', 'Unsloth', 'Ollama', 'Kokoro-82M', 'BGE Embeddings'],
+    arch: `[User Prompt] -> [BGE-Small Vector Memory Retrieval]
+       |
+       v
+[Luna Qwen 2.5 3B GGUF (Ollama / RTX 3050 4GB)]
+       |---> [Tool Router: Room Relays / UI Theme / Timers]
+       |---> [Kokoro-82M Neural TTS -> Live2D Lip-Sync]`
+  },
+  {
+    id: 'grassy', cat: 'iot', catLabel: 'IOT / EDGE OS',
+    title: 'Grassy Offline Room OS',
+    summary: 'Zero-cloud room automation combining an ESP8266 4-channel relay controller, J.A.R.V.I.S. local-AP web HUD, and headless Ubuntu server.',
+    metric: '0ms Cloud Latency · 4-Ch Relay',
+    tags: ['ESP8266', 'C++ Firmware', 'Ubuntu 26.04', 'Local AP HUD'],
+    arch: `[Mobile / Laptop HUD (Local AP)] <---> [ESP8266 WebServer]
+                                              |
+        [Headless Lenovo E41-25 Edge Node] ---+---> [4-Channel Opto-Relay]
+                                                       |-- Main Light (3-Mode)
+                                                       |-- Study / Ghost / Sleep`
+  },
+  {
+    id: 'stego', cat: 'sec', catLabel: 'CYBERSECURITY / CTF',
+    title: 'Prodigy Stego Hunter v3.0',
+    summary: 'Automated Python CTF forensic pipeline that sweeps PNG/JPG/BMP artifacts across LSB planes, EXIF headers, trailing bytes, and entropy anomalies.',
+    metric: 'Automated Multi-Layer Forensics',
+    tags: ['Python 3.12', 'Steganography', 'CTF Tooling', 'Forensics'],
+    arch: `[Target Image] -> [Magic Byte & Header Integrity Check]
+       |---> [EXIF / Metadata & Trailing EOF Payload Extractor]
+       |---> [RGB Bit-Plane & LSB Entropy Scanner]
+       |---> [Flag Pattern Regex Matcher -> Structured Report]`
+  },
+  {
+    id: 'sentinel', cat: 'ai', catLabel: 'AI / COMPUTER VISION',
+    title: 'IBVAP: Project Sentinel',
+    summary: 'Smart India Hackathon 2026 submission (PS #26187) delivering real-time YOLOv8 perimeter anomaly and crowd density alerting.',
+    metric: 'SIH 2026 · Real-Time Pipeline',
+    tags: ['YOLOv8', 'OpenCV', 'FastAPI', 'React', 'Ollama'],
+    arch: `[RTSP / Camera Feed] -> [OpenCV Frame Sampler]
+       |
+       v
+[YOLOv8 Object & Crowd Density Detector]
+       |---> [Risk Threshold Engine (FastAPI)] -> [Live Alert Dashboard]`
+  },
+  {
+    id: 'bench', cat: 'sec', catLabel: 'CYBERSECURITY / AI EVAL',
+    title: 'Gemma 4 Security Benchmark',
+    summary: 'Open-source offensive security & CWE evaluation framework benchmarking local Ollama models across 100 prompts and 50 CWE vulnerability scenarios.',
+    metric: '100 Prompts · 50 CWEs · GitHub',
+    tags: ['Ollama', 'CWE Eval', 'Red-Team Prompts', 'RTX 3050'],
+    arch: `[50 CWE + 100 Prompt Suite] -> [Local Ollama Runner]
+       |-- gemma4:e2b
+       |-- llama3.2:3b
+       |-- gemma-4-uncensored
+       v
+[Automated Refusal / Accuracy / Tok-per-Sec Scorer -> Markdown Report]`
+  },
+  {
+    id: 'web', cat: 'web', catLabel: 'WEB SYSTEMS',
+    title: 'Prodigy Amp & Prodigy Vault',
+    summary: 'Mobile-first music streaming app (Supabase + Drive audio) alongside a dual-entry personal finance ledger built with Flask, SQLite, and Chart.js.',
+    metric: '246+ Users · Production Deployed',
+    tags: ['Flask', 'Supabase', 'SQLite', 'Netlify', 'Chart.js'],
+    arch: `[Mobile-First Client] <---> [Supabase Auth / Flask API]
+       |---> [Google Drive Audio Proxy (Prodigy Amp)]
+       |---> [4-Vault Dual-Entry SQLite Ledger (Prodigy Vault)]`
+  }
+];
+
+function renderVault(filter) {
+  const grid = document.getElementById('vaultGrid');
+  grid.innerHTML = '';
+  PROJECTS.filter(p => filter === 'all' || p.cat === filter).forEach(p => {
+    const card = document.createElement('article');
+    card.className = 'proj-card';
+    card.onclick = () => openDrawer(p);
+    card.innerHTML =
+      '<div><div class="proj-cat">' + p.catLabel + '</div><h3>' + p.title + '</h3><p style="margin-top:8px;">' + p.summary + '</p></div>' +
+      '<div><div class="tag-row" style="margin-bottom:12px;">' + p.tags.slice(0, 3).map(t => '<span class="tag">' + t + '</span>').join('') + '</div>' +
+      '<div class="proj-metric"><span>' + p.metric + '</span><span>INSPECT ↗</span></div></div>';
+    grid.appendChild(card);
+  });
+}
+renderVault('all');
+
+window.filterVault = function(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderVault(cat);
+};
+
+function openDrawer(p) {
+  document.getElementById('dCat').textContent = p.catLabel + ' · ' + p.metric;
+  document.getElementById('dTitle').textContent = p.title;
+  document.getElementById('dDesc').textContent = p.summary;
+  document.getElementById('dArch').textContent = p.arch;
+  document.getElementById('dTags').innerHTML = p.tags.map(t => '<span class="tag">' + t + '</span>').join('');
+  document.getElementById('drawerBackdrop').classList.add('open');
+}
+window.closeDrawer = function() { document.getElementById('drawerBackdrop').classList.remove('open'); };
+window.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+// 3. LIVE INTERACTIVE TERMINAL SANDBOX
+const TERM_RESPONSES = {
+  help: 'Available commands:\n  whoami       — Engineer identity & target role\n  ls projects  — List all 6 flagship builds\n  cat stack    — Core languages, security & AI tools\n  ctf          — CTF & hackathon track record\n  benchmarks   — Local 4GB VRAM LLM benchmark metrics\n  hardware     — Lab & workstation hardware specs\n  contact      — GitHub & LinkedIn handles\n  clear        — Clear terminal buffer',
+  whoami: 'R. Dinesh ("Prodigy") | B.E. Cyber Security (2nd Year, 8.42 CGPA)\nLocation: Salem, Tamil Nadu | Goal: Security Operations Center (SOC) Analyst\nFocus: Offensive/Defensive Security, Local 3B LLMs, Embedded IoT, 3D Web.',
+  'ls projects': 'drwxr-xr-x  luna-companion-3b/\ndrwxr-xr-x  grassy-offline-room-os/\ndrwxr-xr-x  prodigy-stego-hunter-v3/\ndrwxr-xr-x  ibvap-project-sentinel/\ndrwxr-xr-x  gemma4-security-benchmark/\ndrwxr-xr-x  prodigy-amp-and-vault/',
+  'cat stack': 'Languages : Python 3.12, C, JavaScript, SQL, Bash\nSecurity  : Kali Linux, Burp Suite, OSINT, Stego, Reverse Engineering\nAI / ML   : Qwen 2.5 3B, Unsloth, Ollama, Kokoro-82M TTS, YOLOv8\nHardware  : ESP8266, ESP32, Arduino, nRF24L01, MQ135, DHT11',
+  ctf: '[+] INCURSION 2026 — 24h CTF Team Captain (KIOT Salem)\n[+] TryHackMe — Gold League Placement\n[+] AURA CTF — Authored custom OSINT, Crypto & APK RE challenges\n[+] Smart India Hackathon 2026 — Team "The ClassRoom of the Elite"',
+  benchmarks: '[RTX 3050 4GB VRAM] Luna Qwen 2.5 3B v3f : 3 epochs, 354 steps, 1.0264 final loss\n[RTX 3050 4GB VRAM] Gemma 4 Eval Suite   : 100 prompts + 50 CWE security tasks\n[Challenge]         100 Days of 100 Python Projects : 100% Complete',
+  hardware: 'Primary : MSI Thin A15 (Ryzen 5-7535HS, 16GB DDR5, RTX 3050 4GB)\nEdge Lab: Lenovo E41-25 (Ubuntu 26.04 LTS Headless Server) + ESP8266 Relays',
+  contact: 'GitHub   : https://github.com/rdineshd176-png\nLinkedIn : https://linkedin.com/in/dinesh-r-cybersec\nStatus   : Open for SOC Internships & Custom Web Engineering'
+};
+
+window.runCmd = function(raw) {
+  const cmd = raw.trim().toLowerCase();
+  const out = document.getElementById('termOut');
+  if (cmd === 'clear') { out.innerHTML = ''; return; }
+  const line1 = document.createElement('div');
+  line1.className = 'term-line';
+  line1.innerHTML = '<span class="term-cmd">prodigy@kali:~$</span> ' + raw;
+  out.appendChild(line1);
+  const line2 = document.createElement('div');
+  line2.className = 'term-line';
+  line2.style.color = TERM_RESPONSES[cmd] ? '#C9D8FF' : '#F87171';
+  line2.textContent = TERM_RESPONSES[cmd] || ('bash: ' + cmd + ': command not found. Type "help".');
+  out.appendChild(line2);
+  out.scrollTop = out.scrollHeight;
+};
+document.getElementById('termForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const inp = document.getElementById('termInput');
+  if (inp.value.trim()) { runCmd(inp.value); inp.value = ''; }
+});
+
+// 4. DOSSIER BUILDER
+window.updateDossier = function() {
+  const t = document.getElementById('inqType').value;
+  const o = document.getElementById('orgName').value || 'Prospective Partner';
+  const n = document.getElementById('orgNote').value || 'Exploring technical collaboration.';
+  document.getElementById('dossierText').textContent =
+    'INQUIRY: ' + t + '\nFROM: ' + o + '\nBRIEF: ' + n +
+    '\n----------------------------------------\nCANDIDATE: R. DINESH ("PRODIGY")\nDEGREE: B.E. CYBER SECURITY (8.42 CGPA)\nGITHUB: github.com/rdineshd176-png\nLINKEDIN: linkedin.com/in/dinesh-r-cybersec';
+};
+window.copyDossier = function() {
+  const txt = document.getElementById('dossierText').textContent;
+  if (navigator.clipboard) navigator.clipboard.writeText(txt);
+  document.getElementById('copyStatus').textContent = 'COPIED TO CLIPBOARD ✓';
+};
+
+// 5. 14 HZ STEREO FOCUS AUDIO
+const FocusAudio = {
+  ctx: null, on: false, nodes: [],
+  toggle() {
+    if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    const btn = document.getElementById('audioToggle');
+    if (this.on) {
+      this.nodes.forEach(n => { try { n.stop(); } catch (e) {} });
+      this.nodes = []; this.on = false;
+      btn.classList.remove('on'); btn.textContent = '14 HZ FOCUS: OFF';
+      return;
+    }
+    const master = this.ctx.createGain(); master.gain.value = 0.045; master.connect(this.ctx.destination);
+    [[200, -0.7], [214, 0.7]].forEach(([f, pan]) => {
+      const o = this.ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+      const p = this.ctx.createStereoPanner(); p.pan.value = pan;
+      o.connect(p).connect(master); o.start(); this.nodes.push(o);
+    });
+    this.on = true; btn.classList.add('on'); btn.textContent = '14 HZ FOCUS: ON';
+  }
+};
+document.getElementById('audioToggle').addEventListener('click', () => FocusAudio.toggle());
+
+// 6. 3D PRECISION GYROSCOPE & NODE LATTICE (Three.js r128)
+const canvas = document.getElementById('webgl-canvas');
+if (typeof THREE !== 'undefined' && canvas) { try {
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.setSize(window.innerWidth, window.innerHeight);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 0, 8.2);
+
+scene.add(new THREE.HemisphereLight(0x9CC2FF, 0x0A1020, 1.1));
+const pt = new THREE.PointLight(0x38BDF8, 1.8, 24);
+pt.position.set(4, 3, 5); scene.add(pt);
+
+const gyro = new THREE.Group();
+gyro.position.set(0, 0.35, -1.2);
+scene.add(gyro);
+
+const coreMat = new THREE.MeshStandardMaterial({ color: 0x38BDF8, wireframe: true, emissive: 0x1D4ED8, emissiveIntensity: 0.65 });
+const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 1), coreMat);
+gyro.add(core);
+
+const ringMat1 = new THREE.MeshStandardMaterial({ color: 0x7AA2F7, metalness: 0.6, roughness: 0.25 });
+const ringMat2 = new THREE.MeshStandardMaterial({ color: 0x34D399, metalness: 0.5, roughness: 0.3 });
+const ring1 = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.025, 12, 64), ringMat1);
+const ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.02, 12, 64), ringMat1);
+const ring3 = new THREE.Mesh(new THREE.TorusGeometry(2.65, 0.016, 12, 64), ringMat2);
+ring2.rotation.x = Math.PI / 3;
+ring3.rotation.y = Math.PI / 4;
+gyro.add(ring1, ring2, ring3);
+
+// Orbital Data Nodes
+const nodePts = [];
+for (let i = 0; i < 65; i++) {
+  const phi = Math.acos(2 * Math.random() - 1);
+  const theta = Math.random() * Math.PI * 2;
+  const r = 3.1 + Math.random() * 1.4;
+  nodePts.push(r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(theta));
+}
+const pGeo = new THREE.BufferGeometry();
+pGeo.setAttribute('position', new THREE.Float32BufferAttribute(nodePts, 3));
+const cloud = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x7AA2F7, size: 0.06, transparent: true, opacity: 0.7 }));
+gyro.add(cloud);
+
+let modeTargetTilt = 0.2;
+const MODES = {
+  sec: { color: 0x38BDF8, tilt: 0.25, text: '<strong>Active Focus — Offensive Security &amp; SOC Operations:</strong> Network reconnaissance, web exploitation, steganography forensics, custom CTF challenge authoring, and SIEM/log-driven defensive engineering.' },
+  ai:  { color: 0x7AA2F7, tilt: 0.95, text: '<strong>Active Focus — Local AI &amp; Edge LLMs:</strong> Fine-tuning Qwen 2.5 3B models via Unsloth/Ollama on 4GB VRAM GPUs, vector embedding memory, Kokoro-82M neural TTS, and YOLOv8 vision pipelines.' },
+  iot: { color: 0x34D399, tilt: -0.75, text: '<strong>Active Focus — Embedded IoT &amp; Hardware:</strong> Offline ESP8266/ESP32 4-channel relay room automation, MQ135/DHT11 sensor nodes, nRF24L01 hardware experiments, and headless Ubuntu edge servers.' }
+};
+window.setMode = function(key, btn) {
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('modeTelemetry').innerHTML = MODES[key].text;
+  coreMat.color.setHex(MODES[key].color);
+  pt.color.setHex(MODES[key].color);
+  modeTargetTilt = MODES[key].tilt;
+};
+
+let scrollNorm = 0;
+const cDots = Array.from(document.querySelectorAll('.c-dot'));
+const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+cDots.forEach(d => d.addEventListener('click', () => document.querySelector(d.dataset.target).scrollIntoView({ behavior: 'smooth' })));
+window.addEventListener('scroll', () => {
+  const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  scrollNorm = Math.min(1, Math.max(0, window.scrollY / max));
+  const idx = Math.min(6, Math.floor(scrollNorm * 6.99));
+  document.getElementById('chapText').textContent = '0' + (idx + 1) + ' / 07';
+  cDots.forEach((d, i) => d.classList.toggle('active', i === idx));
+  navLinks.forEach((l, i) => l.classList.toggle('active', i === idx));
+});
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  core.rotation.y = t * 0.45; core.rotation.x = t * 0.25;
+  ring1.rotation.z = t * 0.35; ring1.rotation.x = Math.sin(t * 0.4) * 0.5 + modeTargetTilt;
+  ring2.rotation.y = -t * 0.42;
+  ring3.rotation.x = t * 0.28;
+  cloud.rotation.y = t * 0.08;
+  gyro.position.x = Math.sin(scrollNorm * Math.PI) * 0.45;
+  gyro.position.y = Math.sin(t * 0.8) * 0.18;
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+} catch (e) { console.warn('3D fallback active:', e); } }
+</script>
+</body>
+</html>

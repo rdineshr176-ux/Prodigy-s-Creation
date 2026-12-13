@@ -1,10 +1,10 @@
 {
   "name": "prodigys-creation",
-  "version": "3.0.0",
+  "version": "5.0.0",
   "private": true,
-  "description": "Prodigy's Creation \u2014 Multi-World 3D Web Suite (Hub, Clinic, Gym, Systems Portfolio) configured for zero-config Vercel deployment.",
+  "description": "Prodigy's Creation \u2014 Dual-Platform (Desktop + Dedicated Mobile) 3D Web Suite for Vercel.",
   "scripts": {
-    "dev": "npx serve .",
+    "dev": "npx vercel dev",
     "deploy": "npx vercel --prod"
   }
 }

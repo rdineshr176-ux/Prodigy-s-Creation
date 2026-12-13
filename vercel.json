@@ -5,15 +5,73 @@
   "rewrites": [
     {
       "source": "/clinic",
-      "destination": "/worlds/clinic.html"
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(iPhone|Android|Mobile|iPod|BlackBerry|IEMobile|Opera Mini).*"
+        }
+      ],
+      "missing": [
+        {
+          "type": "query",
+          "key": "view",
+          "value": "desktop"
+        }
+      ],
+      "destination": "/m/clinic"
     },
     {
       "source": "/gym",
-      "destination": "/worlds/gym.html"
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(iPhone|Android|Mobile|iPod|BlackBerry|IEMobile|Opera Mini).*"
+        }
+      ],
+      "missing": [
+        {
+          "type": "query",
+          "key": "view",
+          "value": "desktop"
+        }
+      ],
+      "destination": "/m/gym"
     },
     {
       "source": "/student",
-      "destination": "/worlds/student.html"
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(iPhone|Android|Mobile|iPod|BlackBerry|IEMobile|Opera Mini).*"
+        }
+      ],
+      "missing": [
+        {
+          "type": "query",
+          "key": "view",
+          "value": "desktop"
+        }
+      ],
+      "destination": "/m/student"
+    },
+    {
+      "source": "/clinic",
+      "destination": "/worlds/clinic"
+    },
+    {
+      "source": "/gym",
+      "destination": "/worlds/gym"
+    },
+    {
+      "source": "/student",
+      "destination": "/worlds/student"
+    },
+    {
+      "source": "/m",
+      "destination": "/m/index"
     }
   ],
   "headers": [

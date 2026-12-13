@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="description" content="Mobile-native 3D underground strength house demo by Prodigy's Creation." />
+<meta property="og:title" content="VAJRA IRON — Mobile 3D Gym Demo" />
+<meta property="og:description" content="Mobile-native 3D underground strength house demo by Prodigy's Creation." />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<script>(function(){try{var q=new URLSearchParams(location.search);if(q.get('view')==='mobile'){sessionStorage.setItem('pc_view','mobile');return;}if(sessionStorage.getItem('pc_view')==='mobile')return;var isMob=/Mobi|Android|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)||(navigator.maxTouchPoints>0&&window.innerWidth<=820);if(!isMob){location.replace('/gym'+location.search+location.hash);}}catch(e){}})();</script>
+<meta name="theme-color" content="#0B0B0D" />
+<title>VAJRA IRON — Mobile Floor</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+
+<style>
+:root {
+  --bg: #0B0B0D;
+  --surface: #15161A;
+  --surface-2: #1D1F25;
+  --ink: #F2EFEA;
+  --muted: #9C9891;
+  --copper: #E06338;
+  --copper-bright: #FF7B47;
+  --line: rgba(242, 239, 234, 0.12);
+  --copper-line: rgba(224, 99, 56, 0.42);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+#webgl-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  display: block;
+}
+.aperture-curtain {
+  position: fixed; inset: 0; background: #070709; z-index: 9999;
+  pointer-events: none; opacity: 1; transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.aperture-curtain.clear { opacity: 0; }
+
+/* TOP BAR */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 32px;
+  background: linear-gradient(180deg, rgba(11,11,13,0.9) 0%, rgba(11,11,13,0) 100%);
+  backdrop-filter: blur(6px);
+}
+.brand {
+  font-family: 'Anton', sans-serif; font-size: 1.35rem; letter-spacing: 0.1em;
+  display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none;
+}
+.brand-dot {
+  width: 9px; height: 9px; background: var(--copper); display: inline-block;
+  box-shadow: 0 0 12px var(--copper);
+}
+.nav-links { display: flex; gap: 22px; align-items: center; }
+.nav-link {
+  color: var(--muted); text-decoration: none; font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700; font-size: 0.95rem; letter-spacing: 0.12em; text-transform: uppercase;
+  transition: color 0.2s; cursor: pointer;
+}
+.nav-link:hover, .nav-link.active { color: var(--copper-bright); }
+.audio-btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 8px 16px; border: 1px solid var(--copper-line);
+  background: rgba(21,22,26,0.78); color: var(--ink);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; letter-spacing: 0.08em;
+  cursor: pointer; transition: all 0.25s;
+}
+.audio-btn:hover { border-color: var(--copper-bright); background: rgba(224,99,56,0.16); }
+.eq-bars { display: flex; gap: 2px; align-items: flex-end; height: 12px; }
+.eq-bars span { width: 2.5px; height: 4px; background: var(--copper); transition: height 0.15s; }
+.audio-btn.on .eq-bars span:nth-child(1) { animation: eq 0.45s infinite alternate; }
+.audio-btn.on .eq-bars span:nth-child(2) { animation: eq 0.35s 0.12s infinite alternate; }
+.audio-btn.on .eq-bars span:nth-child(3) { animation: eq 0.52s 0.24s infinite alternate; }
+@keyframes eq { from { height: 3px; } to { height: 12px; } }
+
+/* RIGHT ZONE ODOMETER */
+.zone-odo {
+  position: fixed; right: 24px; top: 50%; transform: translateY(-50%); z-index: 45;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.odo-num {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--copper-bright);
+  writing-mode: vertical-rl; letter-spacing: 0.14em;
+}
+.odo-dots { display: flex; flex-direction: column; gap: 8px; }
+.odo-dot {
+  width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--muted);
+  background: transparent; cursor: pointer; transition: all 0.25s;
+}
+.odo-dot.active { background: var(--copper); border-color: var(--copper); transform: scale(1.35); box-shadow: 0 0 10px var(--copper); }
+
+/* MAIN SCROLL CONTENT */
+main { position: relative; z-index: 10; pointer-events: none; }
+section.zone {
+  min-height: 100vh; width: 100%; position: relative;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 110px 7vw 90px;
+}
+.interactive { pointer-events: auto; }
+
+/* ZONE 1: HERO WITH WORKING WIREFRAME OVERLAY HOVER */
+#zone-1 { justify-content: center; align-items: flex-start; }
+.status-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px; border: 1px solid var(--line); background: rgba(11,11,13,0.72);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted);
+  letter-spacing: 0.08em; margin-bottom: 24px; backdrop-filter: blur(8px);
+}
+.status-pill i { width: 7px; height: 7px; border-radius: 50%; background: #34D399; box-shadow: 0 0 10px #34D399; display: inline-block; }
+
+.hero-frame {
+  position: relative;
+  padding: 28px 34px 30px;
+  border-top: 1px solid var(--copper-line);
+  border-bottom: 1px solid var(--copper-line);
+  background: radial-gradient(600px circle at var(--mx, 50%) var(--my, 50%), rgba(224,99,56,0.14), rgba(11,11,13,0.52) 60%);
+  backdrop-filter: blur(4px);
+  max-width: 960px;
+  overflow: hidden;
+}
+.hero-frame::before, .hero-frame::after {
+  content: '+'; position: absolute; font-family: 'JetBrains Mono', monospace;
+  color: var(--copper); font-size: 0.9rem; line-height: 1;
+}
+.hero-frame::before { top: -8px; left: -5px; }
+.hero-frame::after { bottom: -8px; right: -5px; }
+
+.hero-title {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(3.4rem, 9vw, 7.6rem);
+  line-height: 0.94;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  position: relative;
+  user-select: none;
+  cursor: crosshair;
+}
+.hero-line { display: block; white-space: nowrap; }
+.k-char {
+  display: inline-block; position: relative;
+  transition: color 0.15s;
+  will-change: transform;
+}
+.k-char.space { width: 0.26em; }
+.k-fg {
+  display: inline-block; position: relative; z-index: 2;
+  color: var(--ink);
+  transform: translate3d(0, var(--ly, 0px), 0) skewX(var(--sk, 0deg));
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), color 0.14s;
+}
+.k-ghost {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  color: transparent;
+  -webkit-text-stroke: 1.6px var(--copper-bright);
+  opacity: var(--go, 0.25);
+  transform: translate3d(var(--gx, 4px), calc(var(--ly, 0px) + var(--gy, 4px)), 0) skewX(var(--sk, 0deg));
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s;
+}
+.hero-reticle {
+  position: absolute; bottom: 8px; left: 34px; height: 3px; width: 90px;
+  background: var(--copper-bright); box-shadow: 0 0 14px var(--copper);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), width 0.18s;
+  pointer-events: none;
+}
+
+.hero-sub {
+  margin-top: 24px; max-width: 560px; font-size: 1.05rem; line-height: 1.6;
+  color: #D5D1C9; background: rgba(11,11,13,0.62); padding: 14px 18px;
+  border-left: 2px solid var(--copper); backdrop-filter: blur(6px);
+}
+.hero-actions { margin-top: 26px; display: flex; gap: 14px; flex-wrap: wrap; }
+.btn-iron {
+  padding: 14px 28px; background: var(--copper); color: #0B0B0D;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 1.05rem;
+  letter-spacing: 0.12em; text-transform: uppercase; border: none; cursor: pointer;
+  transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.btn-iron:hover { background: var(--copper-bright); transform: translateY(-2px); box-shadow: 0 8px 26px rgba(224,99,56,0.42); }
+.btn-ghost {
+  padding: 14px 24px; background: rgba(21,22,26,0.82); color: var(--ink);
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 1.02rem;
+  letter-spacing: 0.1em; text-transform: uppercase; border: 1px solid var(--line); cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+.btn-ghost:hover { border-color: var(--copper); color: var(--copper-bright); }
+
+/* ZONE 2: INTERACTIVE 3D BARBELL PLATE LOADER */
+#zone-2 { justify-content: flex-end; align-items: flex-start; padding-bottom: 72px; }
+.loader-hud {
+  background: rgba(14,15,18,0.86); border: 1px solid var(--copper-line);
+  padding: 24px 28px; max-width: 600px; width: 100%; backdrop-filter: blur(12px);
+}
+.hud-top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 18px; }
+.hud-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 1.4rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.kg-readout { font-family: 'Anton', sans-serif; font-size: 2.6rem; color: var(--copper-bright); line-height: 1; }
+.tier-badge {
+  display: inline-block; padding: 3px 10px; background: rgba(224,99,56,0.18);
+  border: 1px solid var(--copper); color: var(--copper-bright);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; letter-spacing: 0.1em;
+}
+.plate-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.plate-btn {
+  padding: 10px 16px; background: var(--surface-2); border: 1px solid var(--line);
+  color: var(--ink); font-family: 'Barlow Condensed', sans-serif; font-weight: 800;
+  font-size: 1rem; letter-spacing: 0.08em; cursor: pointer; transition: all 0.2s;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.plate-btn:hover { border-color: var(--copper-bright); transform: translateY(-2px); }
+.plate-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.plate-log { margin-top: 12px; font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: var(--muted); }
+
+/* ZONE 3: INTERACTIVE 4-STATION 3D FLOOR TOUR */
+#zone-3 { justify-content: space-between; }
+.kinetic-banner {
+  text-align: center; margin-bottom: 42px; overflow: hidden;
+}
+.kinetic-banner h2 {
+  font-family: 'Anton', sans-serif; font-size: clamp(2.8rem, 7vw, 5.8rem);
+  letter-spacing: 0.04em; line-height: 0.96; text-transform: uppercase;
+}
+.kinetic-banner .outline { color: transparent; -webkit-text-stroke: 1.5px var(--copper-bright); }
+.tour-panel {
+  max-width: 520px; background: rgba(14,15,18,0.88); border: 1px solid var(--line);
+  padding: 24px; backdrop-filter: blur(12px);
+}
+.tour-panel h3 { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 1.45rem; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 14px; color: var(--copper-bright); }
+.station-list { display: flex; flex-direction: column; gap: 8px; }
+.station-btn {
+  text-align: left; padding: 14px 16px; background: rgba(255,255,255,0.03);
+  border: 1px solid var(--line); color: var(--ink); cursor: pointer;
+  transition: all 0.22s; display: flex; justify-content: space-between; align-items: center;
+}
+.station-btn:hover, .station-btn.active { border-color: var(--copper); background: rgba(224,99,56,0.14); }
+.station-name { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 1.15rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.station-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--muted); }
+.station-spec {
+  margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);
+  font-size: 0.92rem; line-height: 1.55; color: #D5D1C9;
+}
+
+/* ZONE 4: IRON CODE & COACH */
+#zone-4 { align-items: flex-end; }
+.code-grid {
+  max-width: 640px; width: 100%; background: rgba(14,15,18,0.88);
+  border: 1px solid var(--line); padding: 30px; backdrop-filter: blur(12px);
+}
+.code-grid h2 { font-family: 'Anton', sans-serif; font-size: 2.5rem; letter-spacing: 0.04em; margin-bottom: 18px; }
+.protocol-item {
+  padding: 14px 0; border-top: 1px solid var(--line);
+  display: grid; grid-template-columns: 44px 1fr; gap: 12px;
+}
+.protocol-num { font-family: 'JetBrains Mono', monospace; color: var(--copper-bright); font-weight: 700; }
+.protocol-item h4 { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 1.2rem; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px; }
+.protocol-item p { font-size: 0.9rem; color: var(--muted); line-height: 1.5; }
+.coach-strip {
+  margin-top: 20px; padding: 16px; background: var(--surface-2); border-left: 3px solid var(--copper);
+}
+.coach-strip strong { font-family: 'Barlow Condensed', sans-serif; font-size: 1.2rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.coach-strip p { font-size: 0.88rem; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+
+/* ZONE 5: METALLIC ACCESS KEYCARD */
+#zone-5 { align-items: center; padding-bottom: 120px; }
+.access-wrap {
+  max-width: 820px; width: 100%; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 28px;
+  background: rgba(14,15,18,0.92); border: 1px solid var(--copper-line); padding: 32px;
+  backdrop-filter: blur(14px);
+}
+@media (max-width: 820px) { .access-wrap { grid-template-columns: 1fr; } }
+.access-form h2 { font-family: 'Anton', sans-serif; font-size: 2.3rem; margin-bottom: 8px; }
+.access-form p { font-size: 0.9rem; color: var(--muted); margin-bottom: 18px; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); margin-bottom: 6px; letter-spacing: 0.08em; }
+.field input, .field select {
+  width: 100%; padding: 11px 14px; background: var(--bg); border: 1px solid var(--line);
+  color: var(--ink); font-family: 'Space Grotesk', sans-serif; font-size: 0.95rem;
+}
+.field input:focus, .field select:focus { outline: none; border-color: var(--copper-bright); }
+
+.keycard {
+  background: linear-gradient(135deg, #1E2026 0%, #0E0F12 55%, #261812 100%);
+  border: 1px solid var(--copper); padding: 24px;
+  display: flex; flex-direction: column; justify-content: space-between; min-height: 260px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.08);
+  transition: transform 0.2s ease-out;
+}
+.keycard-head { display: flex; justify-content: space-between; align-items: center; }
+.keycard-logo { font-family: 'Anton', sans-serif; font-size: 1.3rem; letter-spacing: 0.1em; color: var(--copper-bright); }
+.keycard-chip { width: 34px; height: 24px; border: 1px solid var(--copper-line); border-radius: 4px; background: linear-gradient(45deg, rgba(224,99,56,0.35), transparent); }
+.keycard-name { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 1.65rem; letter-spacing: 0.08em; text-transform: uppercase; margin: 18px 0 4px; }
+.keycard-meta { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); line-height: 1.6; }
+
+/* RAX GYM COMPANION PET */
+.rax-widget {
+  position: fixed; left: 22px; bottom: 22px; z-index: 60;
+  background: rgba(14,15,18,0.9); border: 1px solid var(--copper-line);
+  padding: 12px 14px; width: 220px; backdrop-filter: blur(10px);
+  transition: transform 0.25s, width 0.25s;
+}
+.rax-widget.collapsed { width: auto; padding: 8px 12px; }
+.rax-widget.collapsed .rax-body { display: none; }
+.rax-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.rax-stage { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--copper-bright); letter-spacing: 0.08em; }
+.rax-toggle { background: none; border: none; color: var(--muted); cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; }
+.rax-body { display: flex; align-items: center; gap: 12px; margin-top: 8px; cursor: pointer; }
+.rax-svg { width: 64px; height: 64px; flex-shrink: 0; transition: transform 0.18s; }
+.rax-body.flexing .rax-svg { transform: scale(1.12); }
+.rax-quip { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 0.95rem; letter-spacing: 0.04em; color: var(--ink); line-height: 1.25; }
+
+/* PORTAL NAV PILL */
+.portal-pill {
+  position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 55;
+  display: flex; gap: 6px; padding: 6px; background: rgba(11,11,13,0.88);
+  border: 1px solid var(--line); border-radius: 999px; backdrop-filter: blur(10px);
+}
+.portal-pill a {
+  padding: 7px 14px; border-radius: 999px; text-decoration: none;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.08em;
+  color: var(--muted); transition: all 0.2s;
+}
+.portal-pill a:hover { color: var(--ink); background: rgba(255,255,255,0.06); }
+.portal-pill a.current { background: var(--copper); color: #0B0B0D; font-weight: 700; }
+
+@media (max-width: 760px) {
+  .nav-links { display: none; }
+  .zone-odo { display: none; }
+  .rax-widget { bottom: 68px; left: 12px; }
+  .hero-line { white-space: normal; }
+}
+
+/* DEDICATED MOBILE-NATIVE VAJRA IRON OVERRIDES */
+html, body { overflow-x: clip; max-width: 100vw; }
+.topbar { padding: 12px 16px; }
+.nav-links, .zone-odo { display: none !important; }
+section.zone { min-height: 100svh; padding: 86px 16px 104px; }
+.hero-frame { padding: 18px 16px 24px; width: 100%; overflow: hidden; touch-action: pan-y; }
+.hero-title { font-size: clamp(2.45rem, 12.2vw, 3.8rem); }
+.hero-line { white-space: normal; }
+.hero-actions { width: 100%; }
+.hero-actions button { flex: 1; min-width: 135px; min-height: 48px; }
+.loader-hud, .tour-panel, .code-grid, .access-wrap { padding: 18px 16px; width: 100%; }
+.plate-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.plate-btn { min-height: 46px; justify-content: center; }
+.field input, .field select { font-size: 16px; }
+.rax-widget { left: 12px; bottom: calc(70px + env(safe-area-inset-bottom, 0px)); max-width: calc(100vw - 24px); }
+.portal-pill {
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px)); left: 12px; right: 12px; transform: none;
+  display: grid; grid-template-columns: repeat(4, 1fr); border-radius: 16px; padding: 5px;
+}
+.portal-pill a { text-align: center; padding: 10px 4px; border-radius: 11px; }
+
+/* AUDIT FIXES: 44px TAP TARGETS + REDUCED MOTION + MOBILE BACK BUTTON */
+.portal-pill a, .dock a { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.rax-toggle { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+#waLink, #waClinic { min-height: 44px; display: inline-flex; align-items: center; padding: 6px 10px; }
+.mob-return-btn {
+  display: none; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+  padding: 8px 12px; min-height: 40px; border: 1px solid rgba(255,255,255,0.22);
+  color: inherit; text-decoration: none; align-items: center;
+}
+.mob-return-btn.show { display: inline-flex; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+
+
+/* AUDIT FIXES: LAPTOP 1366x657, PHONE LANDSCAPE, RAX CLEARANCE & BARBELL VISIBILITY */
+@media (max-height: 740px) {
+  section.zone { padding: 76px 5vw 88px; }
+  .status-pill { margin-bottom: 12px; }
+  .hero-frame { padding: 16px 22px 18px; }
+  .hero-title { font-size: clamp(2.4rem, 7.2vw, 5.2rem); }
+  .hero-sub { margin-top: 12px; padding: 10px 14px; font-size: 0.92rem; }
+  .hero-actions { margin-top: 14px; }
+}
+.rax-widget { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+
+#zone-2 { justify-content: flex-end; padding-top: 42svh; padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+.loader-hud { padding: 14px 14px; }
+.hud-top { padding-bottom: 10px; margin-bottom: 10px; }
+.kg-readout { font-size: 2rem; }
+
+</style>
+
+</head>
+<body>
+<div class="aperture-curtain" id="curtain"></div>
+<canvas id="webgl-canvas"></canvas>
+
+<header class="topbar">
+  <a href="/m" class="brand nav-portal"><span class="brand-dot"></span>VAJRA IRON</a>
+  <nav class="nav-links">
+    <a class="nav-link active" href="#zone-1">Floor</a>
+    <a class="nav-link" href="#zone-2">Rack</a>
+    <a class="nav-link" href="#zone-3">Iron Alley</a>
+    <a class="nav-link" href="#zone-4">Code</a>
+    <a class="nav-link" href="#zone-5">Access</a>
+  </nav>
+  <button class="audio-btn" id="audioToggle" type="button">
+    <span class="eq-bars"><span></span><span></span><span></span></span>
+    <span id="audioLabel">PUMP AUDIO</span>
+  </button>
+</header>
+
+<aside class="zone-odo" aria-label="Floor progress">
+  <span class="odo-num" id="odoText">01 / 05</span>
+  <div class="odo-dots">
+    <button class="odo-dot active" data-target="#zone-1" title="Zone 1: Entrance"></button>
+    <button class="odo-dot" data-target="#zone-2" title="Zone 2: Olympic Rack"></button>
+    <button class="odo-dot" data-target="#zone-3" title="Zone 3: Machine Alley"></button>
+    <button class="odo-dot" data-target="#zone-4" title="Zone 4: Iron Code"></button>
+    <button class="odo-dot" data-target="#zone-5" title="Zone 5: Access Pass"></button>
+  </div>
+</aside>
+
+<main>
+  <!-- ZONE 1 -->
+  <section class="zone" id="zone-1">
+    <div class="status-pill interactive"><i></i>INTERACTIVE DEMO · VAJRA IRON CONCEPT · SALEM</div>
+    <div class="hero-frame interactive" id="heroFrame">
+      <h1 class="hero-title" id="heroTitle" aria-label="FORGED IN IRON. EARN EVERY REP.">
+        <span class="hero-line">FORGED IN IRON.</span>
+        <span class="hero-line">EARN EVERY REP.</span>
+      </h1>
+      <div class="hero-reticle" id="heroReticle"></div>
+    </div>
+    <p class="hero-sub interactive">
+      Walk straight onto a calibrated underground strength floor. Competition steel, oak deadlift platforms, dual cable towers, heavy leather bags, and zero gimmicks.
+    </p>
+    <div class="hero-actions interactive">
+      <button class="btn-iron" onclick="document.querySelector('#zone-2').scrollIntoView({behavior:'smooth'})">LOAD THE BARBELL</button>
+      <button class="btn-ghost" onclick="document.querySelector('#zone-3').scrollIntoView({behavior:'smooth'})">TOUR THE 3D FLOOR</button>
+    </div>
+  </section>
+
+  <!-- ZONE 2: LIVE 3D BARBELL PLATE LOADER -->
+  <section class="zone" id="zone-2">
+    <div class="loader-hud interactive">
+      <div class="hud-top">
+        <div>
+          <div class="hud-title">OLYMPIC PLATFORM · LIVE 3D BARBELL</div>
+          <span class="tier-badge" id="liftTier">BARE BAR · WARMUP</span>
+        </div>
+        <div class="kg-readout"><span id="kgNum">20</span> KG</div>
+      </div>
+      <p style="font-size:0.88rem;color:var(--muted);">Click any calibrated bumper plate below — it physically loads onto both sleeves of the 3D barbell in front of you.</p>
+      <div class="plate-row">
+        <button class="plate-btn" onclick="loadPlate(20, 0xD12E2E, '20KG')"><span class="plate-dot" style="background:#D12E2E"></span>+20 KG (x2)</button>
+        <button class="plate-btn" onclick="loadPlate(15, 0xE5B82A, '15KG')"><span class="plate-dot" style="background:#E5B82A"></span>+15 KG (x2)</button>
+        <button class="plate-btn" onclick="loadPlate(10, 0x2E9E5B, '10KG')"><span class="plate-dot" style="background:#2E9E5B"></span>+10 KG (x2)</button>
+        <button class="plate-btn" onclick="loadPlate(5, 0xE06338, '5KG')"><span class="plate-dot" style="background:#E06338"></span>+5 KG (x2)</button>
+        <button class="plate-btn" onclick="stripBar()">STRIP BAR</button>
+      </div>
+      <div class="plate-log" id="plateLog">Barbell loaded: 20 kg bare Olympic competition shaft (0 plates per side).</div>
+    </div>
+  </section>
+
+  <!-- ZONE 3: INTERACTIVE 4-STATION 3D EQUIPMENT TOUR -->
+  <section class="zone" id="zone-3">
+    <div class="kinetic-banner">
+      <h2>NO SHORTCUTS. <span class="outline">ONLY GRAVITY.</span></h2>
+    </div>
+    <div class="tour-panel interactive">
+      <h3>INTERACTIVE 3D FLOOR INSPECTION</h3>
+      <div class="station-list">
+        <button class="station-btn active" onclick="focusStation('dumbbells', this)">
+          <span class="station-name">01 · Dumbbell &amp; Kettlebell Bay</span>
+          <span class="station-tag">5–50 KG HEX</span>
+        </button>
+        <button class="station-btn" onclick="focusStation('rack', this)">
+          <span class="station-name">02 · 4-Post Power Rack &amp; Platform</span>
+          <span class="station-tag">CALIBRATED STEEL</span>
+        </button>
+        <button class="station-btn" onclick="focusStation('cables', this)">
+          <span class="station-name">03 · Dual Cable Crossover &amp; Bench</span>
+          <span class="station-tag">12-STACK TOWERS</span>
+        </button>
+        <button class="station-btn" onclick="focusStation('heavy', this)">
+          <span class="station-name">04 · 45° Leg Press &amp; Heavy Bag</span>
+          <span class="station-tag">CONDITIONING</span>
+        </button>
+      </div>
+      <div class="station-spec" id="stationSpec">
+        <strong>Dumbbell &amp; Kettlebell Bay:</strong> Dual-tier steel A-frame rack loaded with knurled chrome hex dumbbells opposite cast-iron kettlebells and a floor magnesium chalk bowl.
+      </div>
+    </div>
+  </section>
+
+  <!-- ZONE 4: IRON CODE & COACH -->
+  <section class="zone" id="zone-4">
+    <div class="code-grid interactive">
+      <h2>THE 60-MINUTE ONBOARDING</h2>
+      <div class="protocol-item">
+        <div class="protocol-num">01</div>
+        <div>
+          <h4>Movement &amp; Mobility Audit</h4>
+          <p>Barbell squat, hinge, overhead reach, and bracing mechanics assessed before a single heavy plate goes on.</p>
+        </div>
+      </div>
+      <div class="protocol-item">
+        <div class="protocol-num">02</div>
+        <div>
+          <h4>Load Calibration</h4>
+          <p>Establish true working RPE and velocity baselines across compound lifts so every week progresses measurably.</p>
+        </div>
+      </div>
+      <div class="protocol-item">
+        <div class="protocol-num">03</div>
+        <div>
+          <h4>12-Week Strength Blueprint</h4>
+          <p>Custom hypertrophy or powerlifting split logged to your floor profile with bi-weekly form check-ins.</p>
+        </div>
+      </div>
+      <div class="coach-strip">
+        <strong>Vikramaditya Rao, CSCS — Head Strength Coach</strong>
+        <p>Sample Coach Profile (Demo Concept) · Calibrated strength & barbell coaching. Zero crowded circuits, zero ego lifting, 100% measurable iron.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ZONE 5: METALLIC ACCESS KEYCARD -->
+  <section class="zone" id="zone-5">
+    <div class="access-wrap interactive">
+      <div class="access-form">
+        <h2>FORGE YOUR FLOOR PASS</h2>
+        <p>Book your 60-minute assessment and claim a temporary 24/7 digital iron keycard.</p>
+        <div class="field">
+          <label for="memberName">YOUR NAME</label>
+          <input id="memberName" type="text" placeholder="e.g. Arjun Karthik" value="ARJUN KARTHIK" />
+        </div>
+        <div class="field">
+          <label for="memberTrack">TRAINING TRACK</label>
+          <select id="memberTrack">
+            <option value="POWERLIFTING &amp; BARBELL">Powerlifting &amp; Barbell Strength</option>
+            <option value="HYPERTROPHY &amp; IRON">Hypertrophy &amp; Physique</option>
+            <option value="ATHLETIC CONDITIONING">Athletic Conditioning &amp; Heavy Bag</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="memberShift">PREFERRED SHIFT</label>
+          <select id="memberShift">
+            <option value="05:00 AM · DAWN CREW">05:00 AM · Dawn Crew</option>
+            <option value="06:30 PM · PRIME IRON">06:30 PM · Prime Iron</option>
+            <option value="24/7 OPEN KEYCARD">24/7 Open Keycard</option>
+          </select>
+        </div>
+        <button class="btn-iron" style="width:100%;" onclick="forgeKeycard()">FORGE ACCESS KEYCARD</button>
+      </div>
+      <div class="keycard" id="keycard">
+        <div class="keycard-head">
+          <span class="keycard-logo">VAJRA IRON</span>
+          <span class="keycard-chip"></span>
+        </div>
+        <div>
+          <div class="keycard-name" id="cardName">ARJUN KARTHIK</div>
+          <div class="keycard-meta" id="cardMeta">
+            TRACK: POWERLIFTING &amp; BARBELL<br/>
+            SHIFT: 05:00 AM · DAWN CREW<br/>
+            SERIAL: VJR-2026-8841
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:12px;">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--copper-bright);" id="cardStatus">READY TO FORGE</span>
+          <a id="waLink" href="https://wa.me/919361905070?text=I%20want%20to%20book%20a%20Vajra%20Iron%20strength%20assessment" target="_blank" rel="noopener" style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--ink);text-decoration:underline;">WHATSAPP DESK</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- RAX GYM COMPANION PET -->
+<aside class="rax-widget collapsed" id="raxWidget">
+  <div class="rax-head">
+    <span class="rax-stage" id="raxStage">RAX · STAGE 1 ROOKIE</span>
+    <button class="rax-toggle" id="raxToggle" title="Toggle RAX">[+]</button>
+  </div>
+  <div class="rax-body" id="raxBody" title="Click RAX for a rep boost">
+    <svg class="rax-svg" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle id="raxAura" cx="40" cy="40" r="34" stroke="#E06338" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.25"/>
+      <rect x="24" y="26" width="32" height="30" rx="8" fill="#1E2028" stroke="#E06338" stroke-width="2"/>
+      <rect x="24" y="24" width="32" height="6" rx="2" fill="#E06338"/>
+      <circle id="raxEyeL" cx="34" cy="40" r="3.2" fill="#F2EFEA"/>
+      <circle id="raxEyeR" cx="46" cy="40" r="3.2" fill="#F2EFEA"/>
+      <path d="M35 49 Q40 52 45 49" stroke="#FF7B47" stroke-width="2" stroke-linecap="round"/>
+      <rect id="raxArmL" x="12" y="34" width="10" height="14" rx="4" fill="#2A2D38" stroke="#9C9891" stroke-width="1.5"/>
+      <rect id="raxArmR" x="58" y="34" width="10" height="14" rx="4" fill="#2A2D38" stroke="#9C9891" stroke-width="1.5"/>
+      <rect x="6" y="30" width="5" height="22" rx="1.5" fill="#E06338"/>
+      <rect x="69" y="30" width="5" height="22" rx="1.5" fill="#E06338"/>
+    </svg>
+    <div class="rax-quip" id="raxQuip">"Chalk up. Scroll deeper to grow my gains."</div>
+  </div>
+</aside>
+
+<!-- PORTAL NAV PILL -->
+<nav class="portal-pill" aria-label="Prodigy's Creation Worlds">
+  <a href="/m" class="nav-portal">HUB</a>
+  <a href="/m/clinic" class="nav-portal">CLINIC</a>
+  <a href="/m/gym" class="current">GYM</a>
+  <a href="/m/student" class="nav-portal">STUDENT</a>
+</nav>
+
+<script>
+// Aperture fade-in & smooth portal transitions
+function _cc(){var c=document.getElementById('curtain');if(c)c.classList.add('clear');}window.addEventListener('load',()=>requestAnimationFrame(_cc));window.addEventListener('pageshow',_cc);
+document.querySelectorAll('.nav-portal').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const href = a.getAttribute('href');
+    document.getElementById('curtain').classList.remove('clear');
+    setTimeout(() => { window.location.href = href; }, 320);
+  });
+});
+
+// =========================================================================
+// 1. WORKING ANTON WIREFRAME OVERLAY HOVER PHYSICS
+// =========================================================================
+(function initHeroTypography() {
+  const title = document.getElementById('heroTitle');
+  const frame = document.getElementById('heroFrame');
+  const reticle = document.getElementById('heroReticle');
+  const lines = Array.from(title.querySelectorAll('.hero-line'));
+  const chars = [];
+
+  lines.forEach(line => {
+    const text = line.textContent;
+    line.textContent = '';
+    for (const ch of text) {
+      const span = document.createElement('span');
+      if (ch === ' ') {
+        span.className = 'k-char space';
+        span.innerHTML = '&nbsp;';
+      } else {
+        span.className = 'k-char';
+        span.innerHTML = '<span class="k-fg">' + ch + '</span><span class="k-ghost" aria-hidden="true">' + ch + '</span>';
+        chars.push(span);
+      }
+      line.appendChild(span);
+    }
+  });
+
+  let lastX = 0, velX = 0;
+  frame.addEventListener('mousemove', e => {
+    const rect = frame.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    velX = Math.max(-18, Math.min(18, (e.clientX - lastX) * 0.7));
+    lastX = e.clientX;
+    frame.style.setProperty('--mx', mx + 'px');
+    frame.style.setProperty('--my', my + 'px');
+
+    let closest = null, bestD = 9999;
+    chars.forEach(el => {
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width * 0.5;
+      const cy = r.top + r.height * 0.5;
+      const d = Math.hypot(e.clientX - cx, e.clientY - cy);
+      if (d < bestD) { bestD = d; closest = r; }
+      const radius = 155;
+      if (d < radius) {
+        const t = Math.cos((d / radius) * (Math.PI * 0.5));
+        const lift = -14 * t;
+        const skew = -6.5 * t;
+        const gx = 5 + velX * 0.55 * t;
+        const gy = 5 + 6 * t;
+        el.style.setProperty('--ly', lift.toFixed(1) + 'px');
+        el.style.setProperty('--sk', skew.toFixed(1) + 'deg');
+        el.style.setProperty('--gx', gx.toFixed(1) + 'px');
+        el.style.setProperty('--gy', gy.toFixed(1) + 'px');
+        el.style.setProperty('--go', (0.35 + 0.65 * t).toFixed(2));
+      } else {
+        el.style.setProperty('--ly', '0px');
+        el.style.setProperty('--sk', '0deg');
+        el.style.setProperty('--gx', '4px');
+        el.style.setProperty('--gy', '4px');
+        el.style.setProperty('--go', '0.24');
+      }
+    });
+
+    if (closest && bestD < 180) {
+      const rx = closest.left - rect.left;
+      reticle.style.transform = 'translateX(' + (rx - 34) + 'px)';
+      reticle.style.width = Math.max(46, closest.width * 1.4) + 'px';
+    }
+  });
+
+  frame.addEventListener('mouseleave', () => {
+    chars.forEach(el => {
+      el.style.setProperty('--ly', '0px');
+      el.style.setProperty('--sk', '0deg');
+      el.style.setProperty('--gx', '4px');
+      el.style.setProperty('--gy', '4px');
+      el.style.setProperty('--go', '0.24');
+    });
+    reticle.style.transform = 'translateX(0px)';
+    reticle.style.width = '90px';
+  });
+})();
+
+// =========================================================================
+// 2. 128 BPM STEREO DARK PHONK PUMP AUDIO + IRON SFX (Web Audio API)
+// =========================================================================
+const GymAudio = {
+  ctx: null, running: false, timer: null, step: 0,
+  ensure() {
+    if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  toggle() {
+    this.ensure();
+    const btn = document.getElementById('audioToggle');
+    const lbl = document.getElementById('audioLabel');
+    if (this.running) {
+      this.running = false;
+      clearInterval(this.timer);
+      btn.classList.remove('on');
+      lbl.textContent = 'PUMP AUDIO';
+    } else {
+      this.running = true;
+      btn.classList.add('on');
+      lbl.textContent = '128 BPM ON';
+      const stepMs = (60 / 128 / 2) * 1000; // 8th notes
+      this.step = 0;
+      this.tick();
+      this.timer = setInterval(() => this.tick(), stepMs);
+    }
+  },
+  tick() {
+    if (!this.ctx || !this.running) return;
+    const t = this.ctx.currentTime;
+    const s = this.step % 16;
+    // 808 Kick on 0, 3, 6, 8, 12
+    if (s === 0 || s === 6 || s === 8 || s === 14) {
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.frequency.setValueAtTime(125, t);
+      o.frequency.exponentialRampToValueAtTime(38, t + 0.14);
+      g.gain.setValueAtTime(0.32, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      o.connect(g).connect(this.ctx.destination);
+      o.start(t); o.stop(t + 0.25);
+    }
+    // Hi-hat on odd steps
+    if (s % 2 === 1) {
+      const buf = this.ctx.createBuffer(1, 1200, this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / 300);
+      const src = this.ctx.createBufferSource(); src.buffer = buf;
+      const hp = this.ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 6500;
+      const g = this.ctx.createGain(); g.gain.value = 0.08;
+      src.connect(hp).connect(g).connect(this.ctx.destination);
+      src.start(t);
+    }
+    // D-minor bass pulse
+    const bassNotes = [73.42, 73.42, 87.31, 65.41];
+    if (s % 4 === 0) {
+      const o = this.ctx.createOscillator(); o.type = 'sawtooth';
+      o.frequency.value = bassNotes[Math.floor(s / 4)];
+      const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 280;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.14, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+      o.connect(lp).connect(g).connect(this.ctx.destination);
+      o.start(t); o.stop(t + 0.38);
+    }
+    this.step++;
+  },
+  clank() {
+    this.ensure();
+    const t = this.ctx.currentTime;
+    [520, 815, 1340].forEach((freq, i) => {
+      const o = this.ctx.createOscillator(); o.type = 'triangle';
+      o.frequency.setValueAtTime(freq, t);
+      o.frequency.exponentialRampToValueAtTime(freq * 0.88, t + 0.16);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.12 / (i + 1), t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      o.connect(g).connect(this.ctx.destination);
+      o.start(t); o.stop(t + 0.2);
+    });
+  },
+  barbellDrop() {
+    this.ensure();
+    const t = this.ctx.currentTime;
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.frequency.setValueAtTime(95, t);
+    o.frequency.exponentialRampToValueAtTime(28, t + 0.38);
+    g.gain.setValueAtTime(0.42, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+    o.connect(g).connect(this.ctx.destination);
+    o.start(t); o.stop(t + 0.44);
+    this.clank();
+  }
+};
+document.getElementById('audioToggle').addEventListener('click', () => GymAudio.toggle());
+
+// =========================================================================
+// 3. COMPLETE 3D UNDERGROUND IRON GYM HALL (Three.js r128 — ZERO GLSL ERRORS)
+//    ALL EQUIPMENT MATHEMATICALLY GROUNDED AT y = 0
+// =========================================================================
+const canvas = document.getElementById('webgl-canvas');
+if (typeof THREE !== 'undefined' && canvas) { try {
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = false;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.22;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x090A0D);
+scene.fog = new THREE.FogExp2(0x090A0D, 0.022);
+
+const camera = new THREE.PerspectiveCamera(66, window.innerWidth / window.innerHeight, 0.1, 140);
+camera.position.set(0, 1.9, 7.5);
+
+// Balanced High-Visibility Industrial Lighting (prevents dark black metalness)
+scene.add(new THREE.HemisphereLight(0x9BB0C9, 0x2B1E18, 1.05));
+const keyDir = new THREE.DirectionalLight(0xFFE7D6, 0.9);
+keyDir.position.set(6, 12, 8);
+scene.add(keyDir);
+
+// Procedural CanvasTextures
+function makeRubberFloorTex() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#141519'; ctx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 4500; i++) {
+    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(224,99,56,0.025)';
+    ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 2;
+  ctx.strokeRect(1, 1, 510, 510);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(8, 28);
+  return t;
+}
+
+function makeOakTex() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#8B5A2B'; ctx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 8; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#7D4E24' : '#966232';
+    ctx.fillRect(i * 64, 0, 62, 512);
+  }
+  for (let i = 0; i < 120; i++) {
+    ctx.fillStyle = 'rgba(40,20,8,0.12)';
+    ctx.fillRect(0, Math.random() * 512, 512, 2);
+  }
+  return new THREE.CanvasTexture(c);
+}
+
+function makePosterTex(line1, line2, accent) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 680;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#111216'; ctx.fillRect(0, 0, 512, 680);
+  ctx.strokeStyle = accent; ctx.lineWidth = 14; ctx.strokeRect(22, 22, 468, 636);
+  ctx.fillStyle = '#F2EFEA'; ctx.font = 'bold 84px Impact, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(line1, 256, 290);
+  ctx.fillStyle = accent; ctx.font = 'bold 78px Impact, sans-serif';
+  ctx.fillText(line2, 256, 395);
+  ctx.fillStyle = '#888'; ctx.font = 'bold 22px monospace';
+  ctx.fillText('VAJRA IRON · SALEM', 256, 590);
+  return new THREE.CanvasTexture(c);
+}
+
+function makeNeonTex(text) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#0B0B0D'; ctx.fillRect(0, 0, 1024, 256);
+  ctx.shadowColor = '#FF6A33'; ctx.shadowBlur = 32;
+  ctx.strokeStyle = '#FF7B47'; ctx.lineWidth = 6; ctx.strokeRect(24, 24, 976, 208);
+  ctx.fillStyle = '#FFD7C4'; ctx.font = 'bold 138px Impact, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(text, 512, 178);
+  return new THREE.CanvasTexture(c);
+}
+
+function makePlateFaceTex(label, colorHex) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#18191E'; ctx.fillRect(0, 0, 256, 256);
+  ctx.strokeStyle = '#' + colorHex.toString(16).padStart(6, '0');
+  ctx.lineWidth = 22;
+  ctx.beginPath(); ctx.arc(128, 128, 108, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#F2EFEA'; ctx.font = 'bold 42px Impact, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(label, 128, 72);
+  ctx.fillText('VAJRA', 128, 208);
+  return new THREE.CanvasTexture(c);
+}
+
+// Shared Calibrated PBR Materials
+const matSteel   = new THREE.MeshStandardMaterial({ color: 0x2C3038, metalness: 0.48, roughness: 0.42 });
+const matDarkIron= new THREE.MeshStandardMaterial({ color: 0x1D1F24, metalness: 0.42, roughness: 0.52 });
+const matChrome  = new THREE.MeshStandardMaterial({ color: 0xD6DCE6, metalness: 0.72, roughness: 0.2 });
+const matCopper  = new THREE.MeshStandardMaterial({ color: 0xE06338, metalness: 0.55, roughness: 0.3, emissive: 0x3D1408, emissiveIntensity: 0.45 });
+const matLeather = new THREE.MeshStandardMaterial({ color: 0x1B1A1D, metalness: 0.08, roughness: 0.65 });
+const matRubber  = new THREE.MeshStandardMaterial({ color: 0x16171B, metalness: 0.05, roughness: 0.85 });
+const matWall    = new THREE.MeshStandardMaterial({ color: 0x131419, metalness: 0.15, roughness: 0.85 });
+const matMirror  = new THREE.MeshStandardMaterial({ color: 0x263240, metalness: 0.78, roughness: 0.12, emissive: 0x0C131C, emissiveIntensity: 0.5 });
+
+// HALL ARCHITECTURE (Floor y=0, Ceiling y=5.2, Walls x=±6.2, z from +12 to -58)
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(14, 76),
+  new THREE.MeshStandardMaterial({ map: makeRubberFloorTex(), roughness: 0.82, metalness: 0.08 })
+);
+floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -23);
+scene.add(floor);
+
+// Center Aisle Copper Guide Lines
+[-1.8, 1.8].forEach(x => {
+  const strip = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 68), new THREE.MeshBasicMaterial({ color: 0xE06338, transparent: true, opacity: 0.35 }));
+  strip.rotation.x = -Math.PI / 2; strip.position.set(x, 0.005, -22);
+  scene.add(strip);
+});
+
+// Side Walls & Back Wall
+[-6.2, 6.2].forEach(x => {
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5.4, 74), matWall);
+  wall.position.set(x, 2.7, -23);
+  scene.add(wall);
+});
+const backWall = new THREE.Mesh(new THREE.BoxGeometry(12.8, 5.4, 0.4), matWall);
+backWall.position.set(0, 2.7, -54);
+scene.add(backWall);
+
+// Overhead Steel I-Beam Rafters + Pendant Lights + Station PointLights
+for (let z = 4; z >= -48; z -= 8.5) {
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(12.6, 0.24, 0.26), matSteel);
+  beam.position.set(0, 5.0, z);
+  scene.add(beam);
+
+  // Hanging Pendant Fixture
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.85, 6), matDarkIron);
+  cord.position.set(0, 4.55, z); scene.add(cord);
+  const shade = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.24, 12), matSteel);
+  shade.position.set(0, 4.1, z); scene.add(shade);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 10), new THREE.MeshBasicMaterial({ color: 0xFFE3C2 }));
+  bulb.position.set(0, 3.98, z); scene.add(bulb);
+
+  const pLight = new THREE.PointLight(0xFFD6B5, 1.35, 16, 1.6);
+  pLight.position.set(0, 3.8, z);
+  scene.add(pLight);
+}
+
+// Backlit LED Gym Mirrors on Side Walls
+function addWallMirror(x, z, rotY) {
+  const g = new THREE.Group();
+  g.position.set(x, 1.85, z); g.rotation.y = rotY;
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.5, 0.08), matDarkIron);
+  g.add(frame);
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.3), matMirror);
+  glass.position.z = 0.045; g.add(glass);
+  const ledTop = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.05, 0.05), new THREE.MeshBasicMaterial({ color: 0xFF7B47 }));
+  ledTop.position.set(0, 1.28, 0.04); g.add(ledTop);
+  scene.add(g);
+}
+addWallMirror(-6.0, -3, Math.PI / 2);
+addWallMirror(6.0, -3, -Math.PI / 2);
+addWallMirror(-6.0, -27, Math.PI / 2);
+addWallMirror(6.0, -27, -Math.PI / 2);
+
+// Framed Motivational Wall Posters
+const posterDefs = [
+  { x: -6.0, z: -15, ry: Math.PI / 2, l1: 'EARN THE', l2: 'IRON', c: '#E06338' },
+  { x:  6.0, z: -15, ry: -Math.PI / 2, l1: 'NO', l2: 'EXCUSES', c: '#FF7B47' },
+  { x: -6.0, z: -39, ry: Math.PI / 2, l1: 'LIGHTWEIGHT', l2: 'BABY', c: '#E5B82A' },
+  { x:  6.0, z: -39, ry: -Math.PI / 2, l1: 'DISCIPLINE', l2: '> MOOD', c: '#E06338' },
+];
+posterDefs.forEach(p => {
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.7, 2.25),
+    new THREE.MeshBasicMaterial({ map: makePosterTex(p.l1, p.l2, p.c) })
+  );
+  mesh.position.set(p.x, 2.3, p.z); mesh.rotation.y = p.ry;
+  scene.add(mesh);
+});
+
+// =========================================================================
+// STATION A (z = -2.5): 2-TIER HEX DUMBBELL RACK (Left) + KETTLEBELL & CHALK (Right)
+// =========================================================================
+function buildDumbbell(radius, handleLen) {
+  const g = new THREE.Group();
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, handleLen, 10), matChrome);
+  handle.rotation.z = Math.PI / 2; g.add(handle);
+  [-1, 1].forEach(side => {
+    const head = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 0.085, 6), matDarkIron);
+    head.rotation.z = Math.PI / 2;
+    head.position.x = side * (handleLen * 0.5 + 0.03);
+    g.add(head);
+  });
+  return g;
+}
+
+(function buildDumbbellRack() {
+  const rack = new THREE.Group();
+  rack.position.set(-3.8, 0, -2.5);
+  rack.rotation.y = Math.PI / 2; // faces aisle (+x)
+  // 3 Vertical A-frame supports grounded at y=0
+  [-1.4, 0, 1.4].forEach(x => {
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, 0.68), matSteel);
+    base.position.set(x, 0.04, 0); rack.add(base);
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.02, 0.08), matSteel);
+    post.position.set(x, 0.51, -0.18); rack.add(post);
+    const frontLeg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.65, 0.08), matSteel);
+    frontLeg.position.set(x, 0.325, 0.22); rack.add(frontLeg);
+  });
+  // 2 Sloped Trays
+  [0.52, 0.98].forEach((y, tier) => {
+    const tray = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.05, 0.36), matSteel);
+    tray.position.set(0, y, tier === 0 ? 0.08 : -0.06);
+    tray.rotation.x = 0.16; rack.add(tray);
+    const lip = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.06, 0.03), matCopper);
+    lip.position.set(0, y - 0.01, (tier === 0 ? 0.08 : -0.06) + 0.18);
+    rack.add(lip);
+    // 6 Hex Dumbbells per tier
+    for (let i = 0; i < 6; i++) {
+      const r = tier === 0 ? 0.095 + i * 0.005 : 0.068 + i * 0.004;
+      const db = buildDumbbell(r, 0.15);
+      db.rotation.y = Math.PI / 2;
+      db.position.set(-1.15 + i * 0.46, y + r + 0.025, tier === 0 ? 0.08 : -0.06);
+      rack.add(db);
+    }
+  });
+  scene.add(rack);
+})();
+
+(function buildKettlebellAndChalk() {
+  const kbRack = new THREE.Group();
+  kbRack.position.set(3.8, 0, -2.2);
+  kbRack.rotation.y = -Math.PI / 2;
+  // Steel shelf legs grounded at y=0
+  [-0.95, 0.95].forEach(x => {
+    const legF = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.96, 0.07), matSteel);
+    legF.position.set(x, 0.48, 0.22); kbRack.add(legF);
+    const legB = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.96, 0.07), matSteel);
+    legB.position.set(x, 0.48, -0.22); kbRack.add(legB);
+  });
+  const kbColors = [0xD12E2E, 0xE5B82A, 0x2E9E5B, 0xE06338];
+  [0.42, 0.92].forEach((y, tier) => {
+    const shelf = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.05, 0.52), matSteel);
+    shelf.position.set(0, y, 0); kbRack.add(shelf);
+    for (let i = 0; i < 4; i++) {
+      const kb = new THREE.Group();
+      const rad = tier === 0 ? 0.115 : 0.092;
+      const body = new THREE.Mesh(new THREE.SphereGeometry(rad, 14, 14), matDarkIron);
+      body.position.y = rad; kb.add(body);
+      const handle = new THREE.Mesh(new THREE.TorusGeometry(rad * 0.68, 0.018, 8, 16), matDarkIron);
+      handle.position.y = rad * 1.68; kb.add(handle);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(rad * 0.72, 0.012, 6, 16), new THREE.MeshBasicMaterial({ color: kbColors[i] }));
+      ring.rotation.x = Math.PI / 2; ring.position.y = rad * 1.55; kb.add(ring);
+      kb.position.set(-0.68 + i * 0.45, y + 0.025, 0);
+      kbRack.add(kb);
+    }
+  });
+  scene.add(kbRack);
+
+  // Chalk Bowl Stand (grounded at y=0)
+  const chalk = new THREE.Group();
+  chalk.position.set(3.6, 0, -4.4);
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.06, 8), matSteel);
+  foot.position.y = 0.03; chalk.add(foot);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.96, 10), matChrome);
+  pole.position.y = 0.51; chalk.add(pole);
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.14, 0.18, 16), matSteel);
+  bowl.position.y = 1.04; chalk.add(bowl);
+  const mound = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 8), new THREE.MeshStandardMaterial({ color: 0xF3F2EE, roughness: 0.95 }));
+  mound.scale.set(1, 0.45, 1); mound.position.y = 1.12; chalk.add(mound);
+  scene.add(chalk);
+})();
+
+// =========================================================================
+// STATION B (z = -15): OLYMPIC DEADLIFT PLATFORM + 4-POST POWER RACK + LIVE BARBELL
+// =========================================================================
+const barbellGroup = new THREE.Group();
+const loadedPlates = []; // array of { kg, leftMesh, rightMesh, targetX }
+
+(function buildPowerRackAndPlatform() {
+  const plat = new THREE.Group();
+  plat.position.set(0, 0, -15);
+  // Rubber base slab grounded at y=0
+  const rub = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.07, 3.4), matRubber);
+  rub.position.y = 0.035; plat.add(rub);
+  // Center oak wood strip
+  const oak = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.082, 3.32), new THREE.MeshStandardMaterial({ map: makeOakTex(), roughness: 0.55 }));
+  oak.position.y = 0.041; plat.add(oak);
+  // Brass/copper edge border
+  const trim = new THREE.Mesh(new THREE.BoxGeometry(5.06, 0.05, 3.46), matCopper);
+  trim.position.y = 0.025; plat.add(trim);
+
+  // 4-Post Commercial Power Rack
+  const posts = [[-1.18, -0.82], [1.18, -0.82], [-1.18, 0.82], [1.18, 0.82]];
+  posts.forEach(([px, pz]) => {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.55, 0.11), matSteel);
+    p.position.set(px, 0.07 + 1.275, pz); plat.add(p);
+  });
+  // Top side rails & rear crossbeam
+  [-1.18, 1.18].forEach(px => {
+    const sideTop = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 1.75), matSteel);
+    sideTop.position.set(px, 2.57, 0); plat.add(sideTop);
+    const spotter = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 1.65), matCopper);
+    spotter.position.set(px, 0.92, 0); plat.add(spotter);
+  });
+  const backTop = new THREE.Mesh(new THREE.BoxGeometry(2.47, 0.1, 0.1), matSteel);
+  backTop.position.set(0, 2.57, -0.82); plat.add(backTop);
+  const pullupBar = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 2.36, 12), matChrome);
+  pullupBar.rotation.z = Math.PI / 2; pullupBar.position.set(0, 2.50, 0.82); plat.add(pullupBar);
+
+  // J-Cups on front posts (z = +0.82)
+  [-1.18, 1.18].forEach(px => {
+    const jcup = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.22), matCopper);
+    jcup.position.set(px, 1.52, 0.92); plat.add(jcup);
+  });
+  scene.add(plat);
+
+  // Interactive Olympic Barbell resting cleanly in J-cups (y = 1.60, z = -14.08)
+  barbellGroup.position.set(0, 1.60, -14.08);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 1.38, 14), matChrome);
+  shaft.rotation.z = Math.PI / 2; barbellGroup.add(shaft);
+  [-1, 1].forEach(side => {
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.045, 14), matCopper);
+    collar.rotation.z = Math.PI / 2; collar.position.x = side * 0.69; barbellGroup.add(collar);
+    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.56, 14), matChrome);
+    sleeve.rotation.z = Math.PI / 2; sleeve.position.x = side * 0.99; barbellGroup.add(sleeve);
+  });
+  scene.add(barbellGroup);
+})();
+
+let totalKg = 20;
+function updateBarbellUI() {
+  document.getElementById('kgNum').textContent = totalKg;
+  const tier = totalKg <= 40 ? 'WARMUP SET' : totalKg <= 100 ? 'WORKING IRON' : totalKg <= 160 ? 'HEAVY IRON' : 'APEX BEAST MODE';
+  document.getElementById('liftTier').textContent = tier;
+  document.getElementById('plateLog').textContent = 'Barbell loaded: ' + totalKg + ' kg (' + loadedPlates.length + ' calibrated plates per side).';
+  updateRaxEvolution();
+}
+
+window.loadPlate = function(kg, colorHex, label) {
+  if (loadedPlates.length >= 6) {
+    document.getElementById('plateLog').textContent = 'Sleeve full (6 plates per side max)! Click STRIP BAR to reset.';
+    return;
+  }
+  const idx = loadedPlates.length;
+  const radius = kg === 20 ? 0.34 : kg === 15 ? 0.31 : kg === 10 ? 0.27 : 0.23;
+  const thickness = 0.052;
+  const faceTex = makePlateFaceTex(label, colorHex);
+  const rimMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.45, metalness: 0.2 });
+  const faceMat = new THREE.MeshStandardMaterial({ map: faceTex, roughness: 0.55 });
+  const geo = new THREE.CylinderGeometry(radius, radius, thickness, 28);
+  const mats = [rimMat, faceMat, faceMat];
+
+  const targetX = 0.75 + idx * 0.066;
+  const leftMesh = new THREE.Mesh(geo, mats);
+  leftMesh.rotation.z = Math.PI / 2; leftMesh.position.x = -1.55;
+  const rightMesh = new THREE.Mesh(geo, mats);
+  rightMesh.rotation.z = Math.PI / 2; rightMesh.position.x = 1.55;
+
+  barbellGroup.add(leftMesh); barbellGroup.add(rightMesh);
+  loadedPlates.push({ kg, leftMesh, rightMesh, targetX });
+  totalKg += kg * 2;
+  GymAudio.clank();
+  updateBarbellUI();
+};
+
+window.stripBar = function() {
+  loadedPlates.forEach(p => { barbellGroup.remove(p.leftMesh); barbellGroup.remove(p.rightMesh); });
+  loadedPlates.length = 0;
+  totalKg = 20;
+  GymAudio.clank();
+  updateBarbellUI();
+};
+
+// =========================================================================
+// STATION C (z = -26 to -35): CABLE CROSSOVER + BENCH PRESS + 45° LEG PRESS + HEAVY BAG
+// =========================================================================
+// 1. Dual Cable Crossover Rig (Left, x = -3.9, z = -27)
+(function buildCableCrossover() {
+  const rig = new THREE.Group();
+  rig.position.set(-3.9, 0, -27);
+  rig.rotation.y = Math.PI / 2;
+  [-1.25, 1.25].forEach(tx => {
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.08, 0.76), matSteel);
+    base.position.set(tx, 0.04, 0); rig.add(base);
+    // Outer frame pillars
+    [-0.24, 0.24].forEach(ox => {
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.5, 0.08), matSteel);
+      col.position.set(tx + ox, 1.25, 0); rig.add(col);
+    });
+    // Twin chrome guide rods inside tower
+    [-0.1, 0.1].forEach(gx => {
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 2.35, 8), matChrome);
+      rod.position.set(tx + gx, 1.22, 0); rig.add(rod);
+    });
+    // 10 Visible Cast-Iron Weight Stack Bricks
+    for (let b = 0; b < 10; b++) {
+      const brick = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.085, 0.24), matDarkIron);
+      brick.position.set(tx, 0.22 + b * 0.11, 0); rig.add(brick);
+    }
+    const pin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.03, 0.3), matCopper);
+    pin.position.set(tx, 0.22 + 5 * 0.11, 0.06); rig.add(pin);
+    // Hanging cable + D-handle facing aisle
+    const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.05, 6), matChrome);
+    cable.position.set(tx, 1.75, 0.26); rig.add(cable);
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.014, 6, 12), matCopper);
+    handle.position.set(tx, 1.2, 0.26); rig.add(handle);
+  });
+  // Overhead Cross Bridge
+  const bridge = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.12, 0.14), matSteel);
+  bridge.position.set(0, 2.48, 0); rig.add(bridge);
+  const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.2, 10), matChrome);
+  grip.rotation.z = Math.PI / 2; grip.position.set(0, 2.34, 0.12); rig.add(grip);
+  scene.add(rig);
+})();
+
+// 2. Competition Flat Bench Press Station (Right, x = +3.6, z = -26)
+(function buildBenchPress() {
+  const bp = new THREE.Group();
+  bp.position.set(3.6, 0, -26);
+  bp.rotation.y = -Math.PI / 2;
+  // Base feet grounded at y=0
+  const baseF = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.07, 0.09), matSteel);
+  baseF.position.set(0, 0.035, 0.62); bp.add(baseF);
+  const baseB = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.07, 0.1), matSteel);
+  baseB.position.set(0, 0.035, -0.58); bp.add(baseB);
+  const spine = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.08, 1.25), matSteel);
+  spine.position.set(0, 0.05, 0.02); bp.add(spine);
+  // Bench vertical legs + thick black leather pad
+  [-0.35, 0.5].forEach(z => {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.42, 0.08), matSteel);
+    leg.position.set(0, 0.24, z); bp.add(leg);
+  });
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.09, 1.28), matLeather);
+  pad.position.set(0, 0.48, 0.12); bp.add(pad);
+  // Twin Barbell Uprights
+  [-0.56, 0.56].forEach(x => {
+    const up = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.15, 0.08), matSteel);
+    up.position.set(x, 0.575, -0.58); bp.add(up);
+    const cr = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, 0.14), matCopper); cr.position.set(x, 1.15, -0.58); bp.add(cr);
+  });
+  // Loaded Barbell on Bench
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 2.0, 10), matChrome);
+  bar.rotation.z = Math.PI / 2; bar.position.set(0, 1.17, -0.58); bp.add(bar);
+  [-0.78, 0.78].forEach(x => {
+    const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.06, 20), new THREE.MeshStandardMaterial({ color: 0xC62828, roughness: 0.45 }));
+    pl.rotation.z = Math.PI / 2; pl.position.set(x, 1.17, -0.58); bp.add(pl);
+  });
+  scene.add(bp);
+})();
+
+// 3. 45-Degree Angled Leg Press Machine (Right, x = +3.7, z = -34.5)
+(function buildLegPress() {
+  const lp = new THREE.Group();
+  lp.position.set(3.7, 0, -34.5);
+  lp.rotation.y = -Math.PI * 0.65;
+  const base = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.1, 2.2), matSteel);
+  base.position.set(0, 0.05, 0); lp.add(base);
+  // Angled seat & backrest
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.09, 0.48), matLeather);
+  seat.position.set(0, 0.45, -0.55); lp.add(seat);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.09, 0.85), matLeather);
+  back.position.set(0, 0.78, -0.92); back.rotation.x = Math.PI / 3; lp.add(back);
+  const bStrut = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.65, 0.12), matSteel); bStrut.position.set(0, 0.36, -0.86); lp.add(bStrut);
+  // Twin 45-degree chrome rails
+  [-0.36, 0.36].forEach(x => {
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.15, 10), matChrome);
+    rail.position.set(x, 1.05, 0.25); rail.rotation.x = -Math.PI / 4; lp.add(rail);
+  });
+  // Angled footplate sled + loaded side plates
+  const sled = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.62, 0.08), matSteel);
+  sled.position.set(0, 1.48, 0.62); sled.rotation.x = Math.PI / 4; lp.add(sled);
+  const accentBar = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.07, 0.09), matCopper);
+  accentBar.position.set(0, 1.72, 0.84); accentBar.rotation.x = Math.PI / 4; lp.add(accentBar);
+  [-0.58, 0.58].forEach(x => {
+    const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.07, 18), matDarkIron);
+    pl.rotation.z = Math.PI / 2; pl.position.set(x, 1.38, 0.55); lp.add(pl);
+  });
+  scene.add(lp);
+})();
+
+// 4. Swaying Heavy Leather Punching Bag (Left, x = -3.7, z = -34.5)
+const heavyBagPivot = new THREE.Group();
+heavyBagPivot.position.set(-3.7, 4.9, -34.5);
+(function buildHeavyBag() {
+  const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.9, 8), matChrome);
+  chain.position.y = -0.95; heavyBagPivot.add(chain);
+  const bag = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 1.48, 20), matLeather);
+  bag.position.y = -2.65; heavyBagPivot.add(bag);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.246, 0.246, 0.24, 20), matCopper);
+  band.position.y = -2.45; heavyBagPivot.add(band);
+  scene.add(heavyBagPivot);
+})();
+
+// =========================================================================
+// STATION D (z = -44 to -51): PLATE TREE + PULL-UP RING RIG + NEON VAULT SIGN
+// =========================================================================
+(function buildStationD() {
+  // Olympic Weight Plate Tree (Left, x = -3.5, z = -44)
+  const tree = new THREE.Group();
+  tree.position.set(-3.5, 0, -44);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.08, 0.75), matSteel);
+  base.position.y = 0.04; tree.add(base);
+  const spine = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.45, 0.11), matSteel);
+  spine.position.y = 0.76; tree.add(spine);
+  [[0.42, 0.31, 0xD12E2E], [0.88, 0.27, 0xE5B82A], [1.26, 0.22, 0x2E9E5B]].forEach(([y, r, col]) => {
+    const horn = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.68, 10), matChrome);
+    horn.rotation.z = Math.PI / 2; horn.position.y = y; tree.add(horn);
+    [-0.22, 0.22].forEach(px => {
+      const pl = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.06, 20), new THREE.MeshStandardMaterial({ color: col, roughness: 0.45 }));
+      pl.rotation.z = Math.PI / 2; pl.position.set(px, y, 0); tree.add(pl);
+    });
+  });
+  scene.add(tree);
+
+  // Pull-Up & Gymnastic Ring Rig (Right, x = +3.5, z = -44)
+  const rig = new THREE.Group();
+  rig.position.set(3.5, 0, -44);
+  [-0.95, 0.95].forEach(x => {
+    const col = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.75, 0.1), matSteel);
+    col.position.set(x, 1.375, 0); rig.add(col);
+  });
+  const topBar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.0, 12), matChrome);
+  topBar.rotation.z = Math.PI / 2; topBar.position.y = 2.68; rig.add(topBar);
+  [-0.36, 0.36].forEach(rx => {
+    const strap = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.95, 0.01), matDarkIron);
+    strap.position.set(rx, 2.2, 0); rig.add(strap);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.018, 10, 22), matCopper);
+    ring.position.set(rx, 1.62, 0); rig.add(ring);
+  });
+  scene.add(rig);
+
+  // Illuminated Neon Sign + Vault Arch (z = -51)
+  const sign = new THREE.Mesh(
+    new THREE.PlaneGeometry(5.6, 1.4),
+    new THREE.MeshBasicMaterial({ map: makeNeonTex('VAJRA IRON') })
+  );
+  sign.position.set(0, 3.1, -51.5);
+  scene.add(sign);
+  const archL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 4.4, 0.32), matSteel);
+  archL.position.set(-3.1, 2.2, -51.2); scene.add(archL);
+  const archR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 4.4, 0.32), matSteel);
+  archR.position.set(3.1, 2.2, -51.2); scene.add(archR);
+})();
+
+// Drifting Magnesium Chalk Particles
+const chalkCount = 240;
+const chalkGeo = new THREE.BufferGeometry();
+const chalkPos = new Float32Array(chalkCount * 3);
+for (let i = 0; i < chalkCount; i++) {
+  chalkPos[i * 3]     = (Math.random() - 0.5) * 11;
+  chalkPos[i * 3 + 1] = Math.random() * 4.6 + 0.2;
+  chalkPos[i * 3 + 2] = 6 - Math.random() * 58;
+}
+chalkGeo.setAttribute('position', new THREE.BufferAttribute(chalkPos, 3));
+const chalkPoints = new THREE.Points(
+  chalkGeo,
+  new THREE.PointsMaterial({ color: 0xF2EFEA, size: 0.045, transparent: true, opacity: 0.45 })
+);
+scene.add(chalkPoints);
+
+// =========================================================================
+// 4. CAMERA PATH + INTERACTIVE 4-STATION FLOOR TOUR + RAX PET
+// =========================================================================
+let stationOverride = null;
+const STATIONS = {
+  dumbbells: {
+    pos: new THREE.Vector3(0.4, 1.75, 0.6),
+    look: new THREE.Vector3(-3.6, 0.95, -2.5),
+    spec: '<strong>Dumbbell &amp; Kettlebell Bay:</strong> Dual-tier steel A-frame rack loaded with knurled chrome hex dumbbells opposite cast-iron kettlebells and a floor magnesium chalk bowl.'
+  },
+  rack: {
+    pos: new THREE.Vector3(0.0, 1.85, -9.8),
+    look: new THREE.Vector3(0.0, 1.45, -14.8),
+    spec: '<strong>4-Post Power Rack &amp; Platform:</strong> Oak-and-rubber Olympic deadlift platform with brass trim, copper safety spotters, pull-up crossbar, and live loadable competition barbell.'
+  },
+  cables: {
+    pos: new THREE.Vector3(0.2, 1.85, -22.2),
+    look: new THREE.Vector3(-2.6, 1.35, -26.8),
+    spec: '<strong>Dual Cable Crossover &amp; Bench:</strong> Twin steel functional trainer towers with 10 visible cast-iron weight bricks per side facing a competition stitched-leather bench press station.'
+  },
+  heavy: {
+    pos: new THREE.Vector3(0.0, 1.85, -29.2),
+    look: new THREE.Vector3(1.2, 1.35, -34.5),
+    spec: '<strong>45° Leg Press &amp; Heavy Bag:</strong> Twin chrome-rail 45-degree leg press sled paired with a ceiling-chained leather punching bag that sways live in the corridor.'
+  }
+};
+
+window.focusStation = function(key, btn) {
+  stationOverride = STATIONS[key];
+  document.querySelectorAll('.station-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.getElementById('stationSpec').innerHTML = STATIONS[key].spec;
+  GymAudio.clank();
+};
+
+let scrollNorm = 0;
+let mouseNX = 0, mouseNY = 0;
+window.addEventListener('mousemove', e => {
+  mouseNX = (e.clientX / window.innerWidth) * 2 - 1;
+  mouseNY = (e.clientY / window.innerHeight) * 2 - 1;
+  // RAX eye tracking
+  const eyeL = document.getElementById('raxEyeL');
+  const eyeR = document.getElementById('raxEyeR');
+  if (eyeL && eyeR) {
+    eyeL.setAttribute('cx', (34 + mouseNX * 2.2).toFixed(1));
+    eyeL.setAttribute('cy', (40 + mouseNY * 1.8).toFixed(1));
+    eyeR.setAttribute('cx', (46 + mouseNX * 2.2).toFixed(1));
+    eyeR.setAttribute('cy', (40 + mouseNY * 1.8).toFixed(1));
+  }
+});
+
+const odoDots = Array.from(document.querySelectorAll('.odo-dot'));
+const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+odoDots.forEach(dot => {
+  dot.addEventListener('click', () => {
+    document.querySelector(dot.dataset.target).scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+function updateRaxEvolution() {
+  const score = scrollNorm * 0.7 + Math.min(1, (totalKg - 20) / 140) * 0.3;
+  const stageEl = document.getElementById('raxStage');
+  const aura = document.getElementById('raxAura');
+  if (score < 0.25) {
+    stageEl.textContent = 'RAX · STAGE 1 ROOKIE';
+    aura.setAttribute('opacity', '0.25');
+  } else if (score < 0.55) {
+    stageEl.textContent = 'RAX · STAGE 2 LIFTER';
+    aura.setAttribute('opacity', '0.55');
+  } else if (score < 0.82) {
+    stageEl.textContent = 'RAX · STAGE 3 HEAVYWEIGHT';
+    aura.setAttribute('opacity', '0.82');
+  } else {
+    stageEl.textContent = 'RAX · STAGE 4 APEX TITAN';
+    aura.setAttribute('opacity', '1.0');
+  }
+}
+
+const raxQuips = [
+  '"LIGHTWEIGHT BABY! Add another 20kg."',
+  '"Gravity is undefeated — until you show up."',
+  '"Chalk up. One more clean rep."',
+  '"Zero excuses. Respect the iron."',
+  '"Barbell speed looking crisp today."'
+];
+let qIdx = 0;
+document.getElementById('raxBody').addEventListener('click', () => {
+  const b = document.getElementById('raxBody');
+  b.classList.add('flexing');
+  setTimeout(() => b.classList.remove('flexing'), 220);
+  qIdx = (qIdx + 1) % raxQuips.length;
+  document.getElementById('raxQuip').textContent = raxQuips[qIdx];
+  GymAudio.clank();
+});
+document.getElementById('raxToggle').addEventListener('click', () => {
+  const w = document.getElementById('raxWidget');
+  const t = document.getElementById('raxToggle');
+  w.classList.toggle('collapsed');
+  t.textContent = w.classList.contains('collapsed') ? '[+]' : '[–]';
+});
+
+window.forgeKeycard = function() {
+  const name = (document.getElementById('memberName').value || 'IRON MEMBER').toUpperCase();
+  const track = document.getElementById('memberTrack').value;
+  const shift = document.getElementById('memberShift').value;
+  const serial = 'VJR-2026-' + Math.floor(1000 + Math.random() * 9000);
+  document.getElementById('cardName').textContent = name;
+  document.getElementById('cardMeta').innerHTML = 'TRACK: ' + track + '<br/>SHIFT: ' + shift + '<br/>SERIAL: ' + serial;
+  document.getElementById('cardStatus').textContent = 'KEYCARD FORGED ✓';
+  const msg = encodeURIComponent('Hi Vajra Iron! Booking assessment for ' + name + ' (' + track + ', ' + shift + '). Pass: ' + serial);
+  var waUrl = 'https://wa.me/919361905070?text=' + msg;
+  document.getElementById('waLink').href = waUrl;
+  GymAudio.barbellDrop();
+  window.open(waUrl, '_blank', 'noopener');
+};
+
+// 3D Keycard subtle tilt
+const kc = document.getElementById('keycard');
+kc.addEventListener('mousemove', e => {
+  const r = kc.getBoundingClientRect();
+  const dx = ((e.clientX - r.left) / r.width - 0.5) * 14;
+  const dy = ((e.clientY - r.top) / r.height - 0.5) * -14;
+  kc.style.transform = 'perspective(700px) rotateX(' + dy.toFixed(1) + 'deg) rotateY(' + dx.toFixed(1) + 'deg)';
+});
+kc.addEventListener('mouseleave', () => { kc.style.transform = 'none'; });
+
+window.addEventListener('scroll', () => {
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  scrollNorm = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+  const zoneIdx = Math.min(4, Math.floor(scrollNorm * 4.99));
+  document.getElementById('odoText').textContent = '0' + (zoneIdx + 1) + ' / 05';
+  odoDots.forEach((d, i) => d.classList.toggle('active', i === zoneIdx));
+  navLinks.forEach((l, i) => l.classList.toggle('active', i === zoneIdx));
+  if (zoneIdx !== 2) stationOverride = null; // strict scroll-window gating!
+  updateRaxEvolution();
+});
+
+const camPos = new THREE.Vector3(0, 1.9, 7.5);
+const camLook = new THREE.Vector3(0, 1.4, -6);
+const targetPos = new THREE.Vector3();
+const targetLook = new THREE.Vector3();
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+
+  // Heavy bag smooth pendulum sway
+  heavyBagPivot.rotation.z = Math.sin(t * 1.65) * 0.065;
+  heavyBagPivot.rotation.x = Math.cos(t * 1.15) * 0.03;
+
+  // Slide newly loaded 3D bumper plates smoothly onto sleeves
+  for (const p of loadedPlates) {
+    p.leftMesh.position.x += (-p.targetX - p.leftMesh.position.x) * 0.14;
+    p.rightMesh.position.x += (p.targetX - p.rightMesh.position.x) * 0.14;
+  }
+
+  // Gentle chalk drift
+  chalkPoints.position.y = Math.sin(t * 0.35) * 0.12;
+
+  // Unified Damped Camera Rig
+  if (stationOverride) {
+    targetPos.copy(stationOverride.pos);
+    targetLook.copy(stationOverride.look);
+  } else {
+    // Smooth corridor glide synced to the 5 zones
+    const zPos = 7.2 - scrollNorm * 51.0; // +7.2 down to -43.8
+    targetPos.set(mouseNX * 0.45, 1.88 - mouseNY * 0.14, zPos);
+    targetLook.set(mouseNX * 0.9, 1.48 - mouseNY * 0.25, zPos - 11.5);
+  }
+  camPos.lerp(targetPos, 0.075);
+  camLook.lerp(targetLook, 0.085);
+  camera.position.copy(camPos);
+  camera.lookAt(camLook);
+
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+} catch (e) { console.warn('3D fallback active:', e); } }
+</script>
+
+<script>
+(function(){
+  var hf = document.getElementById('heroFrame');
+  if (hf) {
+    hf.addEventListener('touchmove', function(e){
+      if (!e.touches[0]) return;
+      hf.dispatchEvent(new MouseEvent('mousemove', { clientX: e.touches[0].clientX, clientY: e.touches[0].clientY }));
+    }, { passive: true });
+    hf.addEventListener('touchend', function(){
+      setTimeout(function(){ hf.dispatchEvent(new MouseEvent('mouseleave')); }, 220);
+    }, { passive: true });
+  }
+})();
+</script>
+
+</body>
+</html>

@@ -3,6 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Interactive 3D web showcase featuring Nila Medical Sanctuary, VAJRA IRON Gym, and PRODIGY Systems Portfolio." />
+<meta property="og:title" content="Prodigy's Creation — Bespoke 3D Web Architecture" />
+<meta property="og:description" content="Interactive 3D web showcase featuring Nila Medical Sanctuary, VAJRA IRON Gym, and PRODIGY Systems Portfolio." />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<script>(function(){try{var q=new URLSearchParams(location.search);if(q.get('view')==='desktop'){sessionStorage.setItem('pc_view','desktop');return;}if(q.get('view')==='mobile'){sessionStorage.setItem('pc_view','mobile');}if(sessionStorage.getItem('pc_view')==='desktop')return;var isMob=/Mobi|Android|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)||(navigator.maxTouchPoints>0&&window.innerWidth<=768);if(isMob){location.replace('/m'+location.search+location.hash);}}catch(e){}})();</script>
 <title>Prodigy's Creation — We Engineer How Your Customers Feel</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -118,6 +124,21 @@ section.beat {
 }
 body.lag-mode { filter: grayscale(1) contrast(0.85); }
 body.lag-mode .lag-banner { display: flex; }
+
+/* AUDIT FIXES: 44px TAP TARGETS + REDUCED MOTION + MOBILE BACK BUTTON */
+.portal-pill a, .dock a { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.rax-toggle { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+#waLink, #waClinic { min-height: 44px; display: inline-flex; align-items: center; padding: 6px 10px; }
+.mob-return-btn {
+  display: none; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+  padding: 8px 12px; min-height: 40px; border: 1px solid rgba(255,255,255,0.22);
+  color: inherit; text-decoration: none; align-items: center;
+}
+.mob-return-btn.show { display: inline-flex; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+
 </style>
 </head>
 <body>
@@ -131,6 +152,7 @@ body.lag-mode .lag-banner { display: flex; }
     <a href="/gym" class="nav-portal">GYM</a>
     <a href="/student" class="nav-portal">STUDENT</a>
   </nav>
+<a href="/m?view=mobile" class="mob-return-btn" id="mobReturnBtn">MOBILE ↗</a>
 </header>
 
 <main>
@@ -197,7 +219,7 @@ body.lag-mode .lag-banner { display: flex; }
     <h2 class="choice-title">Two choices.</h2>
     <p class="threshold-sub">Commission an experience your market remembers — or blend into another generated template.</p>
     <div class="enter-row">
-      <a href="https://wa.me/?text=Hi%20Prodigy's%20Creation%2C%20I%20want%20to%20commission%20a%20custom%203D%20website." target="_blank" rel="noopener" class="btn-silver" style="text-decoration:none;">Book an appointment</a>
+      <a href="https://wa.me/919361905070?text=Hi%20Prodigy's%20Creation%2C%20I%20want%20to%20commission%20a%20custom%203D%20website." target="_blank" rel="noopener" class="btn-silver" style="text-decoration:none;">Book an appointment</a>
       <button class="btn-outline" onclick="document.body.classList.add('lag-mode')">Lag behind</button>
     </div>
   </section>
@@ -220,6 +242,7 @@ document.querySelectorAll('.nav-portal').forEach(a => {
 
 // Three.js Crossroads Corridor + Emotional Core + 3 Diverging Wing Portals
 const canvas = document.getElementById('webgl-canvas');
+if (typeof THREE !== 'undefined' && canvas) { try {
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -326,6 +349,9 @@ window.addEventListener('resize', () => {
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
+
+} catch (e) { console.warn('3D fallback active:', e); } }
 </script>
+<script>(function(){if(sessionStorage.getItem('pc_view')==='desktop'){var b=document.getElementById('mobReturnBtn');if(b)b.classList.add('show');}})();</script>
 </body>
 </html>
