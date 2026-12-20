@@ -4,11 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#07080B" />
-<meta name="description" content="Prodigy's Creation v7 — Mobile-First Compact HUD & Action-Movie 3D Web Suite (Hub, Nila Medical Sanctuary, VAJRA IRON Gym, and PRODIGY Cyber-Lab Portfolio)." />
-<meta property="og:title" content="Prodigy's Creation v7 — Unified 3D Interactive Worlds" />
+<meta name="description" content="Prodigy's Creation — Flagship 2D Motion-Graphics Launch Websites & Interactive 3D Worlds (Hub, Nila Medical Sanctuary, VAJRA IRON Gym, and PRODIGY Cyber-Lab)." />
+<meta property="og:title" content="Prodigy's Creation — Flagship 2D & 3D Interactive Web Suite" />
 <meta property="og:description" content="Bespoke 3D worlds, action-movie camera choreography, luxury motion-graphics typography, and procedural Web Audio — engineered natively for mobile and desktop." />
 <meta property="og:type" content="website" />
-<title>Prodigy's Creation v12 — 2D Motion Graphics & 3D World Tour</title>
+<title>Prodigy's Creation — Flagship 2D & 3D Interactive Suite</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -714,6 +714,607 @@ body.theme-gym.cinema-mode #gymFloatingLabels { opacity: 1; }
   background: #FF7B47; box-shadow: 0 0 8px #FF7B47; flex-shrink: 0;
 }
 
+
+/* =========================================================================
+   V13: MOBILE-FIRST ULTRA-COMPACT HUD + FLOWGRID SCROLL TYPE + 2D MOTION STAGE
+   ========================================================================= */
+
+/* Flowgrid-Inspired Scroll-Driven Typography & Masked Reveals */
+.fg-kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 5px 12px; border-radius: 999px;
+  border: 1px solid var(--line); background: rgba(255,255,255,0.04);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent);
+  margin-bottom: 14px;
+}
+.fg-mask { display: block; overflow: hidden; }
+.fg-line {
+  display: block; transform: translateY(105%); opacity: 0;
+  transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease;
+}
+.fg-visible .fg-line { transform: translateY(0); opacity: 1; }
+.fg-visible .fg-line.d1 { transition-delay: 0.08s; }
+.fg-visible .fg-line.d2 { transition-delay: 0.18s; }
+
+.fg-scroll-band {
+  width: 100vw; margin-left: calc(50% - 50vw); overflow: hidden;
+  padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  margin-top: 26px; pointer-events: none;
+}
+.fg-scroll-track {
+  display: flex; gap: 28px; white-space: nowrap; width: max-content;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+  font-size: clamp(1.1rem, 3.2vw, 2.2rem); letter-spacing: -0.02em;
+  color: var(--muted); will-change: transform;
+}
+.fg-scroll-track em { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; color: var(--ink); }
+
+/* Dribbble-Style 2D Product Animation Motion-Graphics Stage */
+.m2d-motion-stage {
+  position: relative; width: 100%; min-height: 290px;
+  border: 1px solid rgba(128,128,128,0.28); border-radius: 18px;
+  background: rgba(128,128,128,0.06); backdrop-filter: blur(14px);
+  overflow: hidden; display: flex; align-items: center; justify-content: center;
+  padding: 18px;
+}
+.m2d-motion-stage svg { width: 100%; height: auto; max-height: 250px; display: block; }
+@keyframes m2dBounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);} }
+@keyframes m2dSpinSlow { from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+@keyframes m2dDashFlow { to{stroke-dashoffset:-64;} }
+@keyframes m2dBarEq { 0%,100%{transform:scaleY(0.28);} 50%{transform:scaleY(1);} }
+.m2d-anim-float { animation: m2dBounce 3.6s ease-in-out infinite; }
+.m2d-anim-spin { transform-origin: center; animation: m2dSpinSlow 14s linear infinite; }
+.m2d-anim-flow { stroke-dasharray: 8 8; animation: m2dDashFlow 1.8s linear infinite; }
+.m2d-eq-bar { transform-origin: bottom; animation: m2dBarEq 0.9s ease-in-out infinite; }
+
+/* =========================================================================
+   ULTRA-OPTIMIZED MOBILE HUD (<= 768px) — ZERO OVERLAP, 70%+ OPEN 3D VIEW
+   ========================================================================= */
+@media (max-width: 768px) {
+  /* 1. Ultra-Slim Single-Row Topbar */
+  .topbar {
+    padding: calc(6px + var(--safe-t)) 10px 6px;
+    gap: 4px;
+  }
+  .brand { font-size: 0.84rem; gap: 6px; max-width: 34vw; overflow: hidden; text-overflow: ellipsis; }
+  .top-controls { gap: 4px; }
+  .hud-chip-btn {
+    min-height: 30px; padding: 4px 7px; font-size: 0.58rem; letter-spacing: 0.03em; gap: 4px;
+  }
+  #audioLbl { display: none; } /* Show clean equalizer bars icon only on mobile */
+
+  /* 2. Compact Gym Telemetry & RAX Pill */
+  .gym-cine-hud {
+    top: calc(44px + var(--safe-t)); right: 10px; font-size: 0.54rem;
+  }
+  .rax-widget {
+    left: 10px; bottom: calc(60px + var(--safe-b)); padding: 4px 8px; max-width: 195px;
+  }
+  .rax-stage { font-size: 0.56rem; }
+  .rax-toggle { min-width: 26px; min-height: 26px; font-size: 0.68rem; }
+
+  /* 3. Compact 3D Tour HUD — Leaves 70%+ of Phone Screen Open for 3D */
+  body.tour-active .tour-letterbox-t { height: 38px; }
+  body.tour-active .tour-letterbox-b { height: 52px; }
+  #tourHud { padding: 8px 10px calc(62px + var(--safe-b)); }
+  .tour-stage-box { padding: 8px 10px; }
+  .tour-kicker { font-size: 0.58rem; gap: 6px; margin-bottom: 2px; }
+  .tour-title { font-size: clamp(1.3rem, 6.8vw, 1.85rem); }
+  .tour-desc {
+    font-size: 0.72rem; margin-top: 4px; line-height: 1.38;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .tour-progress-track { margin-top: 7px; }
+  .tour-controls { gap: 5px; margin-top: 8px; }
+  .tour-ctrl-btn { min-height: 30px; padding: 4px 8px; font-size: 0.58rem; }
+  #tourBarbellDock {
+    margin-top: 6px; padding-top: 6px; gap: 4px; flex-wrap: nowrap; overflow-x: auto;
+  }
+  .t-kg-pill { font-size: 1rem; margin-right: 2px; flex-shrink: 0; }
+  .t-plate-btn { min-height: 28px; padding: 3px 7px; font-size: 0.74rem; flex-shrink: 0; }
+
+  /* 4. Compact Floating Gym Labels on Mobile */
+  .g-float-tag { font-size: 0.54rem; padding: 3px 6px; gap: 4px; }
+  .g-float-tag::before { width: 5px; height: 5px; }
+
+  /* 5. Compact Bottom Portal Dock */
+  .portal-dock {
+    bottom: calc(8px + var(--safe-b)); left: 8px; right: 8px; padding: 3px; border-radius: 12px;
+  }
+  .portal-dock button { min-height: 38px; font-size: 0.6rem; border-radius: 9px; }
+
+  /* 6. Compact 2D Motion-Graphics Tour on Mobile */
+  .m2d-topbar { padding: calc(10px + var(--safe-t)) 12px 8px; }
+  .m2d-brand { font-size: 0.58rem; }
+  .m2d-stage { padding: 10px 12px; gap: 12px; }
+  .m2d-headline { font-size: clamp(1.9rem, 9.5vw, 2.8rem); }
+  .m2d-sub { font-size: 0.82rem; margin-top: 8px; }
+  .m2d-motion-stage { min-height: 190px; padding: 10px; }
+  .m2d-footer { padding: 8px 12px calc(10px + var(--safe-b)); }
+}
+
+
+/* =========================================================================
+   V15: AETHER X1 — TOP-TIER 2D FLAGSHIP PRODUCT LAUNCH WEBSITE + WALKTHROUGH
+   ========================================================================= */
+#tour2dOverlay {
+  position: fixed; inset: 0; z-index: 98;
+  background: #05060A; color: #F4F6FB;
+  display: none; flex-direction: column; overflow: hidden;
+  --a2d: #38BDF8;
+  --a2d-glow: rgba(56, 189, 248, 0.35);
+}
+#tour2dOverlay.open { display: flex; }
+#tour2dOverlay.finish-copper { --a2d: #E06338; --a2d-glow: rgba(224, 99, 56, 0.38); }
+#tour2dOverlay.finish-titanium { --a2d: #E2E8F0; --a2d-glow: rgba(226, 232, 240, 0.32); }
+
+/* Slim Sticky Walkthrough Director Bar */
+.w2d-bar {
+  position: sticky; top: 0; left: 0; right: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: calc(8px + var(--safe-t)) 4vw 8px;
+  background: rgba(5, 6, 10, 0.90); backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255,255,255,0.10);
+}
+.w2d-bar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.w2d-rec {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; letter-spacing: 0.1em;
+  color: #34D399; white-space: nowrap;
+}
+.w2d-rec i { width: 7px; height: 7px; border-radius: 50%; background: #34D399; animation: recBlink 1s steps(2) infinite; }
+.w2d-tc {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; color: #8A95A8;
+  padding: 2px 7px; border: 1px solid rgba(255,255,255,0.12); white-space: nowrap;
+}
+.w2d-progress-line {
+  position: absolute; bottom: 0; left: 0; height: 2px; width: 0%;
+  background: linear-gradient(90deg, var(--a2d), #A855F7, #34D399);
+}
+
+#w2dScroller {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch; position: relative; scroll-behavior: auto;
+  background: #05060A;
+}
+
+/* Internal Flagship Site Navbar (Makes it feel like a real standalone site) */
+.a2d-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 18px 6vw; border-bottom: 1px solid rgba(255,255,255,0.07);
+  position: relative; z-index: 5;
+}
+.a2d-logo {
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1rem;
+  letter-spacing: 0.16em; display: inline-flex; align-items: center; gap: 8px;
+}
+.a2d-logo span { color: var(--a2d); }
+.a2d-nav-links {
+  display: flex; gap: 22px; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+  color: #8E9BB5; letter-spacing: 0.1em;
+}
+.a2d-nav-pill {
+  padding: 7px 14px; border-radius: 999px; background: var(--a2d); color: #05060A;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 700;
+  text-decoration: none; letter-spacing: 0.08em;
+}
+
+/* Flagship Sections */
+.a2d-sec {
+  min-height: 92svh; width: 100%; padding: 76px 6vw;
+  display: flex; flex-direction: column; justify-content: center;
+  position: relative; overflow: hidden;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.a2d-sec.light { background: #F4F5F8; color: #0D111A; border-bottom-color: rgba(13,17,26,0.1); }
+.a2d-aurora {
+  position: absolute; width: 58vw; height: 58vw; border-radius: 50%;
+  background: radial-gradient(circle, var(--a2d-glow) 0%, transparent 68%);
+  top: -18vw; left: 50%; transform: translateX(-50%);
+  filter: blur(50px); pointer-events: none; z-index: 0;
+  animation: a2dPulseAura 7s ease-in-out infinite alternate;
+}
+@keyframes a2dPulseAura { from { opacity: 0.45; transform: translateX(-50%) scale(0.95); } to { opacity: 0.85; transform: translateX(-50%) scale(1.1); } }
+
+/* Scroll-Triggered Motion Graphics Reveals */
+.w2d-reveal {
+  opacity: 0; transform: translateY(44px);
+  transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.7s ease;
+}
+.w2d-in .w2d-reveal { opacity: 1; transform: translateY(0); }
+.w2d-in .w2d-reveal.d1 { transition-delay: 0.1s; }
+.w2d-in .w2d-reveal.d2 { transition-delay: 0.2s; }
+.w2d-in .w2d-reveal.d3 { transition-delay: 0.3s; }
+
+.w2d-mask { display: block; overflow: hidden; }
+.w2d-mask > span {
+  display: block; transform: translateY(115%); opacity: 0;
+  transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s ease;
+}
+.w2d-in .w2d-mask > span { transform: translateY(0); opacity: 1; }
+.w2d-in .w2d-mask.d1 > span { transition-delay: 0.1s; }
+.w2d-in .w2d-mask.d2 > span { transition-delay: 0.2s; }
+
+/* Hero Typography + Hardware Core Visual */
+.a2d-hero-grid {
+  position: relative; z-index: 2; max-width: 1180px; width: 100%; margin: 0 auto;
+  display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 36px; align-items: center;
+}
+.a2d-badge {
+  display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.04);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; letter-spacing: 0.14em;
+  color: var(--a2d); margin-bottom: 18px;
+}
+.a2d-h1 {
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+  font-size: clamp(2.8rem, 7.6vw, 6.4rem); line-height: 0.93; letter-spacing: -0.04em;
+}
+.a2d-h1 em {
+  font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400;
+  color: var(--a2d); letter-spacing: -0.01em;
+}
+.a2d-lead {
+  margin-top: 18px; font-size: clamp(0.95rem, 1.5vw, 1.12rem); line-height: 1.62;
+  color: #9BA6BC; max-width: 500px;
+}
+
+/* 2D Layered Hardware Render with Specular Sheen & Telemetry Overlays */
+.a2d-device-wrap {
+  position: relative; width: 100%; max-width: 440px; aspect-ratio: 1 / 1; margin: 0 auto;
+  display: flex; align-items: center; justify-content: center;
+}
+.a2d-ring-outer {
+  position: absolute; inset: 4%; border-radius: 50%;
+  border: 1px dashed rgba(255,255,255,0.18);
+  animation: m2dSpinSlow 26s linear infinite;
+}
+.a2d-ring-mid {
+  position: absolute; inset: 14%; border-radius: 50%;
+  border: 1.5px solid var(--a2d); opacity: 0.45;
+  animation: m2dSpinSlow 16s linear infinite reverse;
+}
+.a2d-chassis {
+  position: relative; width: 62%; height: 62%; border-radius: 36px;
+  background: linear-gradient(145deg, #1E2433 0%, #0A0D14 60%, #151B28 100%);
+  border: 1px solid rgba(255,255,255,0.22);
+  box-shadow: 0 30px 70px rgba(0,0,0,0.7), 0 0 60px var(--a2d-glow);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  overflow: hidden; animation: m2dBounce 4.5s ease-in-out infinite;
+}
+.a2d-chassis::after {
+  content: ''; position: absolute; inset: -40%;
+  background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,0.16) 50%, transparent 60%);
+  animation: a2dSheen 4.2s ease-in-out infinite;
+}
+@keyframes a2dSheen { 0% { transform: translateX(-80%); } 100% { transform: translateX(80%); } }
+.a2d-core-lens {
+  width: 48%; height: 48%; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--a2d), #0B1222 72%);
+  border: 2px solid rgba(255,255,255,0.28);
+  box-shadow: inset 0 0 24px rgba(0,0,0,0.8), 0 0 30px var(--a2d-glow);
+}
+.a2d-float-pill {
+  position: absolute; padding: 6px 11px; border-radius: 10px;
+  background: rgba(10, 13, 20, 0.88); border: 1px solid rgba(255,255,255,0.18);
+  backdrop-filter: blur(10px); font-family: 'JetBrains Mono', monospace; font-size: 0.62rem;
+  color: #F4F6FB; letter-spacing: 0.08em; white-space: nowrap; z-index: 4;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+}
+.a2d-float-pill b { color: var(--a2d); }
+
+/* SECTION 2: WORD-BY-WORD SCROLL-SCRUBBED MANIFESTO */
+.a2d-manifesto {
+  max-width: 980px; margin: 0 auto;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+  font-size: clamp(1.75rem, 4.8vw, 3.9rem); line-height: 1.18; letter-spacing: -0.03em;
+}
+.a2d-word {
+  display: inline-block; margin-right: 0.24em;
+  opacity: 0.16; transition: opacity 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+.a2d-word.lit { opacity: 1; color: #FFFFFF; }
+.a2d-word.lit.hi { color: var(--a2d); }
+
+/* SECTION 3: EXPLODED 2D HARDWARE LAYERS (SEPARATES ON SCROLL) */
+.a2d-explode-grid {
+  max-width: 1120px; width: 100%; margin: 0 auto;
+  display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 36px; align-items: center;
+}
+.a2d-stack {
+  position: relative; height: 340px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; perspective: 800px;
+}
+.a2d-layer {
+  position: absolute; width: 250px; height: 96px; border-radius: 22px;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 20px;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 700;
+  border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(12px);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.5); will-change: transform;
+  transition: transform 0.12s linear;
+}
+.a2d-layer.l1 { background: linear-gradient(135deg, rgba(226,232,240,0.22), rgba(30,41,59,0.88)); z-index: 3; }
+.a2d-layer.l2 { background: linear-gradient(135deg, var(--a2d-glow), rgba(15,23,42,0.92)); border-color: var(--a2d); z-index: 2; }
+.a2d-layer.l3 { background: linear-gradient(135deg, rgba(52,211,153,0.22), rgba(15,23,42,0.92)); border-color: #34D399; z-index: 1; }
+
+/* SECTION 4: DRIBBBLE-GRADE 6-CARD MOTION BENTO GRID */
+.a2d-bento {
+  max-width: 1180px; width: 100%; margin: 28px auto 0;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+}
+.a2d-bcard {
+  padding: 22px; border-radius: 20px;
+  background: linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015));
+  border: 1px solid rgba(255,255,255,0.10);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+  min-height: 220px; position: relative; overflow: hidden;
+  transition: border-color 0.25s, transform 0.25s;
+}
+.a2d-bcard:hover { border-color: var(--a2d); transform: translateY(-4px); }
+.a2d-bcard-k { font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; color: var(--a2d); letter-spacing: 0.12em; }
+.a2d-bcard h3 { font-size: 1.25rem; font-weight: 700; margin-top: 4px; }
+.a2d-bcard p { font-size: 0.82rem; color: #94A3B8; line-height: 1.5; }
+
+.a2d-wave-bars { display: flex; align-items: flex-end; gap: 5px; height: 64px; padding-top: 8px; }
+.a2d-wave-bars span {
+  flex: 1; background: var(--a2d); border-radius: 3px;
+  animation: m2dBarEq 1.1s ease-in-out infinite;
+}
+.a2d-charge-bar {
+  height: 18px; border-radius: 999px; background: rgba(255,255,255,0.08);
+  overflow: hidden; border: 1px solid rgba(52,211,153,0.4);
+}
+.a2d-charge-fill {
+  height: 100%; width: 92%; background: linear-gradient(90deg, #10B981, #34D399, var(--a2d));
+  border-radius: 999px; animation: m2dPulseBar 3s ease-in-out infinite alternate;
+}
+.a2d-swatch-btn {
+  width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.3);
+  cursor: pointer; transition: transform 0.18s, border-color 0.18s;
+}
+.a2d-swatch-btn:hover, .a2d-swatch-btn.active { transform: scale(1.18); border-color: #FFFFFF; }
+
+/* SECTION 5: COUNTER-SCROLLING GIANT KINETIC RIBBONS */
+.a2d-kinetic-sec {
+  min-height: 62svh; padding: 56px 0; justify-content: center; gap: 14px;
+  background: #070910;
+}
+.a2d-k-row {
+  display: flex; gap: 36px; white-space: nowrap; width: max-content;
+  font-family: 'Anton', sans-serif; font-size: clamp(3rem, 9.5vw, 7.8rem);
+  line-height: 0.96; letter-spacing: 0.03em; will-change: transform;
+}
+.a2d-k-row.outline { color: transparent; -webkit-text-stroke: 1.5px var(--a2d); opacity: 0.72; }
+
+/* SECTION 6: SWISS-GRID PERFORMANCE BENCHMARK BARS */
+.a2d-spec-list { max-width: 920px; width: 100%; margin: 28px auto 0; display: flex; flex-direction: column; gap: 18px; }
+.a2d-spec-item { display: flex; flex-direction: column; gap: 6px; }
+.a2d-spec-head { display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; }
+.a2d-spec-track { height: 8px; background: rgba(13,17,26,0.1); border-radius: 99px; overflow: hidden; }
+.a2d-spec-fill { height: 100%; width: 0%; background: #0D111A; border-radius: 99px; transition: width 1.1s cubic-bezier(0.16, 1, 0.3, 1); }
+.w2d-in .a2d-spec-fill.f1 { width: 96%; background: var(--a2d); }
+.w2d-in .a2d-spec-fill.f2 { width: 91%; background: #0D111A; }
+.w2d-in .a2d-spec-fill.f3 { width: 99%; background: #10B981; }
+
+@media (max-width: 820px) {
+  .a2d-nav-links { display: none; }
+  .a2d-nav { padding: 12px 14px; }
+  .a2d-sec { min-height: auto; padding: 52px 16px; }
+  .a2d-hero-grid, .a2d-explode-grid, .a2d-bento { grid-template-columns: 1fr; gap: 20px; }
+  .a2d-device-wrap { max-width: 280px; }
+  .a2d-stack { height: 270px; }
+  .a2d-layer { width: 220px; height: 76px; font-size: 0.6rem; }
+  .w2d-tc { display: none; }
+}
+
+
+/* =========================================================================
+   V16: 4 DISTINCT 2D MOTION-GRAPHICS WEBSITES (HUB, CLINIC, GYM, STUDENT)
+   ========================================================================= */
+.w2d-site-pills {
+  display: inline-flex; align-items: center; gap: 3px;
+  background: rgba(255,255,255,0.06); padding: 3px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.12); overflow-x: auto; max-width: 46vw;
+}
+.w2d-pill {
+  border: none; background: transparent; color: #94A3B8;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; font-weight: 700;
+  padding: 5px 9px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  transition: all 0.2s;
+}
+.w2d-pill.active { background: var(--a2d); color: #05060A; }
+
+.w2d-site-view { display: none; }
+.w2d-site-view.active { display: block; }
+
+/* 2D SITE 2: NILA SANCTUARY (LUXURY SWISS EDITORIAL MEDICAL) */
+.c2d-root { background: #F4F5F7; color: #121A24; font-family: 'Plus Jakarta Sans', sans-serif; }
+.c2d-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 6vw; border-bottom: 1px solid rgba(18,26,36,0.1);
+}
+.c2d-serif { font-family: 'Cormorant Garamond', serif; font-weight: 600; }
+.c2d-hero {
+  min-height: 88svh; padding: 64px 6vw; display: grid; grid-template-columns: 1.15fr 0.85fr;
+  gap: 32px; align-items: center; max-width: 1180px; margin: 0 auto;
+}
+.c2d-orb-box {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 36px; border: 1px solid rgba(166,139,91,0.35); background: #FFFFFF;
+  box-shadow: 0 24px 60px rgba(18,26,36,0.06);
+}
+.c2d-breath-circle {
+  width: 170px; height: 170px; border-radius: 50%;
+  border: 1.5px solid #A68B5B; background: radial-gradient(circle, rgba(166,139,91,0.16), transparent 70%);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; color: #8A6F42;
+  animation: breathe 10s ease-in-out infinite;
+}
+.c2d-wave-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+  max-width: 1160px; width: 100%; margin: 28px auto 0;
+}
+.c2d-wave-card {
+  background: #FFFFFF; border: 1px solid rgba(166,139,91,0.28); padding: 22px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+}
+
+/* 2D SITE 3: VAJRA IRON (BRUTALIST KINETIC ATHLETIC) */
+.g2d-root { background: #0B0B0D; color: #F2EFEA; font-family: 'Space Grotesk', sans-serif; }
+.g2d-sec {
+  min-height: 88svh; padding: 68px 6vw; display: flex; flex-direction: column;
+  justify-content: center; position: relative; overflow: hidden;
+  border-bottom: 1px solid rgba(224,99,56,0.22);
+}
+.g2d-display {
+  font-family: 'Anton', sans-serif; font-size: clamp(3rem, 9.2vw, 7.6rem);
+  line-height: 0.92; letter-spacing: 0.02em; text-transform: uppercase;
+}
+.g2d-grid-3 {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  max-width: 1160px; width: 100%; margin: 28px auto 0;
+}
+.g2d-card {
+  background: #121318; border: 1px solid rgba(224,99,56,0.32); padding: 22px;
+  border-left: 4px solid #E06338;
+}
+.g2d-card h3 { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 1.5rem; letter-spacing: 0.04em; }
+
+/* 2D SITE 4: PRODIGY // OS (CYBER-BENTO SYSTEMS PORTFOLIO) */
+.s2d-root { background: #060911; color: #EEF2FF; font-family: 'Space Grotesk', sans-serif; }
+.s2d-sec {
+  min-height: 88svh; padding: 68px 6vw; display: flex; flex-direction: column;
+  justify-content: center; position: relative; overflow: hidden;
+  border-bottom: 1px solid rgba(56,189,248,0.16);
+}
+.s2d-bento {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+  max-width: 1120px; width: 100%; margin: 26px auto 0;
+}
+.s2d-card {
+  background: rgba(11, 18, 33, 0.85); border: 1px solid rgba(56,189,248,0.26);
+  border-radius: 16px; padding: 22px;
+}
+
+@media (max-width: 820px) {
+  .w2d-site-pills { max-width: 54vw; }
+  .w2d-pill { font-size: 0.54rem; padding: 4px 7px; }
+  .c2d-hero, .c2d-wave-grid, .g2d-grid-3, .s2d-bento { grid-template-columns: 1fr; gap: 16px; }
+  .c2d-hero { min-height: auto; padding: 42px 16px; }
+  .g2d-sec, .s2d-sec { min-height: auto; padding: 48px 16px; }
+}
+
+
+/* =========================================================================
+   V17: MULTI-SECTION 2D CLINIC, GYM & STUDENT + CONTINUOUS ALL-2D TOUR
+   ========================================================================= */
+.w2d-all-btn {
+  background: linear-gradient(135deg, #38BDF8, #E06338) !important;
+  color: #05060A !important; border: none !important; font-weight: 800 !important;
+}
+.w2d-site-toast {
+  position: fixed; top: 58px; left: 50%; transform: translateX(-50%) translateY(-16px);
+  z-index: 105; padding: 8px 16px; border-radius: 999px;
+  background: rgba(8, 10, 16, 0.94); border: 1px solid var(--a2d);
+  color: #F4F6FB; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+  letter-spacing: 0.14em; opacity: 0; pointer-events: none;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+}
+.w2d-site-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Clinic 2D Extra Sections: Timeline + Biomarker Telemetry + Sanctuary Philosophy */
+.c2d-timeline {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+  max-width: 1120px; width: 100%; margin: 28px auto 0;
+}
+.c2d-tstep {
+  background: #FFFFFF; border-top: 3px solid #A68B5B; padding: 22px;
+  box-shadow: 0 12px 32px rgba(18,26,36,0.05);
+}
+.c2d-bio-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+  max-width: 1120px; width: 100%; margin: 26px auto 0;
+}
+.c2d-bio-card {
+  background: rgba(166,139,91,0.08); border: 1px solid rgba(166,139,91,0.3);
+  padding: 18px; text-align: center;
+}
+.c2d-bio-num { font-family: 'Cormorant Garamond', serif; font-size: 2.3rem; font-weight: 600; color: #8A6F42; line-height: 1; }
+
+/* Gym 2D Extra Sections: Kinetic Marquee + PR Board + Split Philosophy */
+.g2d-marquee-band {
+  width: 110vw; margin-left: -6vw; padding: 14px 0;
+  border-top: 1px solid rgba(224,99,56,0.35); border-bottom: 1px solid rgba(224,99,56,0.35);
+  overflow: hidden; background: #0E0F14;
+}
+.g2d-marquee-inner {
+  display: flex; gap: 36px; white-space: nowrap; width: max-content;
+  font-family: 'Anton', sans-serif; font-size: clamp(2.2rem, 6vw, 4.4rem);
+  color: transparent; -webkit-text-stroke: 1.3px #E06338;
+  animation: gymScroll 18s linear infinite;
+}
+.g2d-pr-board {
+  max-width: 960px; width: 100%; margin: 24px auto 0;
+  border: 1px solid rgba(224,99,56,0.35); background: #0D0E12;
+}
+.g2d-pr-row {
+  display: grid; grid-template-columns: 0.7fr 1.5fr 1fr 1fr; gap: 10px;
+  padding: 14px 18px; border-bottom: 1px solid rgba(255,255,255,0.07);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; align-items: center;
+}
+.g2d-pr-row.head { background: rgba(224,99,56,0.14); color: #FF7B47; font-weight: 700; }
+
+/* Student 2D Extra Sections: Terminal Replay + Hardware Spec + 100-Day Heatmap */
+.s2d-term-card {
+  max-width: 960px; width: 100%; margin: 24px auto 0;
+  background: #04070E; border: 1px solid rgba(56,189,248,0.38); border-radius: 14px;
+  overflow: hidden; font-family: 'JetBrains Mono', monospace; font-size: 0.76rem;
+}
+.s2d-term-top {
+  padding: 9px 14px; background: #0D1424; border-bottom: 1px solid rgba(56,189,248,0.2);
+  display: flex; justify-content: space-between; color: #8E9BB5; font-size: 0.66rem;
+}
+.s2d-term-body { padding: 16px; line-height: 1.7; color: #C9D8FF; }
+.s2d-heat-grid {
+  display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px;
+  max-width: 520px; width: 100%; margin: 20px auto 0;
+}
+.s2d-heat-cell {
+  aspect-ratio: 1 / 1; border-radius: 4px; background: rgba(52,211,153,0.75);
+  animation: m2dPulseBar 3s ease-in-out infinite alternate;
+}
+
+@media (max-width: 820px) {
+  .c2d-timeline, .c2d-bio-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .g2d-pr-row { grid-template-columns: 0.6fr 1.4fr 1fr; font-size: 0.64rem; padding: 10px 12px; }
+  .g2d-pr-row .hide-m { display: none; }
+}
+
+
+/* =========================================================================
+   V18 FINAL: MOBILE & PC POLISH (360px SAFE .w2d-bar + GPU HINTS)
+   ========================================================================= */
+#w2dScroller { contain: layout style; }
+@media (max-width: 768px) {
+  .w2d-bar {
+    flex-direction: column; align-items: stretch; gap: 6px;
+    padding: calc(6px + var(--safe-t)) 10px 7px;
+  }
+  .w2d-bar-left { justify-content: space-between; width: 100%; }
+  .w2d-site-pills { max-width: 100%; flex: 1; justify-content: space-between; }
+  .w2d-pill { flex: 1; text-align: center; padding: 5px 4px; font-size: 0.58rem; }
+  .w2d-bar > div:nth-child(2) {
+    display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 4px;
+    justify-content: space-between; width: 100%;
+  }
+  .w2d-bar .tour-ctrl-btn {
+    min-height: 28px; padding: 4px 7px; font-size: 0.56rem; flex-shrink: 0;
+  }
+  .w2d-site-toast { top: 82px; font-size: 0.58rem; padding: 6px 12px; }
+}
+
 </style>
 </head>
 <body class="theme-hub">
@@ -781,7 +1382,7 @@ body.theme-gym.cinema-mode #gymFloatingLabels { opacity: 1; }
 </div>
 <div class="gym-cine-hud" aria-hidden="true">
   <div><span class="rec-dot"></span>REC · 60FPS · 128 BPM</div>
-  <div id="gymHudTelemetry">FLOOR CAM · 14 STATIONS LIVE</div>
+  <div id="gymHudTelemetry">FLOOR CAM · 18 STATIONS LIVE</div>
 </div>
 <div class="tour-ghost-bg" id="tourGhostBg">PRODIGY</div>
 
@@ -818,37 +1419,468 @@ body.theme-gym.cinema-mode #gymFloatingLabels { opacity: 1; }
 
 <div id="gymFloatingLabels" aria-hidden="true"></div>
 
-<div id="tour2dOverlay" role="dialog" aria-modal="true" aria-label="2D Motion Graphics Tour">
-  <div class="m2d-bg-grid"></div>
-  <div class="m2d-orb m2d-orb-1" id="m2dOrb1"></div>
-  <div class="m2d-orb m2d-orb-2" id="m2dOrb2"></div>
-  <div class="m2d-ribbon"><div class="m2d-ribbon-track" id="m2dRibbon">TYPOGRAPHY · MOTION · COLOR · CRAFT · TYPOGRAPHY · MOTION · COLOR · CRAFT · </div></div>
-
-  <div class="m2d-topbar">
-    <span class="m2d-brand" id="m2dBrand">2D MOTION-GRAPHICS SHOWCASE · 01 / 04</span>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="tour-ctrl-btn primary" onclick="jumpFrom2DTo3D()">EXPERIENCE IN 3D ↗</button>
-      <button class="tour-ctrl-btn" onclick="close2DTour()">✕ EXIT 2D</button>
+<div class="w2d-site-toast" id="w2dToast">ENTERING WING 01 · NILA SANCTUARY</div>
+<div id="tour2dOverlay" role="dialog" aria-modal="true" aria-label="AETHER X1 — 2D Flagship Launch Website">
+  <!-- Sticky Walkthrough Director Bar -->
+  <div class="w2d-bar">
+    <div class="w2d-bar-left">
+      <span class="w2d-rec"><i></i><span id="w2dStatus" style="display:none;">2D WALKTHROUGH</span></span>
+      <div class="w2d-site-pills" role="tablist" aria-label="Switch 2D Website">
+        <button class="w2d-pill active" id="w2dp-hub" onclick="switch2DSite('hub')">HUB</button>
+        <button class="w2d-pill" id="w2dp-clinic" onclick="switch2DSite('clinic')">CLINIC</button>
+        <button class="w2d-pill" id="w2dp-gym" onclick="switch2DSite('gym')">GYM</button>
+        <button class="w2d-pill" id="w2dp-student" onclick="switch2DSite('student')">LAB</button>
+      </div>
+      <span class="w2d-tc" id="w2dTimecode">TC 00:00:00</span>
     </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+      <button class="tour-ctrl-btn w2d-all-btn" id="w2dAllBtn" onclick="startAll2DTour()">▶ ALL 2D</button>
+      <button class="tour-ctrl-btn" id="w2dSpeedBtn" onclick="cycle2DSpeed()">1.0x</button>
+      <button class="tour-ctrl-btn" id="w2dPauseBtn" onclick="toggle2DWalkthrough()">PAUSE</button>
+      <button class="tour-ctrl-btn" onclick="restart2DWalkthrough()">↺ TOP</button>
+      <button class="tour-ctrl-btn primary" onclick="close2DTour();toggleWorldTour(true);">▶ 3D TOUR</button>
+      <button class="tour-ctrl-btn" onclick="close2DTour()">✕ EXIT</button>
+    </div>
+    <div class="w2d-progress-line" id="w2dProgLine"></div>
   </div>
 
-  <div class="m2d-stage">
-    <div>
-      <div class="m2d-kicker" id="m2dKicker">CHAPTER 01 · EDITORIAL KINETIC 2D</div>
-      <div class="m2d-headline-mask"><h2 class="m2d-headline" id="m2dHeadline">PURE 2D CRAFT.</h2></div>
-      <p class="m2d-sub" id="m2dSub"></p>
-      <div class="m2d-palette-row" id="m2dPalette"></div>
-    </div>
-    <div class="m2d-bento" id="m2dBento"></div>
-  </div>
+  <!-- Standalone Scrollable 2D Flagship Product Launch Website -->
+  <div id="w2dScroller">
+    <div class="w2d-site-view active" id="w2d-site-hub">
+    <nav class="a2d-nav">
+      <div class="a2d-logo">AETHER<span>X1</span></div>
+      <div class="a2d-nav-links">
+        <span>OVERVIEW</span><span>SILICON</span><span>ACOUSTICS</span><span>SPECS</span>
+      </div>
+      <a class="a2d-nav-pill" href="https://wa.me/919361905070?text=Hi%20Prodigy's%20Creation%2C%20I%20want%20a%20flagship%202D%20product%20launch%20website%20like%20AETHER%20X1." target="_blank" rel="noopener">BUILD YOURS ↗</a>
+    </nav>
 
-  <div class="m2d-footer">
-    <div class="m2d-prog-track"><div class="m2d-prog-fill" id="m2dProgFill"></div></div>
-    <div class="t2d-dots" id="t2dDots"></div>
-    <div style="display:flex;gap:8px;">
-      <button class="tour-ctrl-btn" onclick="step2DTour(-1)">← PREV</button>
-      <button class="tour-ctrl-btn" id="m2dPauseBtn" onclick="toggle2DPause()">PAUSE</button>
-      <button class="tour-ctrl-btn primary" onclick="step2DTour(1)">NEXT CHAPTER →</button>
+    <!-- SECTION 1: FLAGSHIP PRODUCT LAUNCH HERO -->
+    <section class="a2d-sec w2d-obs w2d-in">
+      <div class="a2d-aurora"></div>
+      <div class="a2d-hero-grid">
+        <div>
+          <div class="a2d-badge w2d-reveal"><span>●</span><span>FLAGSHIP 2D LAUNCH DEMO · BY PRODIGY'S CREATION</span></div>
+          <h1 class="a2d-h1">
+            <span class="w2d-mask"><span>Sound,</span></span>
+            <span class="w2d-mask d1"><span><em>re-engineered</em></span></span>
+            <span class="w2d-mask d2"><span>in silicon.</span></span>
+          </h1>
+          <p class="a2d-lead w2d-reveal d2">
+            Meet <strong>AETHER X1</strong>—a conceptual flagship neural-audio &amp; edge compute launch page built purely in 2D motion graphics, kinetic typography, and 60 FPS GPU choreography.
+          </p>
+          <div class="w2d-reveal d3" style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap;">
+            <a class="btn btn-accent" style="background:var(--a2d);color:#05060A;" href="https://wa.me/919361905070?text=Hi%20Prodigy's%20Creation%2C%20I%20want%20to%20commission%20a%202D%20launch%20page%20like%20AETHER%20X1." target="_blank" rel="noopener">Commission This Style ↗</a>
+            <button class="btn btn-outline" onclick="toggle2DWalkthrough()">Pause / Explore</button>
+          </div>
+        </div>
+        <div class="a2d-device-wrap w2d-reveal d1">
+          <div class="a2d-ring-outer"></div>
+          <div class="a2d-ring-mid"></div>
+          <div class="a2d-chassis">
+            <div class="a2d-core-lens"></div>
+          </div>
+          <div class="a2d-float-pill" style="top:12%;left:2%;">LATENCY <b>0.4 MS</b></div>
+          <div class="a2d-float-pill" style="bottom:14%;right:0%;">SILICON <b>4NM NPU</b></div>
+          <div class="a2d-float-pill" style="top:48%;right:-4%;">BATTERY <b>72 HRS</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: APPLE / FLOWGRID SCROLL-SCRUBBED WORD-BY-WORD MANIFESTO -->
+    <section class="a2d-sec w2d-obs" id="a2dManifestoSec" style="min-height:85svh;">
+      <div style="max-width:980px;width:100%;margin:0 auto;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--a2d);letter-spacing:0.16em;margin-bottom:20px;">01 · THE 2D MOTION MANIFESTO</div>
+        <div class="a2d-manifesto" id="a2dManifestoText">
+          Every pixel is timed to a rhythm. No stock templates. No sluggish video loops. Just pure kinetic typography, fluid physics, and razor-sharp product storytelling that converts visitors into believers.
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: SCROLL-DRIVEN EXPLODED 2D HARDWARE ARCHITECTURE -->
+    <section class="a2d-sec w2d-obs" id="a2dExplodeSec">
+      <div class="a2d-explode-grid">
+        <div class="a2d-stack" id="a2dStack">
+          <div class="a2d-layer l1" id="a2dL1"><span>01 · TITANIUM DOME</span><span style="color:#E2E8F0;">GRADE 5</span></div>
+          <div class="a2d-layer l2" id="a2dL2"><span>02 · NEURAL CORE</span><span style="color:var(--a2d);">4NM NPU</span></div>
+          <div class="a2d-layer l3" id="a2dL3"><span>03 · SOLID-STATE CELL</span><span style="color:#34D399;">72 HRS</span></div>
+        </div>
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--a2d);letter-spacing:0.16em;margin-bottom:10px;">02 · EXPLODED 2D ARCHITECTURE</div>
+          <h2 class="a2d-h1" style="font-size:clamp(2.1rem,5.4vw,4.2rem);">
+            <span class="w2d-mask"><span>Three layers.</span></span>
+            <span class="w2d-mask d1"><span><em>Zero</em> wasted space.</span></span>
+          </h2>
+          <p class="a2d-lead w2d-reveal d2">
+            Watch the hardware stack separate dynamically as the walkthrough scrolls—proving how layered 2D depth creates unmistakable hardware prestige on any phone or laptop.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: DRIBBBLE PRODUCT-ANIMATION 6-CARD BENTO GRID -->
+    <section class="a2d-sec w2d-obs">
+      <div style="max-width:1180px;width:100%;margin:0 auto;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--a2d);letter-spacing:0.16em;margin-bottom:8px;">03 · MOTION-GRAPHICS BENTO SYSTEM</div>
+        <h2 class="a2d-h1" style="font-size:clamp(2rem,5.2vw,4rem);">
+          <span class="w2d-mask"><span>Built to move at <em>60 FPS.</em></span></span>
+        </h2>
+        <div class="a2d-bento">
+          <div class="a2d-bcard w2d-reveal">
+            <div><div class="a2d-bcard-k">ACOUSTIC ENGINE</div><h3>Adaptive Spatial Field</h3><p>Real-time 14-band frequency sculpting synced to room geometry.</p></div>
+            <div class="a2d-wave-bars">
+              <span style="animation-delay:0.0s"></span><span style="animation-delay:0.1s"></span><span style="animation-delay:0.2s"></span>
+              <span style="animation-delay:0.3s"></span><span style="animation-delay:0.4s"></span><span style="animation-delay:0.15s"></span>
+              <span style="animation-delay:0.35s"></span><span style="animation-delay:0.25s"></span><span style="animation-delay:0.05s"></span>
+              <span style="animation-delay:0.45s"></span><span style="animation-delay:0.2s"></span><span style="animation-delay:0.1s"></span>
+            </div>
+          </div>
+
+          <div class="a2d-bcard w2d-reveal d1">
+            <div><div class="a2d-bcard-k">ULTRA-LOW LATENCY</div><h3>0.4ms Neural Link</h3><p>Instantaneous on-device inference with zero cloud round-trip.</p></div>
+            <svg viewBox="0 0 200 100" width="100%" height="84">
+              <path d="M25 85 A 75 75 0 0 1 175 85" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="10" stroke-linecap="round"/>
+              <path d="M25 85 A 75 75 0 0 1 175 85" fill="none" stroke="var(--a2d)" stroke-width="10" stroke-linecap="round" stroke-dasharray="236" stroke-dashoffset="28" class="wave-path"/>
+              <text x="100" y="76" fill="#F4F6FB" font-family="Anton,sans-serif" font-size="26" text-anchor="middle">0.4 MS</text>
+            </svg>
+          </div>
+
+          <div class="a2d-bcard w2d-reveal d2">
+            <div><div class="a2d-bcard-k">TACTILE SURFACE</div><h3>Zero-Button Gesture</h3><p>Capacitive sapphire top plate responds to micro-swipes &amp; holds.</p></div>
+            <svg viewBox="0 0 200 90" width="100%" height="80">
+              <circle cx="100" cy="45" r="36" fill="none" stroke="var(--a2d)" stroke-opacity="0.3" stroke-dasharray="6 4" class="m2d-anim-spin" style="transform-origin:100px 45px;"/>
+              <circle cx="100" cy="45" r="18" fill="var(--a2d-glow)" class="m2d-anim-float"/>
+              <circle cx="100" cy="45" r="6" fill="#FFFFFF"/>
+            </svg>
+          </div>
+
+          <div class="a2d-bcard w2d-reveal">
+            <div><div class="a2d-bcard-k">ENDURANCE</div><h3>72-Hour Cell</h3><p>Solid-state silicon anode delivers three full days on one charge.</p></div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:0.68rem;margin-bottom:6px;color:#34D399;"><span>CHARGE STATE</span><span>92% · 72H</span></div>
+              <div class="a2d-charge-bar"><div class="a2d-charge-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="a2d-bcard w2d-reveal d1">
+            <div><div class="a2d-bcard-k">ZERO-CLOUD PRIVACY</div><h3>Hardware Enclave</h3><p>End-to-end encrypted local memory—your voice never leaves the room.</p></div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:0.66rem;color:#34D399;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.3);padding:10px;border-radius:10px;">
+              AES-256-GCM · ENCLAVE LOCKED ✓<br/>CLOUD EGRESS: 0 BYTES/SEC
+            </div>
+          </div>
+
+          <div class="a2d-bcard w2d-reveal d2">
+            <div><div class="a2d-bcard-k">ANODIZED FINISHES</div><h3>Live Theme Switch</h3><p>Tap a colorway to transform the entire 2D launch page live.</p></div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <button class="a2d-swatch-btn active" style="background:#38BDF8;" onclick="set2DFinish('',this)" title="Cyber Cyan"></button>
+              <button class="a2d-swatch-btn" style="background:#E06338;" onclick="set2DFinish('finish-copper',this)" title="Solar Copper"></button>
+              <button class="a2d-swatch-btn" style="background:#E2E8F0;" onclick="set2DFinish('finish-titanium',this)" title="Raw Titanium"></button>
+              <span id="a2dFinishName" style="font-family:'JetBrains Mono',monospace;font-size:0.66rem;color:#94A3B8;margin-left:auto;">CYBER CYAN</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: COUNTER-SCROLLING GIANT KINETIC TYPOGRAPHY RIBBONS -->
+    <section class="a2d-sec a2d-kinetic-sec w2d-obs">
+      <div class="a2d-k-row" id="a2dKRow1">
+        <span>AETHER X1</span><span style="color:var(--a2d);">·</span><span>4NM SILICON</span><span style="color:var(--a2d);">·</span><span>0.4MS LATENCY</span><span style="color:var(--a2d);">·</span><span>AETHER X1</span><span style="color:var(--a2d);">·</span><span>4NM SILICON</span>
+      </div>
+      <div class="a2d-k-row outline" id="a2dKRow2">
+        <span>PURE 2D MOTION</span><span>·</span><span>ZERO TEMPLATES</span><span>·</span><span>PRODIGY'S CREATION</span><span>·</span><span>PURE 2D MOTION</span><span>·</span><span>ZERO TEMPLATES</span>
+      </div>
+    </section>
+
+    <!-- SECTION 6: SWISS-GRID LIGHT EDITORIAL BENCHMARKS -->
+    <section class="a2d-sec light w2d-obs">
+      <div style="max-width:920px;width:100%;margin:0 auto;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#475569;letter-spacing:0.16em;margin-bottom:10px;">04 · MEASURED PERFORMANCE</div>
+        <h2 class="a2d-h1" style="font-size:clamp(2.2rem,5.8vw,4.6rem);color:#0D111A;">
+          <span class="w2d-mask"><span>Numbers that</span></span>
+          <span class="w2d-mask d1"><span><em style="color:#0F172A;">speak for themselves.</em></span></span>
+        </h2>
+        <div class="a2d-spec-list">
+          <div class="a2d-spec-item">
+            <div class="a2d-spec-head"><strong>NEURAL AUDIO THROUGHPUT</strong><span>96.4 TOPS</span></div>
+            <div class="a2d-spec-track"><div class="a2d-spec-fill f1"></div></div>
+          </div>
+          <div class="a2d-spec-item">
+            <div class="a2d-spec-head"><strong>THERMAL EFFICIENCY (FANLESS)</strong><span>91.2%</span></div>
+            <div class="a2d-spec-track"><div class="a2d-spec-fill f2"></div></div>
+          </div>
+          <div class="a2d-spec-item">
+            <div class="a2d-spec-head"><strong>LOCAL ENCLAVE PRIVACY SCORE</strong><span>100% OFFLINE</span></div>
+            <div class="a2d-spec-track"><div class="a2d-spec-fill f3"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: FLAGSHIP LAUNCH CTA & TRANSITION TO 3D -->
+    <section class="a2d-sec w2d-obs" style="align-items:center;text-align:center;">
+      <div class="a2d-aurora" style="top:10%;"></div>
+      <div style="position:relative;z-index:2;max-width:760px;">
+        <div class="a2d-badge w2d-reveal"><span>●</span><span>CRAFTED BY PRODIGY'S CREATION · SALEM</span></div>
+        <h2 class="a2d-h1">
+          <span class="w2d-mask"><span>Want a launch page</span></span>
+          <span class="w2d-mask d1"><span>like <em>this?</em></span></span>
+        </h2>
+        <p class="a2d-lead w2d-reveal d2" style="margin-left:auto;margin-right:auto;">
+          Whether you need a razor-sharp 2D flagship product launch or a full interactive 3D world, we engineer websites your audience actually remembers.
+        </p>
+        <div class="w2d-reveal d3" style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+          <a class="btn btn-accent" style="background:var(--a2d);color:#05060A;" href="https://wa.me/919361905070?text=Hi%20Prodigy's%20Creation%2C%20I%20just%20watched%20the%20AETHER%20X1%202D%20launch%20walkthrough%20and%20want%20to%20commission%20a%20website." target="_blank" rel="noopener">Book Your Launch Build ↗</a>
+          <button class="btn btn-outline" onclick="close2DTour();toggleWorldTour(true);">▶ Experience 3D World Tour</button>
+        </div>
+      </div>
+    </section>
+    </div><!-- /w2d-site-hub -->
+
+    <!-- ===================================================================
+         2D SITE 2: NILA MEDICAL SANCTUARY (LUXURY SWISS EDITORIAL 2D)
+         =================================================================== -->
+    <div class="w2d-site-view c2d-root" id="w2d-site-clinic">
+      <nav class="c2d-nav">
+        <div class="c2d-serif" style="font-size:1.35rem;letter-spacing:0.04em;">NILA <span style="color:#A68B5B;font-style:italic;">Sanctuary</span></div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.66rem;color:#526173;letter-spacing:0.1em;">FAIRLANDS · SALEM</div>
+        <a class="a2d-nav-pill" style="background:#0B111A;color:#C9B082;" href="https://wa.me/919361905070?text=Hello%20Nila%20Sanctuary%20(2D%20Demo)%2C%20I%20would%20like%20to%20book%20a%2045-min%20consultation." target="_blank" rel="noopener">RESERVE ↗</a>
+      </nav>
+
+      <section class="c2d-hero w2d-obs w2d-in">
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:#8A6F42;letter-spacing:0.16em;margin-bottom:14px;">0.1 HZ SOMATIC MEDICINE · 2D EDITORIAL EDITION</div>
+          <h1 class="c2d-serif" style="font-size:clamp(2.8rem,7.2vw,5.8rem);line-height:0.95;color:#121A24;">
+            <span class="w2d-mask"><span>Exact diagnosis.</span></span>
+            <span class="w2d-mask d1"><span style="color:#A68B5B;font-style:italic;">Unhurried care.</span></span>
+          </h1>
+          <p class="w2d-reveal d2" style="margin-top:16px;font-size:1rem;color:#526173;line-height:1.65;max-width:480px;">
+            Internal medicine &amp; preventive cardiology structured around 45-minute conversations—replacing clinical anxiety with architectural stillness.
+          </p>
+        </div>
+        <div class="c2d-orb-box w2d-reveal d1">
+          <div class="c2d-breath-circle">0.1 Hz Calm</div>
+          <div style="margin-top:18px;font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:#8A6F42;letter-spacing:0.1em;">4s INHALE · 6s EXHALE CADENCE</div>
+        </div>
+      </section>
+
+      <section class="a2d-sec light w2d-obs" style="background:#ECEAE4;">
+        <div style="max-width:1160px;width:100%;margin:0 auto;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:#8A6F42;letter-spacing:0.16em;margin-bottom:8px;">01 · LIVE DIAGNOSTIC PATHWAYS</div>
+          <h2 class="c2d-serif" style="font-size:clamp(2.2rem,5.4vw,4.2rem);line-height:1;">Where should we begin?</h2>
+          <div class="c2d-wave-grid">
+            <div class="c2d-wave-card w2d-reveal">
+              <div><div style="font-family:'JetBrains Mono',monospace;font-size:0.64rem;color:#A68B5B;">CARDIOLOGY</div><h3 class="c2d-serif" style="font-size:1.55rem;margin-top:4px;">Heart &amp; Rhythm</h3><p style="font-size:0.84rem;color:#526173;margin-top:6px;">12-lead resting ECG, ambulatory rhythm review &amp; blood pressure trends.</p></div>
+              <svg viewBox="0 0 260 56" width="100%" height="48"><path class="wave-path" d="M0 32 H55 L68 32 L76 10 L86 50 L95 26 L106 32 H165 L178 32 L186 10 L196 50 L205 26 L216 32 H260" fill="none" stroke="#A68B5B" stroke-width="2.2"/></svg>
+            </div>
+            <div class="c2d-wave-card w2d-reveal d1">
+              <div><div style="font-family:'JetBrains Mono',monospace;font-size:0.64rem;color:#A68B5B;">NEUROLOGY</div><h3 class="c2d-serif" style="font-size:1.55rem;margin-top:4px;">Sleep &amp; Fatigue</h3><p style="font-size:0.84rem;color:#526173;margin-top:6px;">Circadian audit, thyroid/B12/iron panels &amp; migraine root-cause mapping.</p></div>
+              <svg viewBox="0 0 260 56" width="100%" height="48"><path class="wave-path" d="M0 28 Q32 6 65 28 T130 28 T195 28 T260 28" fill="none" stroke="#A68B5B" stroke-width="2.2"/></svg>
+            </div>
+            <div class="c2d-wave-card w2d-reveal d2">
+              <div><div style="font-family:'JetBrains Mono',monospace;font-size:0.64rem;color:#A68B5B;">LONGEVITY</div><h3 class="c2d-serif" style="font-size:1.55rem;margin-top:4px;">Metabolic Care</h3><p style="font-size:0.84rem;color:#526173;margin-top:6px;">HbA1c, insulin resistance &amp; South Indian household nutrition plans.</p></div>
+              <svg viewBox="0 0 260 56" width="100%" height="48"><path class="wave-path" d="M0 44 C50 44, 70 14, 130 22 C190 30, 210 16, 260 20" fill="none" stroke="#A68B5B" stroke-width="2.2"/></svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CLINIC SLIDE 3: 45-MINUTE CONSULTATION TIMELINE -->
+      <section class="a2d-sec light w2d-obs" style="background:#F8F7F4;">
+        <div style="max-width:1120px;width:100%;margin:0 auto;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:#8A6F42;letter-spacing:0.16em;margin-bottom:8px;">02 · THE 45-MINUTE ARCHITECTURE</div>
+          <h2 class="c2d-serif" style="font-size:clamp(2.1rem,5vw,4rem);line-height:1;">Unhurried clinical precision, minute by minute.</h2>
+          <div class="c2d-timeline">
+            <div class="c2d-tstep w2d-reveal">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:0.66rem;color:#A68B5B;">MIN 00 — 15</div>
+              <h3 class="c2d-serif" style="font-size:1.6rem;margin:6px 0;">Uninterrupted Narrative</h3>
+              <p style="font-size:0.84rem;color:#526173;line-height:1.55;">You speak without a hurried checklist while we map symptom onset, lifestyle rhythms, and family history.</p>
+            </div>
+            <div class="c2d-tstep w2d-reveal d1">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:0.66rem;color:#A68B5B;">MIN 15 — 30</div>
+              <h3 class="c2d-serif" style="font-size:1.6rem;margin:6px 0;">Targeted Diagnostics</h3>
+              <p style="font-size:0.84rem;color:#526173;line-height:1.55;">Focused physical exam, resting 12-lead ECG, and biomarker review—ordering only tests that change outcomes.</p>
+            </div>
+            <div class="c2d-tstep w2d-reveal d2">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:0.66rem;color:#A68B5B;">MIN 30 — 45</div>
+              <h3 class="c2d-serif" style="font-size:1.6rem;margin:6px 0;">Plain-Language Blueprint</h3>
+              <p style="font-size:0.84rem;color:#526173;line-height:1.55;">You leave with a written care plan, medication rationale, red-flag guidance, and direct WhatsApp follow-up.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CLINIC SLIDE 4: BIOMARKER TELEMETRY & PREVENTIVE METRICS -->
+      <section class="a2d-sec light w2d-obs" style="background:#EFECE6;">
+        <div style="max-width:1120px;width:100%;margin:0 auto;text-align:center;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:#8A6F42;letter-spacing:0.16em;margin-bottom:8px;">03 · PREVENTIVE BIOMARKER PRECISION</div>
+          <h2 class="c2d-serif" style="font-size:clamp(2.1rem,5vw,3.9rem);line-height:1.02;">Catching risk years before symptoms escalate.</h2>
+          <div class="c2d-bio-grid">
+            <div class="c2d-bio-card w2d-reveal"><div class="c2d-bio-num">0.1 Hz</div><div style="font-family:'JetBrains Mono',monospace;font-size:0.64rem;color:#526173;margin-top:6px;">HRV COHERENCE</div></div>
+            <div class="c2d-bio-card w2d-reveal d1"><div class="c2d-bio-num">45m</div><div style="font-family:'JetBrains Mono',monospace;font-size:0.64rem;color:#526173;margin-top:6px;">AVG CONSULTATION</div></div>
+            <div class="c2d-bio-card w2d-reveal d2"><div class="c2d-bio-num">12-Lead</div><div style="font-family:'JetBrains Mono',monospace;font-size:0.64rem;color:#526173;margin-top:6px;">IN-HOUSE ECG</div></div>
+            <div class="c2d-bio-card w2d-reveal d3"><div class="c2d-bio-num">16 Yrs</div><div style="font-family:'JetBrains Mono',monospace;font-size:0.64rem;color:#526173;margin-top:6px;">CLINICAL PRACTICE</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="a2d-sec w2d-obs" style="background:#0B111A;color:#F4F5F7;align-items:center;text-align:center;">
+        <div style="max-width:780px;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:#C9B082;letter-spacing:0.16em;margin-bottom:12px;">THE 45-MINUTE PROTOCOL · DR. ARVIND NATARAJAN, MD, DM (DEMO)</div>
+          <h2 class="c2d-serif" style="font-size:clamp(2.2rem,5.5vw,4.4rem);line-height:1.05;">
+            <span class="w2d-mask"><span>Most clinics give you six minutes.</span></span>
+            <span class="w2d-mask d1"><span style="color:#C9B082;font-style:italic;">We give you the whole picture.</span></span>
+          </h2>
+          <div class="w2d-reveal d2" style="margin-top:26px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+            <a class="btn btn-accent" style="background:#C9B082;color:#0B111A;" href="https://wa.me/919361905070?text=Hello%20Nila%20Sanctuary%20(2D%20Demo)%2C%20booking%2045-min%20consultation." target="_blank" rel="noopener">Book 45-Min Visit ↗</a>
+            <button class="btn btn-outline" onclick="close2DTour();switchWorld('clinic');">Enter 3D Sanctuary</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         2D SITE 3: VAJRA IRON (BRUTALIST KINETIC ATHLETIC 2D)
+         =================================================================== -->
+    <div class="w2d-site-view g2d-root" id="w2d-site-gym">
+      <nav class="a2d-nav" style="border-bottom-color:rgba(224,99,56,0.25);">
+        <div style="font-family:'Anton',sans-serif;font-size:1.35rem;letter-spacing:0.08em;color:#FF7B47;">VAJRA IRON</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.66rem;color:#A19C94;">24/7 STRENGTH HOUSE · SALEM</div>
+        <a class="a2d-nav-pill" style="background:#E06338;color:#0B0B0D;" href="https://wa.me/919361905070?text=Hi%20Vajra%20Iron%20(2D%20Demo)%2C%20booking%20my%20floor%20assessment." target="_blank" rel="noopener">FORGE PASS ↗</a>
+      </nav>
+
+      <section class="g2d-sec w2d-obs w2d-in">
+        <div class="a2d-hero-grid">
+          <div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:#FF7B47;letter-spacing:0.16em;margin-bottom:12px;">● 128 BPM · BRUTALIST 2D ATHLETIC LAUNCH</div>
+            <h1 class="g2d-display">
+              <span class="w2d-mask"><span>FORGED</span></span>
+              <span class="w2d-mask d1"><span style="color:#E06338;">IN IRON.</span></span>
+            </h1>
+            <p class="a2d-lead w2d-reveal d2">Calibrated competition plates, Olympic oak platforms, heavy leather bags, and zero gimmicks. Engineered for lifters who respect the weight.</p>
+          </div>
+          <div class="m2d-motion-stage w2d-reveal d1" style="border-color:rgba(224,99,56,0.45);background:rgba(224,99,56,0.06);">
+            <svg viewBox="0 0 380 240"><g class="m2d-anim-float"><rect x="65" y="102" width="250" height="10" rx="5" fill="#D6DCE6"/><rect x="82" y="64" width="18" height="86" rx="4" fill="#D12E2E"/><rect x="104" y="72" width="16" height="70" rx="4" fill="#E5B82A"/><rect x="280" y="64" width="18" height="86" rx="4" fill="#D12E2E"/><rect x="260" y="72" width="16" height="70" rx="4" fill="#E5B82A"/></g><g transform="translate(115, 174)"><rect x="0" y="0" width="10" height="36" fill="#E06338" class="m2d-eq-bar"/><rect x="18" y="0" width="10" height="36" fill="#FF7B47" class="m2d-eq-bar" style="animation-delay:0.15s"/><rect x="36" y="0" width="10" height="36" fill="#E06338" class="m2d-eq-bar" style="animation-delay:0.3s"/><rect x="54" y="0" width="10" height="36" fill="#FF7B47" class="m2d-eq-bar" style="animation-delay:0.45s"/><rect x="72" y="0" width="10" height="36" fill="#E06338" class="m2d-eq-bar" style="animation-delay:0.6s"/><text x="115" y="24" fill="#F2EFEA" font-size="14" font-family="monospace" font-weight="700">140 KG · 128 BPM</text></g></svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="g2d-sec w2d-obs" style="background:#0E0F13;">
+        <div style="max-width:1160px;width:100%;margin:0 auto;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:#FF7B47;letter-spacing:0.16em;margin-bottom:8px;">18 REAL STRENGTH STATIONS</div>
+          <h2 class="g2d-display" style="font-size:clamp(2.4rem,6vw,4.6rem);">EARN EVERY REP.</h2>
+          <div class="g2d-grid-3">
+            <div class="g2d-card w2d-reveal"><h3>POWERLIFTING BAYS</h3><p style="font-size:0.84rem;color:#A19C94;margin-top:6px;">Oak-and-rubber deadlift platforms, competition bars &amp; calibrated bumper plates.</p></div>
+            <div class="g2d-card w2d-reveal d1"><h3>CONDITIONING ALLEY</h3><p style="font-size:0.84rem;color:#A19C94;margin-top:6px;">Assault AirBikes, Concept rowers, battle ropes, plyo boxes &amp; 60 kg heavy bags.</p></div>
+            <div class="g2d-card w2d-reveal d2"><h3>24/7 IRON ACCESS</h3><p style="font-size:0.84rem;color:#A19C94;margin-top:6px;">Biometric entry, personal lockers, chalk stations &amp; Coach Vikramaditya Rao (CSCS).</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GYM SLIDE 3: KINETIC WIREFRAME MARQUEE + LIVE VAJRA PR LEADERBOARD -->
+      <section class="g2d-sec w2d-obs" style="background:#0A0B0E;">
+        <div class="g2d-marquee-band">
+          <div class="g2d-marquee-inner">
+            <span>DEADLIFT · SQUAT · BENCH · NO EXCUSES · VAJRA IRON · </span>
+            <span>DEADLIFT · SQUAT · BENCH · NO EXCUSES · VAJRA IRON · </span>
+          </div>
+        </div>
+        <div style="max-width:960px;width:100%;margin:34px auto 0;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:#FF7B47;letter-spacing:0.16em;margin-bottom:6px;">02 · VAJRA HALL OF IRON · LIVE PR BOARD</div>
+          <h2 class="g2d-display" style="font-size:clamp(2.2rem,5.5vw,4.2rem);">NUMBERS DON'T LIE.</h2>
+          <div class="g2d-pr-board w2d-reveal">
+            <div class="g2d-pr-row head"><span>RANK</span><span>ATHLETE</span><span>LIFT</span><span class="hide-m">LOAD</span></div>
+            <div class="g2d-pr-row"><span style="color:#FF7B47;">#01</span><span>ARJUN K.</span><span>DEADLIFT</span><span class="hide-m" style="color:#34D399;">220 KG</span></div>
+            <div class="g2d-pr-row"><span style="color:#FF7B47;">#02</span><span>VIKRAM R.</span><span>BACK SQUAT</span><span class="hide-m" style="color:#34D399;">195 KG</span></div>
+            <div class="g2d-pr-row"><span style="color:#FF7B47;">#03</span><span>KARTHIK S.</span><span>BENCH PRESS</span><span class="hide-m" style="color:#34D399;">140 KG</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GYM SLIDE 4: TRAINING TRACKS & FLOOR PASS CTA -->
+      <section class="g2d-sec w2d-obs" style="background:#110D0C;align-items:center;text-align:center;">
+        <div style="max-width:780px;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:#FF7B47;letter-spacing:0.16em;margin-bottom:10px;">03 · CLAIM YOUR 60-MIN CALIBRATION</div>
+          <h2 class="g2d-display" style="font-size:clamp(2.4rem,6.5vw,5.2rem);">STEP UNDER THE BAR.</h2>
+          <p class="a2d-lead w2d-reveal d1" style="margin:14px auto 0;">Book your 60-minute strength &amp; mobility onboarding at VAJRA IRON (Demo Concept · Salem).</p>
+          <div class="w2d-reveal d2" style="margin-top:26px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+            <a class="btn btn-accent" style="background:#E06338;color:#0B0B0D;" href="https://wa.me/919361905070?text=Hi%20Vajra%20Iron%20(2D%20Demo)%2C%20I%20want%20to%20book%20a%20floor%20pass." target="_blank" rel="noopener">Forge Floor Pass ↗</a>
+            <button class="btn btn-outline" onclick="close2DTour();switchWorld('gym');">Step onto 3D Gym Floor</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         2D SITE 4: PRODIGY // OS (CYBER-BENTO SYSTEMS PORTFOLIO 2D)
+         =================================================================== -->
+    <div class="w2d-site-view s2d-root" id="w2d-site-student">
+      <nav class="a2d-nav" style="border-bottom-color:rgba(56,189,248,0.2);">
+        <div style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.95rem;color:#38BDF8;">PRODIGY // OS</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.66rem;color:#34D399;">● B.E. CYBER SECURITY · SALEM</div>
+        <a class="a2d-nav-pill" style="background:#38BDF8;color:#060911;" href="https://github.com/rdineshd176-png" target="_blank" rel="noopener">GITHUB ↗</a>
+      </nav>
+
+      <section class="s2d-sec w2d-obs w2d-in">
+        <div class="a2d-hero-grid">
+          <div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:#34D399;letter-spacing:0.14em;margin-bottom:12px;">R. DINESH ("PRODIGY") · SOC ANALYST &amp; LOCAL AI BUILDER</div>
+            <h1 class="a2d-h1" style="font-size:clamp(2.6rem,6.8vw,5.4rem);">
+              <span class="w2d-mask"><span>Engineered to</span></span>
+              <span class="w2d-mask d1"><span style="color:#38BDF8;">Break &amp; Build.</span></span>
+            </h1>
+            <p class="a2d-lead w2d-reveal d2">Offensive security labs, 4GB VRAM local LLM fine-tuning, offline ESP8266 IoT room automation, and bespoke 3D web architecture.</p>
+          </div>
+          <div class="m2d-motion-stage w2d-reveal d1" style="border-color:rgba(56,189,248,0.35);">
+            <svg viewBox="0 0 380 240"><line x1="75" y1="75" x2="190" y2="120" stroke="#38BDF8" stroke-width="2" class="m2d-anim-flow"/><line x1="305" y1="75" x2="190" y2="120" stroke="#34D399" stroke-width="2" class="m2d-anim-flow"/><line x1="190" y1="120" x2="190" y2="192" stroke="#818CF8" stroke-width="2" class="m2d-anim-flow"/><rect x="30" y="50" width="90" height="48" rx="8" fill="#0B1221" stroke="#38BDF8"/><text x="75" y="78" fill="#38BDF8" font-size="9" font-family="monospace" text-anchor="middle">KALI CLI</text><rect x="260" y="50" width="90" height="48" rx="8" fill="#0B1221" stroke="#34D399"/><text x="305" y="78" fill="#34D399" font-size="9" font-family="monospace" text-anchor="middle">ESP8266</text><circle cx="190" cy="120" r="28" fill="#0B1221" stroke="#818CF8" stroke-width="2" class="m2d-anim-float"/><text x="190" y="124" fill="#EEF2FF" font-size="9" font-family="monospace" text-anchor="middle">LUNA 3B</text><rect x="115" y="182" width="150" height="28" rx="6" fill="#050810" stroke="#38BDF8" stroke-opacity="0.5"/><text x="190" y="200" fill="#34D399" font-size="9" font-family="monospace" text-anchor="middle">RTX 3050 · 92% EVAL</text></svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="s2d-sec w2d-obs">
+        <div style="max-width:1120px;width:100%;margin:0 auto;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:#38BDF8;letter-spacing:0.16em;margin-bottom:8px;">SHIPPED SYSTEMS TELEMETRY</div>
+          <h2 class="a2d-h1" style="font-size:clamp(2rem,5vw,3.8rem);">Four deep stacks. Zero fluff.</h2>
+          <div class="s2d-bento">
+            <div class="s2d-card w2d-reveal"><div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:#38BDF8;">OFFENSIVE SECURITY</div><h3 style="margin:6px 0;">TryHackMe Gold &amp; Stego Hunter v3</h3><p style="font-size:0.84rem;color:#94A3B8;line-height:1.5;">INCURSION 24h CTF Captain, AURA CTF author, and automated Python steganography forensics.</p></div>
+            <div class="s2d-card w2d-reveal d1"><div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:#818CF8;">LOCAL EDGE AI</div><h3 style="margin:6px 0;">Luna 3B &amp; Gemma 4 Eval (92%)</h3><p style="font-size:0.84rem;color:#94A3B8;line-height:1.5;">Fine-tuned Qwen 2.5 3B (1.026 loss) &amp; 50-CWE security benchmark on RTX 3050 4GB.</p></div>
+            <div class="s2d-card w2d-reveal d2"><div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:#34D399;">EMBEDDED IOT</div><h3 style="margin:6px 0;">Grassy Offline Room OS</h3><p style="font-size:0.84rem;color:#94A3B8;line-height:1.5;">ESP8266 4-channel relay controller + headless Ubuntu server with 0ms cloud latency.</p></div>
+            <div class="s2d-card w2d-reveal d3"><div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:#F59E0B;">EXECUTION PROOF</div><h3 style="margin:6px 0;">100 Days of 100 Python Projects</h3><p style="font-size:0.84rem;color:#94A3B8;line-height:1.5;">100/100 consecutive builds shipped to GitHub, culminating in a Gemini AI geo-blocking firewall.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STUDENT SLIDE 3: OFFENSIVE SECURITY & LOCAL AI TELEMETRY CONSOLE -->
+      <section class="s2d-sec w2d-obs" style="background:#04070E;">
+        <div style="max-width:960px;width:100%;margin:0 auto;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:#34D399;letter-spacing:0.16em;margin-bottom:8px;">02 · LIVE BENCHMARK &amp; HARDWARE TELEMETRY</div>
+          <h2 class="a2d-h1" style="font-size:clamp(2rem,5vw,3.8rem);">Verified on 4GB VRAM.</h2>
+          <div class="s2d-term-card w2d-reveal">
+            <div class="s2d-term-top"><span>prodigy@kali:~/benchmarks</span><span>RTX 3050 · UBUNTU 26.04</span></div>
+            <div class="s2d-term-body">
+              <div><span style="color:#34D399;">$</span> ./eval_gemma4_security.py --suite 50-cwe</div>
+              <div style="color:#38BDF8;">[+] Model: gemma-4-uncensored (Q4_K_M) · Accuracy: 46/50 (92.0%)</div>
+              <div><span style="color:#34D399;">$</span> ollama show luna_qwen_v3f.gguf</div>
+              <div style="color:#818CF8;">[+] Base: Qwen 2.5 3B · Final Loss: 1.026 · TTS: Kokoro-82M</div>
+              <div><span style="color:#34D399;">$</span> ping grassy-esp8266.local</div>
+              <div style="color:#34D399;">[+] 4-Ch Opto-Relay Online · Cloud Dependency: 0% · Latency: 1.2ms</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STUDENT SLIDE 4: 100-DAY EXECUTION PROOF & RECRUITER CTA -->
+      <section class="s2d-sec w2d-obs" style="align-items:center;text-align:center;">
+        <div style="max-width:780px;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:#38BDF8;letter-spacing:0.16em;margin-bottom:10px;">03 · DON'T CONSUME. CONSTRUCT.</div>
+          <h2 class="a2d-h1" style="font-size:clamp(2.2rem,5.5vw,4.4rem);">100 Days. 100 Shipped Builds.</h2>
+          <p class="a2d-lead w2d-reveal d1" style="margin:14px auto 0;">Open for SOC Analyst internships, security research collaborations, and custom 3D/2D web builds.</p>
+          <div class="w2d-reveal d2" style="margin-top:26px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+            <a class="btn btn-accent" style="background:#38BDF8;color:#060911;" href="https://wa.me/919361905070?text=Hi%20Dinesh%20(Prodigy)%2C%20reaching%20out%20from%20your%202D%20Cyber-Lab%20portfolio." target="_blank" rel="noopener">Contact via WhatsApp ↗</a>
+            <button class="btn btn-outline" onclick="close2DTour();switchWorld('student');">Enter 3D Cyber-Lab</button>
+          </div>
+        </div>
+      </section>
     </div>
   </div>
 </div>
@@ -857,12 +1889,24 @@ body.theme-gym.cinema-mode #gymFloatingLabels { opacity: 1; }
 
 <!-- WORLD 0: HUB -->
 <div class="world-view active" id="world-hub">
-  <section class="stage" style="align-items:center;text-align:center;">
-    <h1 class="hub-title">Prodigy's Creation</h1>
-    <p style="margin-top:12px;color:var(--muted);max-width:460px;font-size:0.92rem;line-height:1.55;">Bespoke 3D worlds, action-movie camera choreography, and kinetic typography — built natively for mobile and desktop.</p>
+  <section class="stage fg-observe fg-visible" style="align-items:center;text-align:center;">
+    <div class="fg-kicker"><span>●</span><span>DESIGN &amp; 3D ENGINEERING STUDIO · SALEM</span></div>
+    <h1 class="hub-title">
+      <span class="fg-mask"><span class="fg-line">Prodigy's</span></span>
+      <span class="fg-mask"><span class="fg-line d1" style="font-style:italic;color:#C8D4E6;">Creation.</span></span>
+    </h1>
+    <p class="fg-mask" style="margin-top:14px;max-width:460px;">
+      <span class="fg-line d2" style="color:var(--muted);font-size:0.92rem;line-height:1.55;">Bespoke 3D worlds, Flowgrid-style kinetic scroll typography, and Dribbble-grade 2D motion — built natively for mobile &amp; desktop.</span>
+    </p>
     <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
-      <button class="btn btn-accent" onclick="document.getElementById('hub-split').scrollIntoView({behavior:'smooth'})">Enter Studio</button>
-      <button class="btn btn-outline" onclick="document.getElementById('hub-doors').scrollIntoView({behavior:'smooth'})">Explore 3 Worlds</button>
+      <button class="btn btn-accent" onclick="toggleWorldTour(true)">▶ Start 3D Tour</button>
+      <button class="btn btn-outline" onclick="open2DTour()">2D Motion Tour</button>
+    </div>
+    <div class="fg-scroll-band">
+      <div class="fg-scroll-track" id="fgTrack1">
+        <span>KINETIC TYPOGRAPHY</span><em>·</em><span>3D WORLDS</span><em>·</em><span>MOTION GRAPHICS</span><em>·</em><span>MOBILE-FIRST HUD</span><em>·</em>
+        <span>KINETIC TYPOGRAPHY</span><em>·</em><span>3D WORLDS</span><em>·</em><span>MOTION GRAPHICS</span><em>·</em><span>MOBILE-FIRST HUD</span>
+      </div>
     </div>
   </section>
 
@@ -1072,7 +2116,7 @@ body.theme-gym.cinema-mode #gymFloatingLabels { opacity: 1; }
 
   <section class="stage" id="gym-z3">
     <div class="glass-panel" style="max-width:580px;width:100%;">
-      <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.2rem;letter-spacing:0.08em;color:#FF7B47;">ACTION-MOVIE CAMERA DIRECTOR · 10 STATIONS</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.2rem;letter-spacing:0.08em;color:#FF7B47;">ACTION-MOVIE CAMERA DIRECTOR · 18 STATIONS</div>
       <div class="cam-director-bar">
         <button class="cam-btn active" onclick="setGymCam('auto',this)">SPLINE AUTO</button>
         <button class="cam-btn" onclick="setGymCam('dumbbells',this)">DUMBBELL BAY</button>
@@ -1082,7 +2126,7 @@ body.theme-gym.cinema-mode #gymFloatingLabels { opacity: 1; }
         <button class="cam-btn" onclick="setGymCam('flyover',this)">DRONE FLYOVER</button>
       </div>
       <div id="gymCamSpec" style="margin-top:8px;font-size:0.82rem;color:#D5D1C9;line-height:1.45;">
-        <strong>Action Spline Auto:</strong> Scroll to dolly through all 10 3D equipment stations with cinematic banking and low-angle sweeps.
+        <strong>Action Spline Auto:</strong> Scroll to dolly through all 18 3D equipment stations with cinematic banking and low-angle sweeps.
       </div>
     </div>
   </section>
@@ -1509,7 +2553,14 @@ window.filterVault = function(cat, btn) {
   btn.classList.add('active'); renderVault(cat);
 };
 window.closeDrawer = function() { document.getElementById('drawerBg').classList.remove('open'); };
-window.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+window.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (document.getElementById('drawerBg').classList.contains('open')) closeDrawer();
+  else if (typeof w2dOpen !== 'undefined' && w2dOpen) close2DTour();
+  else if (document.getElementById('breathOverlay').classList.contains('active')) toggleBreath(false);
+  else if (typeof tourActive !== 'undefined' && tourActive) toggleWorldTour(false);
+  else if (document.body.classList.contains('cinema-mode')) toggleCinema();
+});
 
 const TERM_DB = {
   help: 'Commands: whoami | ls projects | ctf | benchmarks | hardware | clear',
@@ -1561,7 +2612,7 @@ window.setHubTriad = function(k, btn) {
 };
 
 const GYM_CAMS = {
-  auto:      { spec: '<strong>Action Spline Auto:</strong> Scroll to dolly through all 10 3D equipment stations with cinematic banking and low-angle sweeps.' },
+  auto:      { spec: '<strong>Action Spline Auto:</strong> Scroll to dolly through all 18 3D equipment stations with cinematic banking and low-angle sweeps.' },
   dumbbells: { pos: [0.6, 1.55, 1.4],  look: [-3.6, 0.9, -2.5], roll: -0.05, spec: '<strong>Dumbbell &amp; Kettlebell Bay:</strong> Low-angle tracking shot across 12 hex dumbbells, color-ringed kettlebells, and magnesium chalk bowl.' },
   rack:      { pos: [0.0, 1.65, -9.2], look: [0.0, 1.55, -14.2], roll: 0.0,  spec: '<strong>Olympic Power Rack:</strong> Hero close-up framing the oak deadlift platform and live loadable competition barbell.' },
   cables:    { pos: [0.8, 1.85, -21.2],look: [-3.2, 1.35, -27.0], roll: 0.06, spec: '<strong>Cable Crossover &amp; Bench Alley:</strong> Dynamic side-angle Dutch tilt across the 10-brick weight stacks and stitched leather bench press.' },
@@ -1601,7 +2652,7 @@ if (typeof THREE !== 'undefined' && canvas) {
   try {
     const isMob = window.innerWidth <= 768;
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMob ? 1.5 : 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMob ? 1.35 : 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.2;
@@ -2182,7 +3233,7 @@ if (typeof THREE !== 'undefined' && canvas) {
       ap.classList.remove('clear');
       setTimeout(() => {
         activeWorld = w;
-        document.body.className = 'theme-' + w + (document.body.classList.contains('cinema-mode') ? ' cinema-mode' : '');
+        document.body.className = 'theme-' + w + (document.body.classList.contains('cinema-mode') ? ' cinema-mode' : '') + (tourActive ? ' tour-active' : '');
         document.getElementById('brandName').textContent = BRANDS[w];
         ['hub', 'clinic', 'gym', 'student'].forEach(id => {
           document.getElementById('world-' + id).classList.toggle('active', id === w);
@@ -2205,13 +3256,16 @@ if (typeof THREE !== 'undefined' && canvas) {
       if (activeWorld === 'hub') {
         const sp = Math.max(0, Math.min(1, (scrollNorm - 0.16) / 0.16));
         const shift = window.innerWidth < 768 ? 42 : 110;
-        document.getElementById('hubSplitL').style.transform = 'translateX(' + (-sp * shift) + 'px)';
-        document.getElementById('hubSplitR').style.transform = 'translateX(' + (sp * shift) + 'px)';
+        const hsl = document.getElementById('hubSplitL'), hsr = document.getElementById('hubSplitR');
+        if (hsl) hsl.style.transform = 'translateX(' + (-sp * shift) + 'px)';
+        if (hsr) hsr.style.transform = 'translateX(' + (sp * shift) + 'px)';
+        const fgt = document.getElementById('fgTrack1'); if (fgt) fgt.style.transform = 'translateX(' + (-scrollNorm * 220).toFixed(1) + 'px)';
       } else if (activeWorld === 'clinic') {
         const shift = window.innerWidth < 768 ? 26 : 75;
         const p = Math.max(-1, Math.min(1, (scrollNorm - 0.25) * 4));
-        document.getElementById('cParL').style.transform = 'translateX(' + (-p * shift) + 'px)';
-        document.getElementById('cParR').style.transform = 'translateX(' + (p * shift) + 'px)';
+        const cpl = document.getElementById('cParL'), cpr = document.getElementById('cParR');
+        if (cpl) cpl.style.transform = 'translateX(' + (-p * shift) + 'px)';
+        if (cpr) cpr.style.transform = 'translateX(' + (p * shift) + 'px)';
       }
     }, { passive: true });
 
@@ -2416,7 +3470,8 @@ function updateGymFloatingLabels() {
     const inFront = projVec.z < 1 && projVec.z > -1;
     const x = (projVec.x * 0.5 + 0.5) * w;
     const y = (-projVec.y * 0.5 + 0.5) * h;
-    if (inFront && dist < 24 && x > 24 && x < w - 24 && y > 62 && y < h - 140) {
+    const maxD = w <= 768 ? 16 : 24;
+    if (inFront && dist < maxD && x > 28 && x < w - 28 && y > 54 && y < h - 150) {
       el.style.display = 'inline-flex';
       el.style.opacity = Math.max(0.25, Math.min(1, 1.15 - dist / 24)).toFixed(2);
       el.style.transform = 'translate3d(' + x.toFixed(0) + 'px,' + y.toFixed(0) + 'px,0) translate(-50%,-100%)';
@@ -2427,139 +3482,183 @@ function updateGymFloatingLabels() {
 }
 
 // =========================================================================
-// HEAVY 2D MOTION-GRAPHICS SHOWCASE TOUR (FONTS, COLOR, EDITORIAL MOTION)
+// AUTOMATED 2D FLAGSHIP LAUNCH WALKTHROUGH ENGINE (SCRUB + EXPLODE + RIBBONS)
 // =========================================================================
-const MOTION_2D_CHAPTERS = [
-  {
-    world: 'hub', bg: '#07080B', ink: '#F2F4F8', accent: '#C8D4E6', orb1: '#3B82F6', orb2: '#94A3B8',
-    font: "'Instrument Serif', serif", kicker: 'CHAPTER 01 · EDITORIAL 2D MOTION',
-    headline: 'CRAFT OVER TEMPLATES.',
-    ribbon: 'EDITORIAL · KINETIC TYPE · SWISS GRID · ZERO TEMPLATES · EDITORIAL · KINETIC TYPE · SWISS GRID · ',
-    sub: 'Before a single 3D polygon loads, high-contrast 2D typography, fluid easing curves, and deliberate negative space establish instant authority.',
-    swatches: [['#07080B','OBSIDIAN'],['#F2F4F8','ICE INK'],['#C8D4E6','SILVER']],
-    cards: [
-      { lbl:'TYPE SYSTEM', val:'Instrument Serif + Space Grotesk', span:true, bar:true },
-      { lbl:'MOTION CURVE', val:'cubic-bezier(0.16, 1, 0.3, 1)', span:false },
-      { lbl:'FPS TARGET', val:'60 FPS CSS GPU', span:false }
-    ]
-  },
-  {
-    world: 'clinic', bg: '#F4F5F7', ink: '#121A24', accent: '#A68B5B', orb1: '#D8C39E', orb2: '#B8D4E8',
-    font: "'Cormorant Garamond', serif", kicker: 'CHAPTER 02 · MEDICAL LUXURY 2D',
-    headline: 'Unhurried. Exact. Calm.',
-    ribbon: 'ALABASTER · CHAMPAGNE GOLD · 0.1 HZ RHYTHM · DOCTOR FIRST · ALABASTER · CHAMPAGNE GOLD · 0.1 HZ · ',
-    sub: '60/30/10 Alabaster & Champagne Gold palette paired with unhurried serif proportions, animated ECG waveforms, and somatic 0.1 Hz breathing cues.',
-    swatches: [['#F4F5F7','ALABASTER'],['#0B111A','OBSIDIAN'],['#A68B5B','GOLD']],
-    cards: [
-      { lbl:'CLINICAL CADENCE', val:'0.1 Hz · 10s Breath Cycle', span:true, bar:true },
-      { lbl:'DISPLAY FONT', val:'Cormorant Garamond', span:false },
-      { lbl:'PSYCHOLOGY', val:'-Cortisol in 3s', span:false }
-    ]
-  },
-  {
-    world: 'gym', bg: '#0B0B0D', ink: '#F2EFEA', accent: '#E06338', orb1: '#E06338', orb2: '#DC2626',
-    font: "'Anton', sans-serif", kicker: 'CHAPTER 03 · BRUTALIST KINETIC 2D',
-    headline: 'FORGED IN IRON.',
-    ribbon: 'VAJRA IRON · 128 BPM · HEAVY STEEL · NO EXCUSES · VAJRA IRON · 128 BPM · HEAVY STEEL · NO EXCUSES · ',
-    sub: 'Ultra-condensed Anton display type, kinetic wireframe hover echoes, forged copper accents, and high-voltage rhythm engineered to trigger pure drive.',
-    swatches: [['#0B0B0D','MATTE IRON'],['#E06338','FORGED COPPER'],['#F2EFEA','CHALK']],
-    cards: [
-      { lbl:'TYPOGRAPHY', val:'ANTON + BARLOW CONDENSED', span:true, bar:true },
-      { lbl:'ENERGY TEMPO', val:'128 BPM PHONK', span:false },
-      { lbl:'INTERACTION', val:'WIREFRAME ECHO', span:false }
-    ]
-  },
-  {
-    world: 'student', bg: '#060911', ink: '#EEF2FF', accent: '#38BDF8', orb1: '#38BDF8', orb2: '#34D399',
-    font: "'Space Grotesk', sans-serif", kicker: 'CHAPTER 04 · CYBER BENTO 2D',
-    headline: 'BREAK & BUILD.',
-    ribbon: 'KALI LINUX · LOCAL AI · ESP8266 IOT · SYSTEMS ARCHITECTURE · KALI LINUX · LOCAL AI · ESP8266 IOT · ',
-    sub: 'Precision monospaced telemetry, glowing cyan/emerald status indicators, modular bento architecture cards, and interactive CLI micro-interactions.',
-    swatches: [['#060911','DEEP NAVY'],['#38BDF8','CYBER CYAN'],['#34D399','TERMINAL']],
-    cards: [
-      { lbl:'SYSTEMS STACK', val:'Space Grotesk + JetBrains Mono', span:true, bar:true },
-      { lbl:'AI BENCHMARK', val:'92% · RTX 3050', span:false },
-      { lbl:'IOT LATENCY', val:'0ms LOCAL AP', span:false }
-    ]
-  }
-];
+let w2dOpen = false, w2dPaused = false, w2dRaf = null, w2dSpeedIdx = 0, active2DSite = 'hub', w2dAllMode = false, w2dToastTimer = null;
+const W2D_SPEEDS = [1.0, 1.5, 2.2];
+const w2dScroller = document.getElementById('w2dScroller');
+function getW2DSections() { const av = document.getElementById('w2d-site-' + active2DSite); return av ? Array.from(av.querySelectorAll('.w2d-obs')) : []; }
 
-let m2dIdx = 0, m2dOpen = false, m2dPaused = false, m2dTimer = null, m2dElapsed = 0;
-
-function render2DChapter(idx) {
-  m2dIdx = (idx + MOTION_2D_CHAPTERS.length) % MOTION_2D_CHAPTERS.length;
-  m2dElapsed = 0;
-  const c = MOTION_2D_CHAPTERS[m2dIdx];
-  const ov = document.getElementById('tour2dOverlay');
-  ov.style.background = c.bg;
-  ov.style.color = c.ink;
-  document.getElementById('m2dOrb1').style.background = c.orb1;
-  document.getElementById('m2dOrb2').style.background = c.orb2;
-  document.getElementById('m2dBrand').textContent = '2D MOTION-GRAPHICS SHOWCASE · 0' + (m2dIdx + 1) + ' / 0' + MOTION_2D_CHAPTERS.length;
-  document.getElementById('m2dKicker').textContent = c.kicker;
-  document.getElementById('m2dKicker').style.color = c.accent;
-  document.getElementById('m2dRibbon').textContent = c.ribbon;
-
-  const hEl = document.getElementById('m2dHeadline');
-  const sEl = document.getElementById('m2dSub');
-  hEl.classList.remove('in'); sEl.classList.remove('in');
-  setTimeout(() => {
-    hEl.style.fontFamily = c.font;
-    hEl.textContent = c.headline;
-    sEl.textContent = c.sub;
-    hEl.classList.add('in'); sEl.classList.add('in');
-  }, 90);
-
-  document.getElementById('m2dPalette').innerHTML = c.swatches.map(([hex, name]) =>
-    '<span class="m2d-swatch"><i style="background:' + hex + ';border:1px solid rgba(128,128,128,0.4);"></i>' + name + ' · ' + hex + '</span>'
-  ).join('');
-
-  const bento = document.getElementById('m2dBento');
-  bento.innerHTML = c.cards.map((cd, i) =>
-    '<div class="m2d-card' + (cd.span ? ' span2' : '') + '" style="transition-delay:' + (0.08 * i) + 's;color:' + (i === 0 ? c.accent : c.ink) + ';">' +
-      '<div class="m2d-card-lbl">' + cd.lbl + '</div>' +
-      '<div class="m2d-card-val">' + cd.val + '</div>' +
-      (cd.bar ? '<div class="m2d-bar-anim"><span></span></div>' : '') +
-    '</div>'
-  ).join('');
-  setTimeout(() => bento.querySelectorAll('.m2d-card').forEach(el => el.classList.add('in')), 120);
-
-  document.getElementById('t2dDots').innerHTML = MOTION_2D_CHAPTERS.map((_, i) =>
-    '<button class="t2d-dot' + (i === m2dIdx ? ' active' : '') + '" style="color:' + c.accent + ';" onclick="render2DChapter(' + i + ')"></button>'
-  ).join('');
+// Split Manifesto text into individual scrub-highlighted words
+const manifestoEl = document.getElementById('a2dManifestoText');
+let manifestoWords = [];
+if (manifestoEl) {
+  const highlights = ['rhythm.', 'kinetic', 'typography,', 'physics,', 'believers.'];
+  const rawWords = manifestoEl.textContent.trim().split(/\s+/);
+  manifestoEl.innerHTML = rawWords.map(w => {
+    const isHi = highlights.includes(w.toLowerCase());
+    return '<span class="a2d-word' + (isHi ? ' hi' : '') + '">' + w + '</span>';
+  }).join(' ');
+  manifestoWords = Array.from(manifestoEl.querySelectorAll('.a2d-word'));
 }
-window.render2DChapter = render2DChapter;
+
+window.set2DFinish = function(cls, btn) {
+  const ov = document.getElementById('tour2dOverlay');
+  ov.classList.remove('finish-copper', 'finish-titanium');
+  if (cls) ov.classList.add(cls);
+  if (btn) {
+    btn.parentElement.querySelectorAll('.a2d-swatch-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const names = { '': 'CYBER CYAN', 'finish-copper': 'SOLAR COPPER', 'finish-titanium': 'RAW TITANIUM' };
+  const fn = document.getElementById('a2dFinishName');
+  if (fn) fn.textContent = names[cls] || 'CYBER CYAN';
+};
+
+function update2DScrollEffects() {
+  if (!w2dScroller) return;
+  const maxScroll = Math.max(1, w2dScroller.scrollHeight - w2dScroller.clientHeight);
+  const pct = Math.min(1, Math.max(0, w2dScroller.scrollTop / maxScroll));
+  const viewH = w2dScroller.clientHeight;
+
+  const pl = document.getElementById('w2dProgLine');
+  if (pl) pl.style.width = (pct * 100).toFixed(1) + '%';
+
+  // Live Timecode readout
+  const tc = document.getElementById('w2dTimecode');
+  if (tc) {
+    const secs = Math.floor(pct * 45);
+    const frames = Math.floor((pct * 45 - secs) * 60);
+    tc.textContent = 'TC 00:' + String(secs).padStart(2, '0') + ':' + String(frames).padStart(2, '0');
+  }
+
+  // 1. Roll-up section reveals
+  getW2DSections().forEach(sec => {
+    const r = sec.getBoundingClientRect();
+    if (r.top < viewH * 0.84) sec.classList.add('w2d-in');
+  });
+
+  // 2. Word-by-word scrubbed manifesto lighting
+  const mSec = document.getElementById('a2dManifestoSec');
+  if (mSec && manifestoWords.length) {
+    const r = mSec.getBoundingClientRect();
+    const prog = Math.min(1, Math.max(0, (viewH * 0.78 - r.top) / (viewH * 0.82)));
+    const litCount = Math.floor(prog * manifestoWords.length);
+    manifestoWords.forEach((w, i) => w.classList.toggle('lit', i <= litCount));
+  }
+
+  // 3. Exploded 2D hardware stack separation on scroll
+  const eSec = document.getElementById('a2dExplodeSec');
+  if (eSec) {
+    const r = eSec.getBoundingClientRect();
+    const spread = Math.min(1, Math.max(0, (viewH * 0.85 - r.top) / (viewH * 0.75)));
+    const gap = (window.innerWidth <= 820 ? 78 : 98) * spread;
+    const l1 = document.getElementById('a2dL1'), l2 = document.getElementById('a2dL2'), l3 = document.getElementById('a2dL3');
+    if (l1) l1.style.transform = 'translateY(' + (-gap).toFixed(1) + 'px) rotateX(' + (16 * spread).toFixed(1) + 'deg)';
+    if (l2) l2.style.transform = 'scale(' + (1 + 0.04 * spread).toFixed(3) + ')';
+    if (l3) l3.style.transform = 'translateY(' + (gap).toFixed(1) + 'px) rotateX(' + (-14 * spread).toFixed(1) + 'deg)';
+  }
+
+  // 4. Counter-scrolling giant kinetic ribbons
+  const kr1 = document.getElementById('a2dKRow1'), kr2 = document.getElementById('a2dKRow2');
+  if (kr1) kr1.style.transform = 'translateX(' + (-pct * 520).toFixed(1) + 'px)';
+  if (kr2) kr2.style.transform = 'translateX(' + (-260 + pct * 480).toFixed(1) + 'px)';
+}
+
+function w2dAutoScrollLoop() {
+  if (!w2dOpen) return;
+  if (!w2dPaused && w2dScroller) {
+    const maxScroll = w2dScroller.scrollHeight - w2dScroller.clientHeight;
+    if (w2dScroller.scrollTop < maxScroll - 1) {
+      const base = window.innerWidth <= 768 ? 1.45 : 2.0;
+      w2dScroller.scrollTop += base * W2D_SPEEDS[w2dSpeedIdx];
+    } else if (w2dAllMode) {
+      const order = ['hub', 'clinic', 'gym', 'student'];
+      const nextIdx = (order.indexOf(active2DSite) + 1) % order.length;
+      const nextSite = order[nextIdx];
+      show2DToast('ENTERING 2D SITE · ' + nextSite.toUpperCase());
+      switch2DSite(nextSite, true);
+    } else {
+      w2dPaused = true;
+      document.getElementById('w2dPauseBtn').textContent = 'RESUME';
+      document.getElementById('w2dStatus').textContent = 'WALKTHROUGH COMPLETE · SCROLL FREELY';
+    }
+  }
+  update2DScrollEffects();
+  w2dRaf = requestAnimationFrame(w2dAutoScrollLoop);
+}
+
+if (w2dScroller) {
+  w2dScroller.addEventListener('scroll', update2DScrollEffects, { passive: true });
+  w2dScroller.addEventListener('wheel', () => {
+    if (w2dOpen && !w2dPaused) toggle2DWalkthrough(true);
+  }, { passive: true });
+  w2dScroller.addEventListener('touchstart', (e) => {
+    if (e.target.closest('button, a')) return;
+    if (w2dOpen && !w2dPaused) toggle2DWalkthrough(true);
+  }, { passive: true });
+}
+
+window.cycle2DSpeed = function() {
+  w2dSpeedIdx = (w2dSpeedIdx + 1) % W2D_SPEEDS.length;
+  document.getElementById('w2dSpeedBtn').textContent = W2D_SPEEDS[w2dSpeedIdx].toFixed(1) + 'x';
+};
+
+function show2DToast(msg) {
+  const t = document.getElementById('w2dToast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(w2dToastTimer);
+  w2dToastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+window.startAll2DTour = function() {
+  w2dAllMode = true;
+  switch2DSite('hub', true);
+  show2DToast('ALL-4 2D TOUR · HUB → CLINIC → GYM → LAB');
+};
+window.switch2DSite = function(w, keepAll) {
+  if (!keepAll) w2dAllMode = false;
+  active2DSite = w || 'hub';
+  ['hub', 'clinic', 'gym', 'student'].forEach(id => {
+    const vw = document.getElementById('w2d-site-' + id);
+    const pl = document.getElementById('w2dp-' + id);
+    if (vw) vw.classList.toggle('active', id === active2DSite);
+    if (pl) pl.classList.toggle('active', id === active2DSite);
+  });
+  if (w2dScroller) w2dScroller.scrollTop = 0;
+  const activeView = document.getElementById('w2d-site-' + active2DSite);
+  if (activeView) {
+    const secs = activeView.querySelectorAll('.w2d-obs');
+    secs.forEach((s, i) => s.classList.toggle('w2d-in', i === 0));
+  }
+  toggle2DWalkthrough(false);
+};
 
 window.open2DTour = function() {
   if (tourActive) toggleWorldTour(false);
-  m2dOpen = true; m2dPaused = false;
-  document.getElementById('m2dPauseBtn').textContent = 'PAUSE';
-  const start = Math.max(0, MOTION_2D_CHAPTERS.findIndex(x => x.world === activeWorld));
-  render2DChapter(start);
+  w2dOpen = true;
   document.getElementById('tour2dOverlay').classList.add('open');
-  clearInterval(m2dTimer);
-  m2dTimer = setInterval(() => {
-    if (!m2dOpen || m2dPaused) return;
-    m2dElapsed += 0.1;
-    const dur = 5.5;
-    document.getElementById('m2dProgFill').style.width = Math.min(100, (m2dElapsed / dur) * 100).toFixed(1) + '%';
-    if (m2dElapsed >= dur) render2DChapter(m2dIdx + 1);
-  }, 100);
+  w2dAllMode = true;
+  switch2DSite(activeWorld, true);
+  show2DToast('2D ALL-SITES TOUR · ' + activeWorld.toUpperCase());
+  cancelAnimationFrame(w2dRaf);
+  w2dRaf = requestAnimationFrame(w2dAutoScrollLoop);
 };
 window.close2DTour = function() {
-  m2dOpen = false;
-  clearInterval(m2dTimer);
+  w2dOpen = false;
+  cancelAnimationFrame(w2dRaf);
   document.getElementById('tour2dOverlay').classList.remove('open');
 };
-window.step2DTour = function(dir) { render2DChapter(m2dIdx + dir); };
-window.toggle2DPause = function() {
-  m2dPaused = !m2dPaused;
-  document.getElementById('m2dPauseBtn').textContent = m2dPaused ? 'RESUME' : 'PAUSE';
+window.toggle2DWalkthrough = function(forcePause) {
+  w2dPaused = typeof forcePause === 'boolean' ? forcePause : !w2dPaused;
+  document.getElementById('w2dPauseBtn').textContent = w2dPaused ? 'RESUME' : 'PAUSE';
+  document.getElementById('w2dStatus').textContent = w2dPaused ? 'WALKTHROUGH PAUSED' : '2D LAUNCH WALKTHROUGH';
 };
-window.jumpFrom2DTo3D = function() {
-  const w = MOTION_2D_CHAPTERS[m2dIdx].world;
-  close2DTour();
-  if (w !== activeWorld) switchWorld(w);
+window.restart2DWalkthrough = function() {
+  if (w2dScroller) w2dScroller.scrollTop = 0;
+  getW2DSections().forEach((s, i) => s.classList.toggle('w2d-in', i === 0));
+  toggle2DWalkthrough(false);
 };
 
 const camPos = new THREE.Vector3(0, 1.8, 8);
@@ -2570,6 +3669,7 @@ const camPos = new THREE.Vector3(0, 1.8, 8);
 
     function animate() {
       requestAnimationFrame(animate);
+      if (document.hidden || w2dOpen) return;
       const t = clock.getElapsedTime();
       const mob = window.innerWidth <= 768;
 
@@ -2697,6 +3797,7 @@ const camPos = new THREE.Vector3(0, 1.8, 8);
       camera.fov = getFov();
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth <= 768 ? 1.35 : 2));
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
   } catch (e) {
