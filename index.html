@@ -2,356 +2,2707 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="Interactive 3D web showcase featuring Nila Medical Sanctuary, VAJRA IRON Gym, and PRODIGY Systems Portfolio." />
-<meta property="og:title" content="Prodigy's Creation — Bespoke 3D Web Architecture" />
-<meta property="og:description" content="Interactive 3D web showcase featuring Nila Medical Sanctuary, VAJRA IRON Gym, and PRODIGY Systems Portfolio." />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#07080B" />
+<meta name="description" content="Prodigy's Creation v7 — Mobile-First Compact HUD & Action-Movie 3D Web Suite (Hub, Nila Medical Sanctuary, VAJRA IRON Gym, and PRODIGY Cyber-Lab Portfolio)." />
+<meta property="og:title" content="Prodigy's Creation v7 — Unified 3D Interactive Worlds" />
+<meta property="og:description" content="Bespoke 3D worlds, action-movie camera choreography, luxury motion-graphics typography, and procedural Web Audio — engineered natively for mobile and desktop." />
 <meta property="og:type" content="website" />
-<meta name="twitter:card" content="summary_large_image" />
-<script>(function(){try{var q=new URLSearchParams(location.search);if(q.get('view')==='desktop'){sessionStorage.setItem('pc_view','desktop');return;}if(q.get('view')==='mobile'){sessionStorage.setItem('pc_view','mobile');}if(sessionStorage.getItem('pc_view')==='desktop')return;var isMob=/Mobi|Android|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)||(navigator.maxTouchPoints>0&&window.innerWidth<=768);if(isMob){location.replace('/m'+location.search+location.hash);}}catch(e){}})();</script>
-<title>Prodigy's Creation — We Engineer How Your Customers Feel</title>
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<title>Prodigy's Creation v12 — 2D Motion Graphics & 3D World Tour</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <style>
 :root {
   --bg: #07080B;
   --ink: #F2F4F8;
-  --muted: #8C96A8;
-  --silver: #C8D4E6;
-  --clinic: #B8D4E8;
-  --gym: #E06338;
-  --student: #7AA2F7;
-  --line: rgba(242, 244, 248, 0.12);
+  --muted: #939DB0;
+  --accent: #C8D4E6;
+  --line: rgba(242, 244, 248, 0.14);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
 }
-* { box-sizing: border-box; margin: 0; padding: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body {
-  background: var(--bg); color: var(--ink);
+  background: var(--bg);
+  color: var(--ink);
   font-family: 'Space Grotesk', system-ui, sans-serif;
-  overflow-x: hidden; -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  max-width: 100vw;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.4s ease, color 0.4s ease;
 }
-#webgl-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; display: block; }
-.aperture-curtain {
-  position: fixed; inset: 0; background: #040508; z-index: 9999;
-  pointer-events: none; opacity: 0; transition: opacity 0.35s ease;
+body.theme-clinic {
+  --bg: #F4F5F7; --ink: #121A24; --muted: #526173; --accent: #A68B5B;
+  --line: rgba(18, 26, 36, 0.13);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
-.aperture-curtain.cover { opacity: 1; }
+body.theme-gym {
+  --bg: #0B0B0D; --ink: #F2EFEA; --muted: #A19C94; --accent: #E06338;
+  --line: rgba(242, 239, 234, 0.13);
+}
+body.theme-student {
+  --bg: #07090F; --ink: #EEF2FF; --muted: #8E9BB5; --accent: #38BDF8;
+  --line: rgba(122, 162, 247, 0.18);
+}
 
+#webgl-canvas {
+  position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh;
+  z-index: 1; display: block;
+}
+.aperture {
+  position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+  background: #040508; opacity: 1; transition: opacity 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.aperture.clear { opacity: 0; }
+.progress-line {
+  position: fixed; top: 0; left: 0; height: 2px; width: 0%; z-index: 80;
+  background: var(--accent); pointer-events: none;
+}
+
+/* TOPBAR — ULTRA-CLEAN & COMPACT ON MOBILE */
 .topbar {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 18px 36px; background: linear-gradient(180deg, rgba(7,8,11,0.88), transparent);
+  position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: calc(10px + var(--safe-t)) 24px 10px;
+  background: linear-gradient(180deg, rgba(7,8,11,0.88) 0%, rgba(7,8,11,0) 100%);
+  backdrop-filter: blur(8px);
 }
-.brand { font-family: 'Instrument Serif', serif; font-size: 1.45rem; letter-spacing: 0.03em; color: var(--ink); text-decoration: none; }
-.top-nav { display: flex; gap: 18px; align-items: center; }
-.top-nav a {
-  font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; letter-spacing: 0.1em;
-  color: var(--muted); text-decoration: none; transition: color 0.2s;
+body.theme-clinic .topbar {
+  background: rgba(244, 245, 247, 0.86); border-bottom: 1px solid var(--line);
 }
-.top-nav a:hover { color: var(--ink); }
+.brand {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--ink); text-decoration: none; cursor: pointer;
+  font-size: 1.08rem; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap;
+}
+.brand-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 12px var(--accent); flex-shrink: 0;
+}
+.top-controls { display: flex; align-items: center; gap: 6px; }
+.hud-chip-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 36px; padding: 5px 11px; border: 1px solid var(--line);
+  background: rgba(12, 14, 20, 0.78); color: var(--ink);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.06em;
+  cursor: pointer; transition: all 0.2s; white-space: nowrap;
+}
+body.theme-clinic .hud-chip-btn { background: rgba(244,245,247,0.92); color: var(--ink); border-color: rgba(166,139,91,0.45); }
+.hud-chip-btn.on, .hud-chip-btn:hover { border-color: var(--accent); color: var(--accent); }
+body.theme-clinic .hud-chip-btn.on { background: #0B111A; color: #C9B082; border-color: #A68B5B; }
 
-main { position: relative; z-index: 10; }
-section.beat {
-  min-height: 100vh; width: 100%; display: flex; flex-direction: column;
-  justify-content: center; align-items: center; padding: 100px 6vw; text-align: center;
+.eq-bars { display: inline-flex; gap: 2px; align-items: flex-end; height: 10px; }
+.eq-bars span { width: 2px; height: 3px; background: currentColor; }
+.hud-chip-btn.on .eq-bars span:nth-child(1) { animation: eq 0.44s infinite alternate; }
+.hud-chip-btn.on .eq-bars span:nth-child(2) { animation: eq 0.34s 0.12s infinite alternate; }
+.hud-chip-btn.on .eq-bars span:nth-child(3) { animation: eq 0.5s 0.22s infinite alternate; }
+@keyframes eq { from { height: 3px; } to { height: 10px; } }
+
+body.cinema-mode main, body.cinema-mode .rax-widget { opacity: 0; pointer-events: none; transition: opacity 0.32s; }
+main { position: relative; z-index: 10; transition: opacity 0.32s; }
+
+.world-view { display: none; }
+.world-view.active { display: block; }
+
+section.stage {
+  min-height: 100vh; min-height: 100svh; width: 100%;
+  padding: 92px 6vw 100px;
+  display: flex; flex-direction: column; justify-content: center;
+  position: relative;
+}
+.glass-panel {
+  background: rgba(11, 13, 19, 0.80);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+  padding: 22px;
+}
+body.theme-clinic .glass-panel {
+  background: rgba(244, 245, 247, 0.88);
+  border-color: rgba(166, 139, 91, 0.32);
 }
 
-/* BEAT 0: THRESHOLD */
-.threshold-title {
-  font-family: 'Instrument Serif', serif; font-size: clamp(3.2rem, 8.2vw, 6.8rem);
-  font-weight: 400; letter-spacing: -0.02em; line-height: 1;
+/* WORD-SAFE KINETIC TYPOGRAPHY */
+.k-word { display: inline-block; white-space: nowrap; }
+.k-char { display: inline-block; position: relative; will-change: transform; }
+.k-char.space { width: 0.24em; }
+.k-fg {
+  display: inline-block; position: relative; z-index: 2;
+  transform: translate3d(0, var(--ly, 0px), 0) skewX(var(--sk, 0deg));
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), color 0.14s;
 }
-.threshold-sub { margin-top: 18px; color: var(--muted); max-width: 520px; line-height: 1.6; }
-.enter-row { margin-top: 32px; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
-.btn-silver {
-  padding: 13px 28px; background: var(--ink); color: #07080B; border: none;
-  font-weight: 700; font-size: 0.88rem; letter-spacing: 0.06em; cursor: pointer; transition: all 0.25s;
+.k-ghost {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  color: transparent; -webkit-text-stroke: 1.3px var(--accent);
+  opacity: var(--go, 0.22);
+  transform: translate3d(var(--gx, 3px), calc(var(--ly, 0px) + var(--gy, 3px)), 0) skewX(var(--sk, 0deg));
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s;
 }
-.btn-silver:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(200,212,230,0.28); }
-.btn-outline {
-  padding: 13px 24px; background: rgba(7,8,11,0.65); color: var(--ink);
-  border: 1px solid var(--line); font-size: 0.86rem; cursor: pointer; transition: border-color 0.2s;
-}
-.btn-outline:hover { border-color: var(--silver); }
 
-/* BEAT 1: DOUBLE-DOOR SPLIT (ZERO CENTER WHITE LINE) */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 10px 20px; font-weight: 700; font-size: 0.86rem;
+  letter-spacing: 0.06em; border: 1px solid transparent; cursor: pointer;
+  text-decoration: none; transition: all 0.22s;
+}
+.btn-accent { background: var(--accent); color: #07080B; }
+.btn-accent:hover { filter: brightness(1.12); transform: translateY(-2px); }
+.btn-outline { background: rgba(11,13,19,0.72); color: var(--ink); border-color: var(--line); }
+body.theme-clinic .btn-outline { background: rgba(244,245,247,0.88); color: var(--ink); }
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+/* HUB */
+#world-hub .hub-title {
+  font-family: 'Instrument Serif', serif; font-weight: 400;
+  font-size: clamp(2.6rem, 7.8vw, 6.4rem); line-height: 0.98; letter-spacing: -0.02em;
+}
 .split-stage {
-  display: flex; gap: 0.34em; flex-wrap: wrap; justify-content: center;
-  font-size: clamp(2.1rem, 5.2vw, 4.4rem); font-weight: 700; letter-spacing: -0.025em;
+  display: flex; flex-wrap: wrap; gap: 0.3em; justify-content: center;
+  font-size: clamp(1.7rem, 5vw, 4.2rem); font-weight: 700; letter-spacing: -0.025em;
 }
-.split-left, .split-right { display: inline-block; will-change: transform, opacity; transition: transform 0.1s linear; }
-.split-sub { margin-top: 22px; color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; letter-spacing: 0.1em; }
-
-/* BEAT 2: EMOTIONAL RESONANCE CORE */
-.beat2-head { font-size: clamp(2.4rem, 5.8vw, 4.8rem); line-height: 1.05; }
-.beat2-head .serif { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; color: var(--silver); }
-.triad-row { margin-top: 28px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.split-l, .split-r { display: inline-block; will-change: transform; }
+.triad-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 20px; }
 .triad-btn {
-  padding: 10px 22px; background: rgba(7,8,11,0.75); border: 1px solid var(--line);
-  color: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: 0.78rem;
-  letter-spacing: 0.1em; cursor: pointer; transition: all 0.25s; backdrop-filter: blur(8px);
+  min-height: 40px; padding: 8px 18px; background: rgba(10,12,18,0.8);
+  border: 1px solid var(--line); color: var(--ink);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; letter-spacing: 0.1em; cursor: pointer;
 }
-.triad-btn.active, .triad-btn:hover { border-color: var(--silver); background: rgba(200,212,230,0.14); }
-.triad-caption { margin-top: 16px; color: var(--muted); max-width: 520px; font-size: 0.94rem; }
-
-/* BEAT 3: 3-WAY CROSSROADS RAIL */
-#beat-3 { justify-content: flex-end; padding-bottom: 72px; }
-.crossroads-rail {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
-  max-width: 1020px; width: 100%;
+.triad-btn.active, .triad-btn:hover { border-color: var(--accent); background: rgba(200,212,230,0.16); }
+.corridor-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+  max-width: 1020px; width: 100%; margin-top: 18px;
 }
-@media (max-width: 780px) { .crossroads-rail { grid-template-columns: 1fr; } }
 .door-card {
-  text-align: left; text-decoration: none; color: var(--ink);
-  background: rgba(10,12,18,0.84); border: 1px solid var(--line); padding: 24px;
-  backdrop-filter: blur(12px); transition: all 0.28s; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+  text-align: left; background: rgba(10,12,18,0.84); border: 1px solid var(--line);
+  padding: 20px; backdrop-filter: blur(12px); cursor: pointer; transition: all 0.25s;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
 }
-.door-card:hover { transform: translateY(-6px); }
-.door-card.c-clinic:hover { border-color: var(--clinic); box-shadow: 0 14px 36px rgba(184,212,232,0.16); }
-.door-card.c-gym:hover { border-color: var(--gym); box-shadow: 0 14px 36px rgba(224,99,56,0.2); }
-.door-card.c-student:hover { border-color: var(--student); box-shadow: 0 14px 36px rgba(122,162,247,0.2); }
-.door-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.1em; }
-.door-card h3 { font-family: 'Instrument Serif', serif; font-size: 1.95rem; font-weight: 400; }
-.door-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.55; }
+.door-card:hover { transform: translateY(-4px); }
+.door-card.c-clinic { border-top: 2px solid #C9B082; }
+.door-card.c-gym { border-top: 2px solid #E06338; }
+.door-card.c-student { border-top: 2px solid #38BDF8; }
+.door-card h3 { font-family: 'Instrument Serif', serif; font-size: 1.65rem; font-weight: 400; }
+.door-card p { font-size: 0.84rem; color: var(--muted); line-height: 1.48; }
 
-/* BEAT 4: BINARY CHOICE */
-.choice-title { font-family: 'Instrument Serif', serif; font-size: clamp(3rem, 7vw, 5.4rem); }
-.lag-banner {
-  display: none; position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 90;
-  background: #fff; color: #111; padding: 14px 24px; border: 2px solid #111; gap: 16px; align-items: center;
+/* CLINIC — LUXURY MOTION GRAPHICS */
+.clinic-caliper {
+  position: relative; max-width: 780px; width: 100%; padding: 24px 24px 28px;
+  border-top: 1px solid rgba(166,139,91,0.55); border-bottom: 1px solid rgba(166,139,91,0.55);
+  background: radial-gradient(500px circle at var(--mx, 50%) var(--my, 50%), rgba(166,139,91,0.14), rgba(244,245,247,0.72) 68%);
+  backdrop-filter: blur(6px); overflow: hidden; touch-action: pan-y;
 }
-body.lag-mode { filter: grayscale(1) contrast(0.85); }
-body.lag-mode .lag-banner { display: flex; }
+.clinic-caliper::before, .clinic-caliper::after {
+  content: '+'; position: absolute; font-family: 'JetBrains Mono', monospace; color: #A68B5B; font-size: 0.82rem;
+}
+.clinic-caliper::before { top: 4px; left: 6px; }
+.clinic-caliper::after { bottom: 4px; right: 6px; }
+.clinic-title {
+  font-family: 'Cormorant Garamond', serif; font-weight: 600;
+  font-size: clamp(2.1rem, 7.2vw, 5.8rem); line-height: 0.96; letter-spacing: -0.02em;
+  color: #121A24; user-select: none;
+}
+.clinic-reticle {
+  position: absolute; bottom: 7px; left: 24px; height: 2px; width: 72px;
+  background: #A68B5B; transition: transform 0.16s, width 0.16s; pointer-events: none;
+}
+.clinic-pulse-bar {
+  display: inline-flex; align-items: center; gap: 10px; margin-bottom: 10px;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: #8A6F42; letter-spacing: 0.08em;
+}
+.clinic-pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: #A68B5B; animation: pulse01 10s ease-in-out infinite; }
+@keyframes pulse01 { 0%,100%{transform:scale(0.8);opacity:0.45;} 40%{transform:scale(1.4);opacity:1;} }
 
-/* AUDIT FIXES: 44px TAP TARGETS + REDUCED MOTION + MOBILE BACK BUTTON */
-.portal-pill a, .dock a { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
-.rax-toggle { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
-#waLink, #waClinic { min-height: 44px; display: inline-flex; align-items: center; padding: 6px 10px; }
-.mob-return-btn {
-  display: none; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
-  padding: 8px 12px; min-height: 40px; border: 1px solid rgba(255,255,255,0.22);
-  color: inherit; text-decoration: none; align-items: center;
+.band-obsidian { background: rgba(11, 17, 26, 0.94); color: #F4F5F7; }
+.band-obsidian .muted { color: #9BA8B8; }
+.clinic-parallax-l, .clinic-parallax-r { display: block; will-change: transform; }
+.sym-list { max-width: 860px; width: 100%; border-top: 1px solid var(--line); margin-top: 18px; }
+.sym-row { border-bottom: 1px solid var(--line); }
+.sym-trigger {
+  width: 100%; text-align: left; background: none; border: none; padding: 18px 0;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  color: inherit; cursor: pointer;
 }
-.mob-return-btn.show { display: inline-flex; }
+.sym-trigger h3 { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.35rem, 2.8vw, 1.85rem); font-weight: 600; }
+.sym-body { display: none; padding-bottom: 20px; grid-template-columns: 1.2fr 0.8fr; gap: 18px; align-items: center; }
+.sym-row.open .sym-body { display: grid; }
+.wave-box { padding: 12px; border: 1px solid rgba(166,139,91,0.38); background: rgba(11,17,26,0.04); }
+.wave-path { stroke-dasharray: 420; stroke-dashoffset: 0; animation: ecgDraw 4s linear infinite; }
+@keyframes ecgDraw { from { stroke-dashoffset: 420; } to { stroke-dashoffset: 0; } }
+.proto-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 22px; max-width: 960px; width: 100%; }
+.proto-step { border-top: 1px solid rgba(244,245,247,0.16); padding-top: 14px; }
+.breath-overlay {
+  position: fixed; inset: 0; z-index: 95; background: rgba(11,17,26,0.94); color: #F4F5F7;
+  display: none; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 24px; backdrop-filter: blur(12px);
+}
+.breath-overlay.active { display: flex; }
+.breath-ring {
+  width: 150px; height: 150px; border-radius: 50%; border: 1.5px solid #C9B082;
+  display: flex; align-items: center; justify-content: center; margin-bottom: 20px;
+  font-family: 'Cormorant Garamond', serif; font-size: 1.45rem;
+  animation: breathe 10s ease-in-out infinite;
+}
+@keyframes breathe { 0%, 100% { transform: scale(0.86); } 40% { transform: scale(1.16); } }
+
+/* GYM — ACTION-MOVIE 3D WORLD + COMPACT MOBILE HUD */
+.gym-frame {
+  position: relative; max-width: 880px; width: 100%; padding: 20px 24px 24px;
+  border-top: 1px solid rgba(224,99,56,0.48); border-bottom: 1px solid rgba(224,99,56,0.48);
+  background: radial-gradient(480px circle at var(--mx, 50%) var(--my, 50%), rgba(224,99,56,0.18), rgba(11,11,13,0.48) 64%);
+  backdrop-filter: blur(4px); overflow: hidden; touch-action: pan-y;
+}
+.gym-title {
+  font-family: 'Anton', sans-serif; font-size: clamp(2.1rem, 8.2vw, 6.8rem);
+  line-height: 0.94; letter-spacing: 0.02em; text-transform: uppercase; user-select: none;
+}
+.gym-reticle {
+  position: absolute; bottom: 6px; left: 24px; height: 3px; width: 76px;
+  background: #FF7B47; box-shadow: 0 0 14px #E06338; transition: transform 0.16s, width 0.16s; pointer-events: none;
+}
+.cam-director-bar {
+  display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 7px;
+  margin-top: 10px; padding-bottom: 4px; -webkit-overflow-scrolling: touch; max-width: 100%;
+}
+.cam-btn {
+  flex-shrink: 0; min-height: 36px; padding: 6px 12px;
+  background: rgba(14,15,18,0.88); border: 1px solid var(--line); color: var(--ink);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; letter-spacing: 0.07em; cursor: pointer;
+}
+.cam-btn.active, .cam-btn:hover { border-color: #FF7B47; background: rgba(224,99,56,0.22); color: #FF7B47; }
+
+.plate-rail { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.plate-btn {
+  min-height: 40px; padding: 6px 12px; background: #1C1E24; border: 1px solid var(--line);
+  color: var(--ink); font-family: 'Barlow Condensed', sans-serif; font-weight: 800;
+  font-size: 0.92rem; letter-spacing: 0.06em; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.plate-btn:hover { border-color: #FF7B47; }
+.plate-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+.rax-widget {
+  position: fixed; left: 12px; bottom: calc(68px + var(--safe-b)); z-index: 65;
+  background: rgba(14,15,18,0.92); border: 1px solid rgba(224,99,56,0.45);
+  padding: 5px 10px; backdrop-filter: blur(12px); display: none; max-width: 225px;
+}
+body.theme-gym .rax-widget { display: block; }
+.rax-widget.collapsed .rax-body { display: none; }
+.rax-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rax-stage { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; color: #FF7B47; letter-spacing: 0.06em; }
+.rax-toggle {
+  min-width: 32px; min-height: 32px; background: none; border: none; color: var(--ink);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; cursor: pointer;
+}
+.rax-body { display: flex; align-items: center; gap: 8px; margin-top: 5px; cursor: pointer; }
+.rax-svg { width: 46px; height: 46px; flex-shrink: 0; }
+
+/* STUDENT CYBER-LAB */
+.stu-frame {
+  position: relative; max-width: 840px; width: 100%; padding: 20px 22px;
+  border-top: 1px solid rgba(56,189,248,0.45); border-bottom: 1px solid rgba(56,189,248,0.45);
+  background: rgba(8, 12, 22, 0.80); backdrop-filter: blur(8px); touch-action: pan-y;
+}
+.stu-title {
+  font-size: clamp(2rem, 6.8vw, 5.4rem); font-weight: 700; line-height: 0.98;
+  letter-spacing: -0.03em; user-select: none;
+}
+.cap-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; max-width: 1040px; width: 100%; }
+.vault-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 1040px; width: 100%; }
+.proj-card {
+  background: rgba(10,14,24,0.88); border: 1px solid var(--line); padding: 16px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  cursor: pointer; transition: border-color 0.2s, transform 0.2s;
+}
+.proj-card:hover { border-color: #38BDF8; transform: translateY(-3px); }
+.tag-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag { padding: 3px 7px; background: rgba(56,189,248,0.1); border: 1px solid var(--line); font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: #C9D8FF; }
+.term-window { max-width: 820px; width: 100%; background: rgba(6,9,16,0.94); border: 1px solid rgba(56,189,248,0.42); }
+.term-output { height: 200px; overflow-y: auto; padding: 14px; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.58; color: #D5E2FF; }
+.term-input-row { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-top: 1px solid var(--line); background: #04060B; }
+.term-input { flex: 1; background: transparent; border: none; color: #EEF2FF; font-family: 'JetBrains Mono', monospace; font-size: 16px; outline: none; }
+.chip-strip { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 7px; margin-top: 9px; padding-bottom: 4px; max-width: 820px; width: 100%; }
+.cmd-chip { flex-shrink: 0; min-height: 36px; padding: 5px 11px; background: rgba(12,18,32,0.9); border: 1px solid var(--line); color: #38BDF8; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; cursor: pointer; }
+#dossierText { white-space: pre-wrap; word-break: break-word; font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; line-height: 1.6; color: #C9D8FF; }
+
+.two-col { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 20px; max-width: 860px; width: 100%; }
+.field { margin-bottom: 10px; }
+.field label { display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--muted); margin-bottom: 4px; }
+.field input, .field select, .field textarea {
+  width: 100%; padding: 10px 12px; font-size: 16px; background: rgba(0,0,0,0.35);
+  border: 1px solid var(--line); color: var(--ink); font-family: inherit;
+}
+body.theme-clinic .field input, body.theme-clinic .field select { background: #fff; color: #121A24; }
+
+.drawer-bg {
+  position: fixed; inset: 0; z-index: 95; background: rgba(4,6,10,0.85);
+  display: none; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(8px);
+}
+.drawer-bg.open { display: flex; }
+.drawer-card {
+  background: #0F1420; color: #EEF2FF; border: 1px solid rgba(56,189,248,0.45);
+  max-width: 700px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 20px; position: relative;
+}
+.drawer-card pre { background: #05070C; border: 1px solid var(--line); padding: 12px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: #38BDF8; margin: 12px 0; }
+
+/* BOTTOM PORTAL DOCK (44px TOUCH TARGETS) */
+.portal-dock {
+  position: fixed; bottom: calc(10px + var(--safe-b)); left: 50%; transform: translateX(-50%);
+  z-index: 70; display: flex; gap: 4px; padding: 4px;
+  background: rgba(9, 11, 16, 0.92); border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 999px; backdrop-filter: blur(14px);
+}
+.portal-dock button {
+  min-height: 44px; padding: 0 15px; border-radius: 999px; border: none; background: transparent;
+  color: #9BA5B8; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.08em;
+  cursor: pointer; transition: all 0.2s; white-space: nowrap;
+}
+.portal-dock button.active { background: var(--accent); color: #07080B; font-weight: 700; }
+
+/* =========================================================================
+   MOBILE-FIRST COMPACT HUD OVERRIDES (<= 768px) — TOP 55%+ OPEN FOR 3D!
+   ========================================================================= */
+@media (max-width: 768px) {
+  .topbar { padding: calc(8px + var(--safe-t)) 12px 8px; }
+  .brand { font-size: 0.94rem; }
+  .hud-chip-btn { min-height: 34px; padding: 4px 9px; font-size: 0.62rem; }
+  section.stage { padding: 66px 12px 86px; }
+
+  /* Push HUD down to bottom 40% so the 3D gym/clinic/lab fills the screen cleanly! */
+  #gym-z1 { justify-content: flex-end; padding-top: 48svh; }
+  #gym-z2 { justify-content: flex-end; padding-top: 54svh; }
+  #gym-z3 { justify-content: flex-end; padding-top: 52svh; }
+  #clinic-a1 { justify-content: flex-end; padding-top: 40svh; }
+  #stu-a1 { justify-content: flex-end; padding-top: 42svh; }
+
+  .glass-panel { padding: 13px 12px; }
+  .clinic-caliper { padding: 14px 12px 18px; }
+  .clinic-title { font-size: clamp(1.9rem, 9.2vw, 2.7rem); }
+  .gym-frame { padding: 12px 12px 16px; }
+  .gym-title { font-size: clamp(1.85rem, 9.5vw, 2.65rem); }
+  .stu-frame { padding: 13px 12px; }
+  .stu-title { font-size: clamp(1.85rem, 9vw, 2.6rem); }
+
+  .btn { min-height: 40px; padding: 8px 14px; font-size: 0.78rem; }
+  .plate-rail { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 3px; -webkit-overflow-scrolling: touch; }
+  .plate-btn { flex-shrink: 0; min-height: 36px; padding: 5px 10px; font-size: 0.82rem; }
+  .cam-btn { min-height: 34px; padding: 5px 10px; font-size: 0.62rem; }
+
+  .corridor-grid, .cap-grid, .vault-grid, .proto-grid, .two-col, .sym-body { grid-template-columns: 1fr !important; }
+  .portal-dock {
+    left: 10px; right: 10px; transform: none; border-radius: 14px;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+  }
+  .portal-dock button { padding: 0 4px; border-radius: 10px; font-size: 0.64rem; }
+}
+@media (max-height: 700px) and (min-width: 769px) {
+  section.stage { padding: 70px 6vw 82px; }
+  .gym-title { font-size: clamp(2.3rem, 6.8vw, 5rem); }
+  .clinic-title { font-size: clamp(2.3rem, 6.2vw, 4.6rem); }
+}
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+/* =========================================================================
+   WORLD TOUR — MASSIVE CINEMATIC MOTION-GRAPHICS OVERLAY & 3D ORBIT
+   ========================================================================= */
+body.tour-active main, body.tour-active .rax-widget { opacity: 0; pointer-events: none; }
+body.cinema-mode #webgl-canvas, body.tour-active #webgl-canvas { cursor: grab; touch-action: none; }
+body.cinema-mode #webgl-canvas:active, body.tour-active #webgl-canvas:active { cursor: grabbing; }
+
+.tour-btn-glow {
+  background: var(--accent) !important;
+  color: #07080B !important;
+  border-color: var(--accent) !important;
+  font-weight: 700;
+}
+body.theme-clinic .tour-btn-glow { color: #FFFFFF !important; }
+
+#tourHud {
+  position: fixed; inset: 0; z-index: 68; pointer-events: none;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 20px 6vw calc(82px + var(--safe-b));
+  opacity: 0; visibility: hidden; transition: opacity 0.35s ease, visibility 0.35s;
+}
+body.tour-active #tourHud { opacity: 1; visibility: visible; }
+
+.tour-letterbox-t, .tour-letterbox-b {
+  position: fixed; left: 0; right: 0; height: 0; background: #040508; z-index: 55;
+  pointer-events: none; transition: height 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.tour-letterbox-t { top: 0; }
+.tour-letterbox-b { bottom: 0; }
+body.tour-active .tour-letterbox-t { height: 48px; }
+body.tour-active .tour-letterbox-b { height: 64px; }
+
+.tour-stage-box {
+  max-width: 780px; width: 100%; pointer-events: auto;
+  border-left: 3px solid var(--accent);
+  padding: 14px 18px;
+  background: linear-gradient(90deg, rgba(7,8,11,0.82) 0%, rgba(7,8,11,0.35) 100%);
+  backdrop-filter: blur(8px);
+}
+body.theme-clinic .tour-stage-box {
+  background: linear-gradient(90deg, rgba(244,245,247,0.92) 0%, rgba(244,245,247,0.55) 100%);
+}
+.tour-kicker {
+  display: flex; align-items: center; gap: 10px;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+  letter-spacing: 0.16em; color: var(--accent); text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.tour-title-wrap { overflow: hidden; }
+.tour-title {
+  font-family: 'Anton', 'Cormorant Garamond', sans-serif;
+  font-size: clamp(2rem, 6.8vw, 4.8rem);
+  line-height: 0.96; letter-spacing: 0.02em; text-transform: uppercase;
+  transform: translateY(110%); opacity: 0;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease;
+}
+body.theme-clinic .tour-title { font-family: 'Cormorant Garamond', serif; text-transform: none; font-weight: 600; }
+body.theme-student .tour-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: -0.03em; }
+.tour-title.in { transform: translateY(0); opacity: 1; }
+
+.tour-desc {
+  margin-top: 8px; font-size: 0.9rem; color: var(--ink); opacity: 0.85;
+  max-width: 560px; line-height: 1.5;
+  transform: translateY(14px); opacity: 0;
+  transition: transform 0.5s 0.08s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s 0.08s ease;
+}
+.tour-desc.in { transform: translateY(0); opacity: 0.88; }
+
+.tour-progress-track {
+  width: 100%; height: 2px; background: rgba(255,255,255,0.18); margin-top: 12px; overflow: hidden;
+}
+body.theme-clinic .tour-progress-track { background: rgba(18,26,36,0.16); }
+.tour-progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.1s linear; }
+
+.tour-controls {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px;
+}
+.tour-ctrl-btn {
+  min-height: 36px; padding: 6px 12px; border: 1px solid var(--line);
+  background: rgba(10,12,18,0.85); color: var(--ink);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.08em;
+  cursor: pointer; transition: all 0.18s;
+}
+body.theme-clinic .tour-ctrl-btn { background: rgba(255,255,255,0.9); color: #121A24; }
+.tour-ctrl-btn:hover, .tour-ctrl-btn.primary { border-color: var(--accent); background: var(--accent); color: #07080B; font-weight: 700; }
+body.theme-clinic .tour-ctrl-btn.primary { color: #fff; }
+
+@media (max-width: 768px) {
+  #tourHud { padding: 14px 12px calc(74px + var(--safe-b)); }
+  .tour-stage-box { padding: 10px 12px; }
+  .tour-title { font-size: clamp(1.65rem, 8.5vw, 2.5rem); }
+  .tour-desc { font-size: 0.78rem; margin-top: 5px; }
+  body.tour-active .tour-letterbox-t { height: 42px; }
+  body.tour-active .tour-letterbox-b { height: 58px; }
+}
+
+
+/* =========================================================================
+   V10 CINEMATOGRAPHIC EDIT: FILM OVERLAY, GYM KINETIC MARQUEE & TOUR MOTION
+   ========================================================================= */
+.cinema-vignette {
+  position: fixed; inset: 0; z-index: 4; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 52%, rgba(4,5,8,0.52) 100%);
+}
+body.theme-clinic .cinema-vignette {
+  background: radial-gradient(ellipse at center, transparent 60%, rgba(166,139,91,0.14) 100%);
+}
+
+/* Gym Kinetic Background Typography Marquee + Live Telemetry Overlay */
+.gym-marquee-wrap {
+  position: fixed; top: 50%; left: 0; right: 0; transform: translateY(-50%);
+  z-index: 3; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 0.4s;
+}
+body.theme-gym .gym-marquee-wrap { opacity: 0.14; }
+body.theme-gym.tour-active .gym-marquee-wrap { opacity: 0.22; }
+.gym-marquee-track {
+  display: flex; gap: 48px; white-space: nowrap; width: max-content;
+  font-family: 'Anton', sans-serif; font-size: clamp(5rem, 16vw, 13rem);
+  letter-spacing: 0.04em; color: transparent; -webkit-text-stroke: 1.5px #E06338;
+  animation: gymScroll 22s linear infinite;
+}
+@keyframes gymScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+.gym-cine-hud {
+  position: fixed; top: calc(58px + var(--safe-t)); right: 16px; z-index: 20;
+  pointer-events: none; display: none; flex-direction: column; align-items: flex-end; gap: 4px;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; letter-spacing: 0.1em;
+  color: rgba(242,239,234,0.72); text-align: right;
+}
+body.theme-gym .gym-cine-hud { display: flex; }
+.gym-cine-hud .rec-dot {
+  display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #EF4444;
+  margin-right: 5px; animation: recBlink 1.1s steps(2) infinite;
+}
+@keyframes recBlink { 0% { opacity: 1; } 100% { opacity: 0.15; } }
+
+/* Enhanced Tour Motion-Graphics: Giant Ghost Watermark + World Pill */
+.tour-world-badge {
+  display: inline-block; padding: 2px 8px; background: var(--accent); color: #07080B;
+  font-weight: 700; font-size: 0.64rem; letter-spacing: 0.12em;
+}
+body.theme-clinic .tour-world-badge { color: #fff; }
+.tour-ghost-bg {
+  position: fixed; top: 14vh; left: 5vw; right: 5vw; z-index: 60; pointer-events: none;
+  font-family: 'Anton', sans-serif; font-size: clamp(3.6rem, 13vw, 10rem);
+  line-height: 0.9; text-transform: uppercase; color: transparent;
+  -webkit-text-stroke: 1.2px var(--accent); opacity: 0;
+  transform: translateX(-28px); transition: transform 0.65s cubic-bezier(0.16,1,0.3,1), opacity 0.5s;
+}
+body.tour-active .tour-ghost-bg.in { opacity: 0.16; transform: translateX(0); }
+
+
+/* =========================================================================
+   V11 PRO: 2D GUIDED TOUR DECK + LIVE TOUR 3D BARBELL LOADER
+   ========================================================================= */
+#tourBarbellDock {
+  display: none; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(224,99,56,0.35);
+}
+#tourBarbellDock.show { display: flex; }
+.t-plate-btn {
+  min-height: 34px; padding: 5px 10px; background: rgba(24,26,32,0.92);
+  border: 1px solid rgba(224,99,56,0.45); color: #F2EFEA;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 0.88rem;
+  letter-spacing: 0.06em; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+}
+.t-plate-btn:hover { border-color: #FF7B47; background: rgba(224,99,56,0.22); }
+.t-plate-btn.pull { background: #E06338; color: #0B0B0D; border-color: #FF7B47; }
+.t-kg-pill {
+  font-family: 'Anton', sans-serif; font-size: 1.25rem; color: #FF7B47;
+  margin-right: 6px; letter-spacing: 0.04em;
+}
+
+/* 2D HEAVY MOTION-GRAPHICS SHOWCASE TOUR (AWWWARDS-STYLE 2D WEB CRAFT) */
+#tour2dOverlay {
+  position: fixed; inset: 0; z-index: 98;
+  background: #06070A; color: #F2F4F8;
+  display: none; flex-direction: column; justify-content: space-between;
+  overflow: hidden; transition: background 0.65s cubic-bezier(0.16, 1, 0.3, 1), color 0.5s ease;
+}
+#tour2dOverlay.open { display: flex; }
+
+.m2d-bg-grid {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0.14;
+  background-image: linear-gradient(rgba(255,255,255,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.12) 1px, transparent 1px);
+  background-size: 48px 48px;
+  animation: m2dGridDrift 18s linear infinite;
+}
+@keyframes m2dGridDrift { from { background-position: 0 0; } to { background-position: 48px 48px; } }
+
+.m2d-orb {
+  position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; opacity: 0.42;
+  transition: background 0.7s ease, transform 1.2s cubic-bezier(0.16,1,0.3,1);
+  animation: m2dFloat 8s ease-in-out infinite alternate;
+}
+.m2d-orb-1 { width: 42vw; height: 42vw; top: -10vw; right: -8vw; background: #E06338; }
+.m2d-orb-2 { width: 34vw; height: 34vw; bottom: -12vw; left: -6vw; background: #38BDF8; animation-delay: -4s; }
+@keyframes m2dFloat { from { transform: translate(0, 0) scale(1); } to { transform: translate(-24px, 28px) scale(1.12); } }
+
+.m2d-ribbon {
+  position: absolute; left: -5%; right: -5%; bottom: 72px; z-index: 2; pointer-events: none;
+  overflow: hidden; opacity: 0.12; transform: rotate(-2deg);
+}
+.m2d-ribbon-track {
+  display: flex; gap: 36px; white-space: nowrap; width: max-content;
+  font-family: 'Anton', sans-serif; font-size: clamp(3rem, 9vw, 7rem);
+  letter-spacing: 0.05em; animation: gymScroll 16s linear infinite;
+}
+
+.m2d-topbar {
+  position: relative; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: calc(14px + var(--safe-t)) 5vw 12px;
+  border-bottom: 1px solid rgba(128,128,128,0.22);
+}
+.m2d-brand { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; }
+
+.m2d-stage {
+  position: relative; z-index: 10; flex: 1;
+  display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 28px; align-items: center;
+  max-width: 1180px; width: 100%; margin: 0 auto; padding: 18px 5vw;
+  overflow-y: auto;
+}
+@media (max-width: 820px) { .m2d-stage { grid-template-columns: 1fr; gap: 16px; align-content: center; } }
+
+.m2d-kicker {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; letter-spacing: 0.16em;
+  text-transform: uppercase; margin-bottom: 10px; display: inline-flex; align-items: center; gap: 8px;
+}
+.m2d-headline-mask { overflow: hidden; }
+.m2d-headline {
+  font-size: clamp(2.4rem, 7.6vw, 6.2rem); line-height: 0.94;
+  transform: translateY(115%); opacity: 0;
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease;
+}
+.m2d-headline.in { transform: translateY(0); opacity: 1; }
+.m2d-sub {
+  margin-top: 14px; font-size: 0.98rem; line-height: 1.6; max-width: 520px; opacity: 0;
+  transform: translateY(18px); transition: all 0.55s 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.m2d-sub.in { opacity: 0.84; transform: translateY(0); }
+
+.m2d-palette-row {
+  display: flex; align-items: center; gap: 8px; margin-top: 18px; flex-wrap: wrap;
+}
+.m2d-swatch {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+  border: 1px solid rgba(128,128,128,0.28); font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+  backdrop-filter: blur(8px);
+}
+.m2d-swatch i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+
+/* Animated 2D Bento / Motion Specimen Cards on Right */
+.m2d-bento {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+}
+.m2d-card {
+  padding: 18px; border: 1px solid rgba(128,128,128,0.25);
+  background: rgba(128,128,128,0.08); backdrop-filter: blur(12px);
+  transform: translateY(24px) scale(0.96); opacity: 0;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease, border-color 0.2s;
+}
+.m2d-card.in { transform: translateY(0) scale(1); opacity: 1; }
+.m2d-card.span2 { grid-column: span 2; }
+.m2d-card:hover { border-color: currentColor; transform: translateY(-3px) scale(1.01); }
+.m2d-card-lbl { font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; letter-spacing: 0.12em; opacity: 0.68; margin-bottom: 6px; }
+.m2d-card-val { font-size: 1.45rem; font-weight: 700; line-height: 1.1; }
+.m2d-bar-anim { height: 4px; width: 100%; background: rgba(128,128,128,0.22); margin-top: 10px; overflow: hidden; }
+.m2d-bar-anim span { display: block; height: 100%; width: 78%; background: currentColor; animation: m2dPulseBar 2.4s ease-in-out infinite alternate; }
+@keyframes m2dPulseBar { from { width: 32%; } to { width: 96%; } }
+
+.m2d-footer {
+  position: relative; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 12px 5vw calc(16px + var(--safe-b));
+  border-top: 1px solid rgba(128,128,128,0.22);
+}
+.m2d-prog-track { position: absolute; top: 0; left: 0; right: 0; height: 2px; background: rgba(128,128,128,0.18); }
+.m2d-prog-fill { height: 100%; width: 0%; background: currentColor; transition: width 0.1s linear; }
+.t2d-dots { display: flex; gap: 6px; }
+.t2d-dot { width: 22px; height: 5px; border-radius: 99px; border: none; background: rgba(128,128,128,0.3); cursor: pointer; transition: all 0.25s; }
+.t2d-dot.active { width: 42px; background: currentColor; }
+
+/* 3D FLOATING GYM EQUIPMENT CALLOUT LABELS (LIVE 3D->2D PROJECTION) */
+#gymFloatingLabels {
+  position: fixed; inset: 0; z-index: 22; pointer-events: none; overflow: hidden;
+  opacity: 0; transition: opacity 0.35s ease;
+}
+body.theme-gym.tour-active #gymFloatingLabels,
+body.theme-gym.cinema-mode #gymFloatingLabels { opacity: 1; }
+
+.g-float-tag {
+  position: absolute; left: 0; top: 0;
+  transform: translate(-50%, -100%);
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 9px;
+  background: rgba(11, 11, 15, 0.84);
+  border: 1px solid rgba(224, 99, 56, 0.65);
+  color: #F2EFEA;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; font-weight: 700;
+  letter-spacing: 0.08em; white-space: nowrap;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+  will-change: transform, opacity;
+}
+.g-float-tag::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: #FF7B47; box-shadow: 0 0 8px #FF7B47; flex-shrink: 0;
 }
 
 </style>
 </head>
-<body>
-<div class="aperture-curtain" id="curtain"></div>
+<body class="theme-hub">
+<div class="progress-line" id="progressLine"></div>
+<div class="aperture" id="aperture"></div>
 <canvas id="webgl-canvas"></canvas>
 
 <header class="topbar">
-  <a href="#beat-0" class="brand">Prodigy's Creation</a>
-  <nav class="top-nav">
-    <a href="/clinic" class="nav-portal">CLINIC</a>
-    <a href="/gym" class="nav-portal">GYM</a>
-    <a href="/student" class="nav-portal">STUDENT</a>
-  </nav>
-<a href="/m?view=mobile" class="mob-return-btn" id="mobReturnBtn">MOBILE ↗</a>
+  <a class="brand" onclick="switchWorld('hub')"><span class="brand-dot"></span><span id="brandName">Prodigy's Creation</span></a>
+  <div class="top-controls">
+    <button class="hud-chip-btn tour-btn-glow" id="tourBtn" type="button" onclick="toggleWorldTour()">▶ 3D TOUR</button>
+    <button class="hud-chip-btn" id="tour2dBtn" type="button" onclick="open2DTour()">2D TOUR</button>
+    <button class="hud-chip-btn" id="cinemaBtn" type="button" onclick="toggleCinema()">3D ORBIT</button>
+    <button class="hud-chip-btn" id="audioBtn" type="button" onclick="toggleAudio()">
+      <span class="eq-bars"><span></span><span></span><span></span></span>
+      <span id="audioLbl">SOUND OFF</span>
+    </button>
+  </div>
 </header>
 
-<main>
-  <section class="beat" id="beat-0">
-    <h1 class="threshold-title">Prodigy's Creation</h1>
-    <p class="threshold-sub">Bespoke 3D web architecture, kinetic typography, and human-centric psychology engineered for clinics, strength houses, and flagship engineering portfolios.</p>
-    <div class="enter-row">
-      <button class="btn-silver" onclick="document.querySelector('#beat-1').scrollIntoView({behavior:'smooth'})">Enter Studio</button>
-      <button class="btn-outline" onclick="document.querySelector('#beat-3').scrollIntoView({behavior:'smooth'})">Jump to 3 Worlds</button>
-    </div>
-  </section>
-
-  <section class="beat" id="beat-1">
-    <div class="split-stage">
-      <span class="split-left" id="splitL">Anyone can generate</span>
-      <span class="split-right" id="splitR">a website in 2026.</span>
-    </div>
-    <p class="split-sub">TEMPLATES CLONE LAYOUTS. THEY NEVER ENGINEER TRUST.</p>
-  </section>
-
-  <section class="beat" id="beat-2">
-    <h2 class="beat2-head">We engineer <span class="serif">how your customers feel.</span></h2>
-    <div class="triad-row">
-      <button class="triad-btn active" onclick="setTriad('relief', this)">RELIEF</button>
-      <button class="triad-btn" onclick="setTriad('drive', this)">DRIVE</button>
-      <button class="triad-btn" onclick="setTriad('clarity', this)">CLARITY</button>
-    </div>
-    <p class="triad-caption" id="triadCap">Clinics: lower patient cortisol in 3 seconds through unhurried typography and 0.1 Hz somatic rhythm.</p>
-  </section>
-
-  <section class="beat" id="beat-3">
-    <div style="margin-bottom:24px;">
-      <p style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:var(--silver);letter-spacing:0.12em;">CHOOSE A CORRIDOR TO ENTER</p>
-    </div>
-    <div class="crossroads-rail">
-      <a href="/clinic" class="door-card c-clinic nav-portal" onmouseenter="steerWing(-0.65)">
-        <div>
-          <span class="door-tag" style="color:var(--clinic);">WING 01 · -38° · CLINICS</span>
-          <h3 style="margin-top:8px;">Nila Medical Sanctuary</h3>
-          <p style="margin-top:8px;">60/30/10 Alabaster &amp; Champagne Gold, 0.1 Hz Somatic Astrolabe, 6 Hz Stereo Binaural audio, and Doctor-First care flow.</p>
-        </div>
-        <span style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:var(--clinic);">ENTER SANCTUARY ↗</span>
-      </a>
-      <a href="/gym" class="door-card c-gym nav-portal" onmouseenter="steerWing(0)">
-        <div>
-          <span class="door-tag" style="color:var(--gym);">WING 02 · 0° · GYM OWNERS</span>
-          <h3 style="margin-top:8px;">VAJRA IRON</h3>
-          <p style="margin-top:8px;">Full 8-station 3D underground gym hall, live 3D Barbell Plate Loader, Anton wireframe hover, RAX pet, and 128 BPM pump audio.</p>
-        </div>
-        <span style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:var(--gym);">STEP ONTO FLOOR ↗</span>
-      </a>
-      <a href="/student" class="door-card c-student nav-portal" onmouseenter="steerWing(0.65)">
-        <div>
-          <span class="door-tag" style="color:var(--student);">WING 03 · +38° · STUDENTS</span>
-          <h3 style="margin-top:8px;">PRODIGY // Systems</h3>
-          <p style="margin-top:8px;">Full 7-act engineering portfolio with 3D Precision Gyroscope, 6-project architecture vault, live Kali CLI sandbox, and recruiter dossier.</p>
-        </div>
-        <span style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:var(--student);">LAUNCH PORTFOLIO ↗</span>
-      </a>
-    </div>
-  </section>
-
-  <section class="beat" id="beat-4">
-    <h2 class="choice-title">Two choices.</h2>
-    <p class="threshold-sub">Commission an experience your market remembers — or blend into another generated template.</p>
-    <div class="enter-row">
-      <a href="https://wa.me/919361905070?text=Hi%20Prodigy's%20Creation%2C%20I%20want%20to%20commission%20a%20custom%203D%20website." target="_blank" rel="noopener" class="btn-silver" style="text-decoration:none;">Book an appointment</a>
-      <button class="btn-outline" onclick="document.body.classList.add('lag-mode')">Lag behind</button>
-    </div>
-  </section>
-</main>
-
-<div class="lag-banner">
-  <span style="font-family:'JetBrains Mono',monospace;font-size:0.8rem;">ENTROPY PREVIEW: GENERIC TEMPLATE MODE</span>
-  <button class="btn-silver" style="padding:8px 16px;" onclick="document.body.classList.remove('lag-mode')">Restore the craft</button>
+<div class="breath-overlay" id="breathOverlay">
+  <div class="breath-ring" id="breathCue">Inhale · 4s</div>
+  <p style="max-width:320px;color:#B8C4D4;font-size:0.88rem;line-height:1.55;">Follow one physiological 0.1 Hz breath cycle (4 seconds in, 6 seconds out).</p>
+  <button class="btn btn-accent" style="margin-top:20px;" onclick="toggleBreath(false)">Return to sanctuary</button>
 </div>
 
+<div class="drawer-bg" id="drawerBg" onclick="if(event.target===this) closeDrawer()">
+  <div class="drawer-card">
+    <button class="hud-chip-btn" style="float:right;" onclick="closeDrawer()">CLOSE</button>
+    <div id="dCat" style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:#38BDF8;"></div>
+    <h2 id="dTitle" style="font-size:1.45rem;margin:6px 0 8px;"></h2>
+    <p id="dDesc" style="color:#939DB0;font-size:0.86rem;line-height:1.55;"></p>
+    <pre id="dArch"></pre>
+    <div class="tag-row" id="dTags"></div>
+  </div>
+</div>
+
+<aside class="rax-widget collapsed" id="raxWidget">
+  <div class="rax-head">
+    <span class="rax-stage" id="raxStage">RAX · ROOKIE</span>
+    <button class="rax-toggle" id="raxToggle" onclick="toggleRax()" aria-label="Toggle RAX">[+]</button>
+  </div>
+  <div class="rax-body" onclick="pokeRax()">
+    <svg class="rax-svg" viewBox="0 0 80 80" fill="none">
+      <circle id="raxAura" cx="40" cy="40" r="34" stroke="#E06338" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.3"/>
+      <rect x="24" y="26" width="32" height="30" rx="8" fill="#1E2028" stroke="#E06338" stroke-width="2"/>
+      <rect x="24" y="24" width="32" height="6" rx="2" fill="#E06338"/>
+      <circle cx="34" cy="40" r="3.2" fill="#F2EFEA"/><circle cx="46" cy="40" r="3.2" fill="#F2EFEA"/>
+      <path d="M35 49 Q40 52 45 49" stroke="#FF7B47" stroke-width="2" stroke-linecap="round"/>
+      <rect x="10" y="32" width="10" height="16" rx="4" fill="#2A2D38" stroke="#9C9891" stroke-width="1.5"/>
+      <rect x="60" y="32" width="10" height="16" rx="4" fill="#2A2D38" stroke="#9C9891" stroke-width="1.5"/>
+    </svg>
+    <div id="raxQuip" style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.86rem;line-height:1.25;">"Load plates to grow my gains."</div>
+  </div>
+</aside>
+
+
+
+<div class="cinema-vignette"></div>
+<div class="gym-marquee-wrap" aria-hidden="true">
+  <div class="gym-marquee-track">
+    <span>FORGED IN IRON · VAJRA · NO EXCUSES · EARN EVERY REP · </span>
+    <span>FORGED IN IRON · VAJRA · NO EXCUSES · EARN EVERY REP · </span>
+  </div>
+</div>
+<div class="gym-cine-hud" aria-hidden="true">
+  <div><span class="rec-dot"></span>REC · 60FPS · 128 BPM</div>
+  <div id="gymHudTelemetry">FLOOR CAM · 14 STATIONS LIVE</div>
+</div>
+<div class="tour-ghost-bg" id="tourGhostBg">PRODIGY</div>
+
+<div class="tour-letterbox-t"></div>
+<div class="tour-letterbox-b"></div>
+<div id="tourHud" aria-live="polite">
+  <div class="tour-stage-box">
+    <div class="tour-kicker">
+      <span class="tour-world-badge" id="tourWorldBadge">HUB</span>
+      <span id="tourIndex">01 / 19</span>
+      <span>·</span>
+      <span id="tourTag">MASTER WORLD TOUR</span>
+    </div>
+    <div class="tour-title-wrap"><div class="tour-title" id="tourTitle">VAJRA IRON</div></div>
+    <div class="tour-desc" id="tourDesc">Drag anywhere to orbit or let the director glide through every station.</div>
+    <div class="tour-progress-track"><div class="tour-progress-fill" id="tourBar"></div></div>
+    <div id="tourBarbellDock">
+      <span class="t-kg-pill"><span id="tourKg">20</span> KG</span>
+      <button class="t-plate-btn" onclick="gymLoadPlate(20,0xD12E2E,'20KG')"><span class="plate-dot" style="background:#D12E2E"></span>+20</button>
+      <button class="t-plate-btn" onclick="gymLoadPlate(15,0xE5B82A,'15KG')"><span class="plate-dot" style="background:#E5B82A"></span>+15</button>
+      <button class="t-plate-btn" onclick="gymLoadPlate(10,0x2E9E5B,'10KG')"><span class="plate-dot" style="background:#2E9E5B"></span>+10</button>
+      <button class="t-plate-btn pull" onclick="triggerDeadliftPull()">⚡ DEADLIFT PULL</button>
+      <button class="t-plate-btn" onclick="gymStripBar()">STRIP</button>
+    </div>
+    <div class="tour-controls">
+      <button class="tour-ctrl-btn" onclick="stepTour(-1)">← PREV</button>
+      <button class="tour-ctrl-btn primary" onclick="stepTour(1)">NEXT STOP →</button>
+      <button class="tour-ctrl-btn" id="tourPauseBtn" onclick="toggleTourPause()">PAUSE</button>
+      <button class="tour-ctrl-btn" onclick="toggleWorldTour(false)">✕ EXIT TOUR</button>
+    </div>
+  </div>
+</div>
+
+
+<div id="gymFloatingLabels" aria-hidden="true"></div>
+
+<div id="tour2dOverlay" role="dialog" aria-modal="true" aria-label="2D Motion Graphics Tour">
+  <div class="m2d-bg-grid"></div>
+  <div class="m2d-orb m2d-orb-1" id="m2dOrb1"></div>
+  <div class="m2d-orb m2d-orb-2" id="m2dOrb2"></div>
+  <div class="m2d-ribbon"><div class="m2d-ribbon-track" id="m2dRibbon">TYPOGRAPHY · MOTION · COLOR · CRAFT · TYPOGRAPHY · MOTION · COLOR · CRAFT · </div></div>
+
+  <div class="m2d-topbar">
+    <span class="m2d-brand" id="m2dBrand">2D MOTION-GRAPHICS SHOWCASE · 01 / 04</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="tour-ctrl-btn primary" onclick="jumpFrom2DTo3D()">EXPERIENCE IN 3D ↗</button>
+      <button class="tour-ctrl-btn" onclick="close2DTour()">✕ EXIT 2D</button>
+    </div>
+  </div>
+
+  <div class="m2d-stage">
+    <div>
+      <div class="m2d-kicker" id="m2dKicker">CHAPTER 01 · EDITORIAL KINETIC 2D</div>
+      <div class="m2d-headline-mask"><h2 class="m2d-headline" id="m2dHeadline">PURE 2D CRAFT.</h2></div>
+      <p class="m2d-sub" id="m2dSub"></p>
+      <div class="m2d-palette-row" id="m2dPalette"></div>
+    </div>
+    <div class="m2d-bento" id="m2dBento"></div>
+  </div>
+
+  <div class="m2d-footer">
+    <div class="m2d-prog-track"><div class="m2d-prog-fill" id="m2dProgFill"></div></div>
+    <div class="t2d-dots" id="t2dDots"></div>
+    <div style="display:flex;gap:8px;">
+      <button class="tour-ctrl-btn" onclick="step2DTour(-1)">← PREV</button>
+      <button class="tour-ctrl-btn" id="m2dPauseBtn" onclick="toggle2DPause()">PAUSE</button>
+      <button class="tour-ctrl-btn primary" onclick="step2DTour(1)">NEXT CHAPTER →</button>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<!-- WORLD 0: HUB -->
+<div class="world-view active" id="world-hub">
+  <section class="stage" style="align-items:center;text-align:center;">
+    <h1 class="hub-title">Prodigy's Creation</h1>
+    <p style="margin-top:12px;color:var(--muted);max-width:460px;font-size:0.92rem;line-height:1.55;">Bespoke 3D worlds, action-movie camera choreography, and kinetic typography — built natively for mobile and desktop.</p>
+    <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+      <button class="btn btn-accent" onclick="document.getElementById('hub-split').scrollIntoView({behavior:'smooth'})">Enter Studio</button>
+      <button class="btn btn-outline" onclick="document.getElementById('hub-doors').scrollIntoView({behavior:'smooth'})">Explore 3 Worlds</button>
+    </div>
+  </section>
+
+  <section class="stage" id="hub-split" style="align-items:center;text-align:center;">
+    <div class="split-stage">
+      <span class="split-l" id="hubSplitL">Anyone can generate</span>
+      <span class="split-r" id="hubSplitR">a website in 2026.</span>
+    </div>
+    <p style="margin-top:16px;font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--muted);letter-spacing:0.1em;">TEMPLATES CLONE LAYOUTS. THEY NEVER ENGINEER TRUST.</p>
+  </section>
+
+  <section class="stage" style="align-items:center;text-align:center;">
+    <h2 style="font-size:clamp(1.85rem,5vw,4.2rem);line-height:1.06;">We engineer <span style="font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;color:#C8D4E6;">how your customers feel.</span></h2>
+    <div class="triad-row">
+      <button class="triad-btn active" onclick="setHubTriad('relief',this)">RELIEF</button>
+      <button class="triad-btn" onclick="setHubTriad('drive',this)">DRIVE</button>
+      <button class="triad-btn" onclick="setHubTriad('clarity',this)">CLARITY</button>
+    </div>
+    <p id="hubTriadCap" style="margin-top:12px;color:var(--muted);max-width:440px;font-size:0.88rem;">Clinics: sunlit 3D travertine sanctuary, 0.1 Hz somatic rhythm, and 6 Hz stereo binaural calm.</p>
+  </section>
+
+  <section class="stage" id="hub-doors" style="align-items:center;text-align:center;">
+    <p style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#C8D4E6;letter-spacing:0.12em;">TAP A 3D WORLD TO ENTER</p>
+    <div class="corridor-grid">
+      <div class="door-card c-clinic" onclick="switchWorld('clinic')">
+        <div>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:#C9B082;">WING 01 · CLINICS</span>
+          <h3 style="margin-top:5px;">Nila Medical Sanctuary</h3>
+          <p style="margin-top:5px;">3D architectural sanctuary + reflective ripple basin, 0.1 Hz Astrolabe, caliper motion graphics &amp; 6 Hz binaural audio.</p>
+        </div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#C9B082;">ENTER SANCTUARY ↗</span>
+      </div>
+      <div class="door-card c-gym" onclick="switchWorld('gym')">
+        <div>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:#E06338;">WING 02 · GYM OWNERS</span>
+          <h3 style="margin-top:5px;">VAJRA IRON</h3>
+          <p style="margin-top:5px;">10-station 3D gym hall, action-movie camera director, live 3D Barbell Plate Loader, RAX pet &amp; 128 BPM pump.</p>
+        </div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#E06338;">STEP ONTO FLOOR ↗</span>
+      </div>
+      <div class="door-card c-student" onclick="switchWorld('student')">
+        <div>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:#38BDF8;">WING 03 · STUDENTS</span>
+          <h3 style="margin-top:5px;">PRODIGY // Cyber-Lab</h3>
+          <p style="margin-top:5px;">Interactive 3D student room (dual monitors, 42U server rack, ESP8266 bench, holographic gyroscope) &amp; live Kali CLI.</p>
+        </div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#38BDF8;">LAUNCH LAB ↗</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" style="align-items:center;text-align:center;padding-bottom:120px;">
+    <h2 class="hub-title">Two choices.</h2>
+    <p style="margin-top:10px;color:var(--muted);max-width:420px;font-size:0.9rem;">Commission a living 3D experience your market remembers — or blend into another generated template.</p>
+    <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+      <a class="btn btn-accent" href="https://wa.me/919361905070?text=Hi%20Prodigy's%20Creation%2C%20I%20want%20to%20commission%20a%20custom%203D%20website." target="_blank" rel="noopener">Book an appointment</a>
+      <button class="btn btn-outline" onclick="switchWorld('gym')">Preview 3D Gym</button>
+    </div>
+  </section>
+</div>
+
+<!-- WORLD 1: NILA MEDICAL SANCTUARY -->
+<div class="world-view" id="world-clinic">
+  <section class="stage" id="clinic-a1">
+    <div class="clinic-caliper" id="clinicHero">
+      <div class="clinic-pulse-bar"><span class="clinic-pulse-dot"></span><span>0.1 HZ SOMATIC CADENCE · SALEM OUTPATIENT SANCTUARY</span></div>
+      <h1 class="clinic-title" id="clinicTitle">
+        <span style="display:block;">Exact diagnosis.</span>
+        <span style="display:block;">Unhurried care.</span>
+      </h1>
+      <div class="clinic-reticle" id="clinicReticle"></div>
+    </div>
+    <p style="margin-top:12px;max-width:540px;color:#3A4958;font-size:0.88rem;line-height:1.55;background:rgba(244,245,247,0.84);padding:10px 14px;border-left:2px solid #A68B5B;">
+      Internal medicine &amp; preventive cardiology structured around 45-minute conversations instead of crowded waiting rooms.
+    </p>
+    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-accent" style="background:#0B111A;color:#F4F5F7;" onclick="document.getElementById('clinic-desk').scrollIntoView({behavior:'smooth'})">Reserve consultation</button>
+      <button class="btn btn-outline" onclick="toggleBreath(true)">Breathe 10s</button>
+    </div>
+  </section>
+
+  <section class="stage band-obsidian" id="clinic-interlude" style="align-items:center;text-align:center;min-height:60svh;overflow:hidden;">
+    <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(1.85rem,5.2vw,4.1rem);font-weight:500;line-height:1.15;">
+      <span class="clinic-parallax-l" id="cParL">Most clinics give you six minutes.</span>
+      <span class="clinic-parallax-r" id="cParR" style="color:#C9B082;font-style:italic;">We give you the whole picture.</span>
+    </h2>
+  </section>
+
+  <section class="stage" style="background:rgba(244,245,247,0.78);">
+    <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(1.85rem,4.4vw,3.1rem);">Where should we begin?</h2>
+    <p style="color:var(--muted);margin-top:4px;font-size:0.88rem;">Select the symptom area closest to what you feel. No medical jargon.</p>
+    <div class="sym-list">
+      <div class="sym-row open">
+        <button class="sym-trigger" onclick="toggleSym(this,0)"><h3>Heart, chest tightness &amp; rhythm</h3><span style="color:#A68B5B;font-size:0.78rem;font-weight:600;">View</span></button>
+        <div class="sym-body">
+          <div>
+            <p style="color:var(--muted);font-size:0.88rem;line-height:1.58;">Resting 12-lead ECG, ambulatory rhythm review, blood pressure trend analysis, and clear risk explanation.</p>
+            <p style="margin-top:7px;font-size:0.82rem;"><strong>What to bring:</strong> Recent lipid panel or medication list if available.</p>
+          </div>
+          <div class="wave-box"><svg viewBox="0 0 260 56" width="100%" height="50"><path class="wave-path" d="M0 32 H55 L68 32 L76 10 L86 50 L95 26 L106 32 H165 L178 32 L186 10 L196 50 L205 26 L216 32 H260" fill="none" stroke="#A68B5B" stroke-width="2"/></svg></div>
+        </div>
+      </div>
+      <div class="sym-row">
+        <button class="sym-trigger" onclick="toggleSym(this,1)"><h3>Sleep, persistent fatigue &amp; headaches</h3><span style="color:#A68B5B;font-size:0.78rem;font-weight:600;">View</span></button>
+        <div class="sym-body">
+          <div>
+            <p style="color:var(--muted);font-size:0.88rem;line-height:1.58;">Root-cause investigation into circadian disruption, iron/B12/thyroid markers, and migraine triggers.</p>
+            <p style="margin-top:7px;font-size:0.82rem;"><strong>What to bring:</strong> A 3-day note of sleep times and symptom triggers.</p>
+          </div>
+          <div class="wave-box"><svg viewBox="0 0 260 56" width="100%" height="50"><path class="wave-path" d="M0 28 Q32 6 65 28 T130 28 T195 28 T260 28" fill="none" stroke="#A68B5B" stroke-width="2"/></svg></div>
+        </div>
+      </div>
+      <div class="sym-row">
+        <button class="sym-trigger" onclick="toggleSym(this,2)"><h3>Metabolic health, glucose &amp; longevity</h3><span style="color:#A68B5B;font-size:0.78rem;font-weight:600;">View</span></button>
+        <div class="sym-body">
+          <div>
+            <p style="color:var(--muted);font-size:0.88rem;line-height:1.58;">HbA1c, insulin resistance, liver enzymes, and sustainable nutrition around South Indian household meals.</p>
+            <p style="margin-top:7px;font-size:0.82rem;"><strong>What to bring:</strong> Fasting blood work from the past 6 months if available.</p>
+          </div>
+          <div class="wave-box"><svg viewBox="0 0 260 56" width="100%" height="50"><path class="wave-path" d="M0 44 C50 44, 70 14, 130 22 C190 30, 210 16, 260 20" fill="none" stroke="#A68B5B" stroke-width="2"/></svg></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage band-obsidian">
+    <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(1.85rem,4.4vw,3.1rem);">The 45-minute consultation protocol</h2>
+    <div class="proto-grid">
+      <div class="proto-step"><div style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#C9B082;margin-bottom:5px;">01 · MINUTES 0–15</div><h4 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;margin-bottom:5px;">Uninterrupted listening</h4><p class="muted" style="font-size:0.86rem;line-height:1.52;">You explain what changed and what worries you most, without a rushed checklist.</p></div>
+      <div class="proto-step"><div style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#C9B082;margin-bottom:5px;">02 · MINUTES 15–30</div><h4 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;margin-bottom:5px;">Focused clinical exam</h4><p class="muted" style="font-size:0.86rem;line-height:1.52;">Targeted exam and lab review — ordering only tests that truly change decisions.</p></div>
+      <div class="proto-step"><div style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#C9B082;margin-bottom:5px;">03 · MINUTES 30–45</div><h4 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;margin-bottom:5px;">Written plain-language plan</h4><p class="muted" style="font-size:0.86rem;line-height:1.52;">Clear next steps, medication rationale, red-flag guidance, and follow-up window.</p></div>
+    </div>
+    <div style="margin-top:22px;padding:18px;border:1px solid rgba(244,245,247,0.16);max-width:960px;width:100%;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center;">
+      <div>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:#C9B082;">Dr. Arvind Natarajan, MD, DM (Demo Concept)</h3>
+        <p class="muted" style="font-size:0.84rem;margin-top:4px;">Senior Consultant · Internal Medicine &amp; Preventive Cardiology · 16 years practice · Fairlands, Salem.</p>
+      </div>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#C9B082;">MON – SAT · 09:00 TO 18:30</span>
+    </div>
+    <div style="margin-top:14px;padding:10px 14px;border-left:2px solid #C9B082;max-width:960px;font-size:0.8rem;color:#B8C4D4;background:rgba(255,255,255,0.03);">
+      <strong>Outpatient Emergency Notice:</strong> Appointment-based clinic. For sudden severe chest pain or breathing difficulty, call <strong>108</strong> immediately.
+    </div>
+  </section>
+
+  <section class="stage" id="clinic-desk" style="align-items:center;padding-bottom:120px;background:rgba(244,245,247,0.82);">
+    <div class="two-col glass-panel">
+      <div>
+        <h2 style="font-family:'Cormorant Garamond',serif;font-size:1.85rem;margin-bottom:4px;">The private desk</h2>
+        <p style="color:var(--muted);font-size:0.84rem;margin-bottom:14px;">Reserve your 45-minute consultation directly via WhatsApp.</p>
+        <div class="field"><label for="cName">PATIENT NAME</label><input id="cName" type="text" placeholder="e.g. Meenakshi Sundaram" /></div>
+        <div class="field"><label for="cTrack">PRIMARY FOCUS</label><select id="cTrack"><option>Heart &amp; rhythm evaluation</option><option>Sleep, fatigue &amp; neurology</option><option>Metabolic &amp; preventive longevity</option></select></div>
+        <div class="field"><label for="cSlot">PREFERRED WINDOW</label><select id="cSlot"><option>Tomorrow · 10:00 AM</option><option>Tomorrow · 04:30 PM</option><option>Saturday · 11:00 AM</option></select></div>
+        <button class="btn btn-accent" style="width:100%;background:#0B111A;color:#F4F5F7;" onclick="confirmClinic()">Confirm &amp; Open WhatsApp</button>
+      </div>
+      <div style="background:#0B111A;color:#F4F5F7;padding:20px;border:1px solid #A68B5B;display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:#C9B082;">VISIT CONFIRMATION DOSSIER</div>
+          <h3 id="cRName" style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:#C9B082;margin-top:6px;">Awaiting reservation</h3>
+          <p id="cRDet" style="color:#9BA8B8;font-size:0.82rem;line-height:1.55;margin-top:8px;">45-min private consultation · Fairlands, Salem.</p>
+        </div>
+        <div style="border-top:1px solid rgba(244,245,247,0.14);padding-top:10px;display:flex;justify-content:space-between;align-items:center;">
+          <span id="cRRef" style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:#C9B082;">REF: PENDING</span>
+          <a id="cWaLink" href="https://wa.me/919361905070?text=Hello%20Nila%20Medical%20Sanctuary%20(Demo)" target="_blank" rel="noopener" style="color:#F4F5F7;font-size:0.78rem;">WhatsApp ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- WORLD 2: VAJRA IRON (ACTION-MOVIE 3D GYM) -->
+<div class="world-view" id="world-gym">
+  <section class="stage" id="gym-z1">
+    <div class="gym-frame" id="gymHero">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:0.64rem;color:#34D399;letter-spacing:0.08em;margin-bottom:6px;">● INTERACTIVE 3D GYM DEMO · VAJRA IRON · SALEM</div>
+      <h1 class="gym-title" id="gymTitle">
+        <span style="display:block;">FORGED IN IRON.</span>
+        <span style="display:block;">EARN EVERY REP.</span>
+      </h1>
+      <div class="gym-reticle" id="gymReticle"></div>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-accent" onclick="document.getElementById('gym-z2').scrollIntoView({behavior:'smooth'})">LOAD 3D BARBELL</button>
+      <button class="btn btn-outline" onclick="document.getElementById('gym-z3').scrollIntoView({behavior:'smooth'})">ACTION TOUR</button>
+    </div>
+  </section>
+
+  <section class="stage" id="gym-z2">
+    <div class="glass-panel" style="max-width:560px;width:100%;border-color:rgba(224,99,56,0.45);">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px;">
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.1rem;letter-spacing:0.08em;">LIVE 3D OLYMPIC BARBELL</div>
+          <span id="gymTier" style="font-family:'JetBrains Mono',monospace;font-size:0.64rem;color:#FF7B47;">WARMUP · BARE BAR</span>
+        </div>
+        <div style="font-family:'Anton',sans-serif;font-size:1.95rem;color:#FF7B47;line-height:1;"><span id="gymKg">20</span> KG</div>
+      </div>
+      <div class="plate-rail">
+        <button class="plate-btn" onclick="gymLoadPlate(20,0xD12E2E,'20KG')"><span class="plate-dot" style="background:#D12E2E"></span>+20</button>
+        <button class="plate-btn" onclick="gymLoadPlate(15,0xE5B82A,'15KG')"><span class="plate-dot" style="background:#E5B82A"></span>+15</button>
+        <button class="plate-btn" onclick="gymLoadPlate(10,0x2E9E5B,'10KG')"><span class="plate-dot" style="background:#2E9E5B"></span>+10</button>
+        <button class="plate-btn" onclick="gymLoadPlate(5,0xE06338,'5KG')"><span class="plate-dot" style="background:#E06338"></span>+5</button>
+        <button class="plate-btn" style="background:#E06338;color:#0B0B0D;" onclick="triggerDeadliftPull()">⚡ PULL</button>
+        <button class="plate-btn" onclick="gymStripBar()">STRIP</button>
+      </div>
+      <div id="gymPlateLog" style="margin-top:6px;font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);">20 kg bare shaft · tap plates to load live 3D iron.</div>
+    </div>
+  </section>
+
+  <section class="stage" id="gym-z3">
+    <div class="glass-panel" style="max-width:580px;width:100%;">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.2rem;letter-spacing:0.08em;color:#FF7B47;">ACTION-MOVIE CAMERA DIRECTOR · 10 STATIONS</div>
+      <div class="cam-director-bar">
+        <button class="cam-btn active" onclick="setGymCam('auto',this)">SPLINE AUTO</button>
+        <button class="cam-btn" onclick="setGymCam('dumbbells',this)">DUMBBELL BAY</button>
+        <button class="cam-btn" onclick="setGymCam('rack',this)">POWER RACK</button>
+        <button class="cam-btn" onclick="setGymCam('cables',this)">CABLE ALLEY</button>
+        <button class="cam-btn" onclick="setGymCam('heavy',this)">HEAVY BAG</button>
+        <button class="cam-btn" onclick="setGymCam('flyover',this)">DRONE FLYOVER</button>
+      </div>
+      <div id="gymCamSpec" style="margin-top:8px;font-size:0.82rem;color:#D5D1C9;line-height:1.45;">
+        <strong>Action Spline Auto:</strong> Scroll to dolly through all 10 3D equipment stations with cinematic banking and low-angle sweeps.
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" style="align-items:center;padding-bottom:120px;">
+    <div class="two-col glass-panel" style="border-color:rgba(224,99,56,0.45);">
+      <div>
+        <h2 style="font-family:'Anton',sans-serif;font-size:1.85rem;letter-spacing:0.04em;">FORGE FLOOR PASS</h2>
+        <p style="color:var(--muted);font-size:0.82rem;margin:5px 0 12px;">60-min movement &amp; load calibration (Demo Concept · Coach Vikramaditya Rao, CSCS).</p>
+        <div class="field"><label for="gName">YOUR NAME</label><input id="gName" type="text" value="ARJUN KARTHIK" /></div>
+        <div class="field"><label for="gTrack">TRAINING TRACK</label><select id="gTrack"><option>POWERLIFTING &amp; BARBELL</option><option>HYPERTROPHY &amp; IRON</option><option>HEAVY BAG CONDITIONING</option></select></div>
+        <button class="btn btn-accent" style="width:100%;" onclick="forgeGymPass()">FORGE PASS &amp; WHATSAPP</button>
+      </div>
+      <div style="background:linear-gradient(135deg,#1E2026,#0E0F12 58%,#261812);border:1px solid #E06338;padding:18px;display:flex;flex-direction:column;justify-content:space-between;min-height:200px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-family:'Anton',sans-serif;font-size:1.15rem;color:#FF7B47;letter-spacing:0.08em;">VAJRA IRON</span>
+          <span style="width:28px;height:18px;border:1px solid rgba(224,99,56,0.5);border-radius:3px;"></span>
+        </div>
+        <div>
+          <div id="gCardName" style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.45rem;letter-spacing:0.06em;">ARJUN KARTHIK</div>
+          <div id="gCardMeta" style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);line-height:1.55;">TRACK: POWERLIFTING &amp; BARBELL<br/>SERIAL: VJR-2026-8841</div>
+        </div>
+        <div style="border-top:1px solid var(--line);padding-top:8px;display:flex;justify-content:space-between;align-items:center;">
+          <span id="gCardStat" style="font-family:'JetBrains Mono',monospace;font-size:0.66rem;color:#FF7B47;">READY TO FORGE</span>
+          <a id="gWaLink" href="https://wa.me/919361905070?text=Hi%20Vajra%20Iron%20(Demo)" target="_blank" rel="noopener" style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#F2EFEA;">WHATSAPP ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- WORLD 3: PRODIGY // STUDENT 3D CYBER-LAB -->
+<div class="world-view" id="world-student">
+  <section class="stage" id="stu-a1">
+    <div class="stu-frame" id="stuHero">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:0.64rem;color:#34D399;letter-spacing:0.08em;margin-bottom:6px;">● B.E. CYBER SECURITY · SOC ANALYST TRACK · LOCAL AI &amp; IOT</div>
+      <h1 class="stu-title" id="stuTitle">
+        <span style="display:block;">ENGINEERED TO</span>
+        <span style="display:block;">BREAK &amp; BUILD.</span>
+      </h1>
+    </div>
+    <div class="cam-director-bar" style="max-width:720px;">
+      <button class="cam-btn active" onclick="setStuMode('sec',this)">01 · KALI WORKSTATION</button>
+      <button class="cam-btn" onclick="setStuMode('ai',this)">02 · 42U AI SERVER RACK</button>
+      <button class="cam-btn" onclick="setStuMode('iot',this)">03 · IOT HARDWARE BENCH</button>
+    </div>
+    <div id="stuModeInfo" class="glass-panel" style="margin-top:10px;max-width:640px;padding:12px 14px;border-left:2px solid #38BDF8;font-size:0.84rem;line-height:1.5;">
+      <strong>Cyber-Lab Camera — Kali Workstation:</strong> Dual-monitor offensive/defensive setup for CTF forensics, Burp Suite web testing, and SIEM log triage.
+    </div>
+  </section>
+
+  <section class="stage">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:#38BDF8;margin-bottom:6px;">02 · 4-PILLAR CAPABILITIES MATRIX</div>
+    <h2 style="font-size:clamp(1.6rem,3.8vw,2.6rem);margin-bottom:14px;">Four deep stacks, backed by shipped systems.</h2>
+    <div class="cap-grid">
+      <div class="glass-panel"><h3 style="font-size:1.05rem;margin-bottom:5px;">Cybersecurity, CTF &amp; SOC</h3><p style="font-size:0.84rem;color:var(--muted);line-height:1.5;margin-bottom:8px;">Web exploitation, OSINT, APK reverse engineering, steganography automation &amp; firewall log triage.</p><div class="tag-row"><span class="tag">Kali Linux</span><span class="tag">Burp Suite</span><span class="tag">TryHackMe Gold</span></div></div>
+      <div class="glass-panel"><h3 style="font-size:1.05rem;margin-bottom:5px;">Local AI &amp; Edge LLMs</h3><p style="font-size:0.84rem;color:var(--muted);line-height:1.5;margin-bottom:8px;">Fine-tuning Qwen 2.5 3B via Unsloth, 4GB VRAM GGUF quantization, vector memory &amp; Kokoro-82M TTS.</p><div class="tag-row"><span class="tag">Qwen 2.5 3B</span><span class="tag">Ollama</span><span class="tag">YOLOv8</span></div></div>
+      <div class="glass-panel"><h3 style="font-size:1.05rem;margin-bottom:5px;">Embedded IoT &amp; Hardware</h3><p style="font-size:0.84rem;color:var(--muted);line-height:1.5;margin-bottom:8px;">Offline ESP8266 4-channel relay room OS, MQ135 air-quality nodes &amp; headless Ubuntu edge servers.</p><div class="tag-row"><span class="tag">ESP8266</span><span class="tag">Arduino</span><span class="tag">Ubuntu Server</span></div></div>
+      <div class="glass-panel"><h3 style="font-size:1.05rem;margin-bottom:5px;">Full-Stack &amp; 3D Web</h3><p style="font-size:0.84rem;color:var(--muted);line-height:1.5;margin-bottom:8px;">Production Flask, FastAPI, Supabase &amp; Three.js cinematic interfaces built for speed and clarity.</p><div class="tag-row"><span class="tag">Flask / FastAPI</span><span class="tag">Three.js</span><span class="tag">Web Audio</span></div></div>
+    </div>
+  </section>
+
+  <section class="stage">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:#38BDF8;margin-bottom:6px;">03 · DEEP PROJECT VAULT (6 SHIPPED BUILDS)</div>
+    <h2 style="font-size:clamp(1.6rem,3.8vw,2.6rem);margin-bottom:10px;">Tap any card to inspect its system architecture.</h2>
+    <div class="cam-director-bar" style="margin-top:0;margin-bottom:14px;">
+      <button class="cam-btn active" onclick="filterVault('all',this)">ALL (6)</button>
+      <button class="cam-btn" onclick="filterVault('ai',this)">AI / LLM</button>
+      <button class="cam-btn" onclick="filterVault('sec',this)">SECURITY</button>
+      <button class="cam-btn" onclick="filterVault('iot',this)">IOT</button>
+      <button class="cam-btn" onclick="filterVault('web',this)">WEB</button>
+    </div>
+    <div class="vault-grid" id="vaultGrid"></div>
+  </section>
+
+  <section class="stage">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:#38BDF8;margin-bottom:6px;">04 · LIVE INTERACTIVE KALI TERMINAL</div>
+    <h2 style="font-size:clamp(1.6rem,3.8vw,2.6rem);margin-bottom:12px;">Query credentials directly from the shell.</h2>
+    <div class="term-window">
+      <div style="padding:7px 12px;background:#131B2E;border-bottom:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--muted);display:flex;justify-content:space-between;">
+        <span>prodigy@kali:~/cyber-lab</span><span>BASH 5.2</span>
+      </div>
+      <div class="term-output" id="termOut">
+        <div>PRODIGY OS [Systems &amp; Security Telemetry Shell]</div>
+        <div>Type <span style="color:#34D399;">help</span> or tap a command chip below.</div>
+      </div>
+      <form class="term-input-row" onsubmit="event.preventDefault();runTerm(document.getElementById('termIn').value);document.getElementById('termIn').value='';">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:#34D399;">prodigy@kali:~$</span>
+        <input class="term-input" id="termIn" type="text" autocomplete="off" placeholder="whoami, ls projects, ctf, hardware..." />
+      </form>
+    </div>
+    <div class="chip-strip">
+      <button class="cmd-chip" onclick="runTerm('whoami')">whoami</button>
+      <button class="cmd-chip" onclick="runTerm('ls projects')">ls projects</button>
+      <button class="cmd-chip" onclick="runTerm('ctf')">ctf</button>
+      <button class="cmd-chip" onclick="runTerm('benchmarks')">benchmarks</button>
+      <button class="cmd-chip" onclick="runTerm('hardware')">hardware</button>
+      <button class="cmd-chip" onclick="runTerm('clear')">clear</button>
+    </div>
+  </section>
+
+  <section class="stage" style="align-items:center;padding-bottom:120px;">
+    <div class="two-col glass-panel" style="border-color:rgba(56,189,248,0.42);">
+      <div>
+        <h2 style="font-size:1.65rem;margin-bottom:6px;">Recruiter &amp; Collaboration Dossier</h2>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;">Open for SOC Analyst internships, security research, and custom 3D web builds.</p>
+        <div class="field"><label for="sInq">INQUIRY TYPE</label><select id="sInq" onchange="updateDossier()"><option>SOC ANALYST / CYBERSECURITY INTERNSHIP</option><option>CUSTOM 3D WEB / AGENCY BUILD</option><option>LOCAL AI / IOT COLLABORATION</option></select></div>
+        <div class="field"><label for="sOrg">ORGANIZATION / NAME</label><input id="sOrg" type="text" placeholder="e.g. Security Team" oninput="updateDossier()" /></div>
+        <button class="btn btn-accent" style="width:100%;" onclick="copyDossier()">COPY BRIEF &amp; WHATSAPP</button>
+      </div>
+      <div style="background:#050810;border:1px solid var(--line);padding:16px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div id="dossierText">CANDIDATE: R. DINESH ("PRODIGY")
+DEGREE: B.E. CYBER SECURITY
+LOCATION: SALEM, TAMIL NADU
+CORE: PYTHON · KALI · UNSLOTH · ESP8266 · THREE.JS
+GITHUB: github.com/rdineshd176-png</div>
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:0.7rem;">
+          <span id="sCopyStat" style="color:#34D399;">READY</span>
+          <a href="https://github.com/rdineshd176-png" target="_blank" rel="noopener" style="color:#38BDF8;">GITHUB ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+
+<nav class="portal-dock" aria-label="Switch 3D Worlds">
+  <button id="dock-hub" class="active" onclick="switchWorld('hub')">HUB</button>
+  <button id="dock-clinic" onclick="switchWorld('clinic')">CLINIC</button>
+  <button id="dock-gym" onclick="switchWorld('gym')">GYM</button>
+  <button id="dock-student" onclick="switchWorld('student')">STUDENT</button>
+</nav>
+
 <script>
-document.querySelectorAll('.nav-portal').forEach(a => {
-  a.addEventListener('click', e => {
-    e.preventDefault();
-    const href = a.getAttribute('href');
-    document.getElementById('curtain').classList.add('cover');
-    setTimeout(() => { window.location.href = href; }, 320);
+// =========================================================================
+// 1. GLOBAL STATE, APERTURE TRANSITIONS & CINEMA MODE
+// =========================================================================
+let activeWorld = 'hub';
+let scrollNorm = 0;
+let mouseNX = 0, mouseNY = 0;
+let camShake = 0;
+
+function clearAperture() { document.getElementById('aperture').classList.add('clear'); }
+window.addEventListener('load', () => requestAnimationFrame(clearAperture));
+window.addEventListener('pageshow', clearAperture);
+
+window.toggleCinema = function() {
+  const on = document.body.classList.toggle('cinema-mode');
+  const btn = document.getElementById('cinemaBtn');
+  btn.classList.toggle('on', on);
+  btn.textContent = on ? 'SHOW UI' : '3D ORBIT';
+};
+
+// =========================================================================
+// 2. WORD-SAFE KINETIC TYPOGRAPHY + TOUCH-SCRUB (CLINIC, GYM, STUDENT)
+// =========================================================================
+function bindKineticHero(frameId, titleId, reticleId, accentHex, skewAmp) {
+  const frame = document.getElementById(frameId);
+  const title = document.getElementById(titleId);
+  const reticle = reticleId ? document.getElementById(reticleId) : null;
+  if (!frame || !title) return;
+  const chars = [];
+
+  Array.from(title.children).forEach(line => {
+    const words = line.textContent.trim().split(/\s+/);
+    line.textContent = '';
+    words.forEach((word, wi) => {
+      const wSpan = document.createElement('span');
+      wSpan.className = 'k-word';
+      for (const ch of word) {
+        const s = document.createElement('span');
+        s.className = 'k-char';
+        s.innerHTML = '<span class="k-fg">' + ch + '</span><span class="k-ghost" aria-hidden="true">' + ch + '</span>';
+        chars.push(s);
+        wSpan.appendChild(s);
+      }
+      line.appendChild(wSpan);
+      if (wi < words.length - 1) {
+        const sp = document.createElement('span');
+        sp.className = 'k-char space';
+        sp.innerHTML = '&nbsp;';
+        line.appendChild(sp);
+      }
+    });
   });
-});
 
-// Three.js Crossroads Corridor + Emotional Core + 3 Diverging Wing Portals
-const canvas = document.getElementById('webgl-canvas');
-if (typeof THREE !== 'undefined' && canvas) { try {
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(window.innerWidth, window.innerHeight);
+  let lastX = 0, velX = 0;
+  function applyPt(cx, cy) {
+    const rect = frame.getBoundingClientRect();
+    frame.style.setProperty('--mx', (cx - rect.left) + 'px');
+    frame.style.setProperty('--my', (cy - rect.top) + 'px');
+    velX = Math.max(-14, Math.min(14, (cx - lastX) * 0.6));
+    lastX = cx;
+    const rad = window.innerWidth < 768 ? 95 : 145;
+    let closest = null, bestD = 9999;
+    chars.forEach(el => {
+      const r = el.getBoundingClientRect();
+      const d = Math.hypot(cx - (r.left + r.width / 2), cy - (r.top + r.height / 2));
+      if (d < bestD) { bestD = d; closest = r; }
+      if (d < rad) {
+        const t = Math.cos((d / rad) * (Math.PI * 0.5));
+        el.style.setProperty('--ly', (-11 * t).toFixed(1) + 'px');
+        el.style.setProperty('--sk', (-skewAmp * t).toFixed(1) + 'deg');
+        el.style.setProperty('--gx', (4 + velX * 0.45 * t).toFixed(1) + 'px');
+        el.style.setProperty('--gy', (4 + 4.5 * t).toFixed(1) + 'px');
+        el.style.setProperty('--go', (0.3 + 0.7 * t).toFixed(2));
+      } else {
+        el.style.setProperty('--ly', '0px');
+        el.style.setProperty('--sk', '0deg');
+        el.style.setProperty('--gx', '3px');
+        el.style.setProperty('--gy', '3px');
+        el.style.setProperty('--go', '0.22');
+      }
+    });
+    if (reticle && closest && bestD < 160) {
+      const rw = Math.max(36, closest.width * 1.4);
+      const rx = Math.max(8, Math.min(rect.width - rw - 8, closest.left - rect.left));
+      reticle.style.transform = 'translateX(' + (rx - 24).toFixed(1) + 'px)';
+      reticle.style.width = rw.toFixed(1) + 'px';
+    }
+  }
+  function reset() {
+    chars.forEach(el => {
+      el.style.setProperty('--ly', '0px'); el.style.setProperty('--sk', '0deg');
+      el.style.setProperty('--gx', '3px'); el.style.setProperty('--gy', '3px'); el.style.setProperty('--go', '0.22');
+    });
+    if (reticle) { reticle.style.transform = 'translateX(0px)'; reticle.style.width = '72px'; }
+  }
+  frame.addEventListener('mousemove', e => applyPt(e.clientX, e.clientY));
+  frame.addEventListener('mouseleave', reset);
+  frame.addEventListener('touchstart', e => { if (e.touches[0]) { lastX = e.touches[0].clientX; applyPt(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: true });
+  frame.addEventListener('touchmove', e => { if (e.touches[0]) applyPt(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+  frame.addEventListener('touchend', () => setTimeout(reset, 220), { passive: true });
+}
+bindKineticHero('clinicHero', 'clinicTitle', 'clinicReticle', '#A68B5B', 0);
+bindKineticHero('gymHero', 'gymTitle', 'gymReticle', '#FF7B47', 6);
+bindKineticHero('stuHero', 'stuTitle', null, '#38BDF8', 2);
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x06070A);
-scene.fog = new THREE.FogExp2(0x06070A, 0.032);
+// =========================================================================
+// 3. UNIFIED PROCEDURAL WEB AUDIO ENGINE (Binaural / 128 BPM Pump / 14 Hz Focus)
+// =========================================================================
+const AudioMgr = {
+  ctx: null, on: false, timer: null, oscs: [], step: 0,
+  ensure() {
+    if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  stop() {
+    clearInterval(this.timer);
+    this.oscs.forEach(o => { try { o.stop(); } catch (e) {} });
+    this.oscs = [];
+    this.on = false;
+    document.getElementById('audioBtn').classList.remove('on');
+    document.getElementById('audioLbl').textContent = 'SOUND OFF';
+  },
+  startForWorld(w) {
+    this.ensure();
+    this.stop();
+    this.on = true;
+    const btn = document.getElementById('audioBtn'), lbl = document.getElementById('audioLbl');
+    btn.classList.add('on');
+    const t = this.ctx.currentTime;
+    if (w === 'gym') {
+      lbl.textContent = '128 BPM ON';
+      this.step = 0;
+      const tick = () => {
+        if (!this.on || !this.ctx) return;
+        const now = this.ctx.currentTime, s = this.step % 16;
+        if (s === 0 || s === 6 || s === 8 || s === 14) {
+          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+          o.frequency.setValueAtTime(125, now); o.frequency.exponentialRampToValueAtTime(38, now + 0.14);
+          g.gain.setValueAtTime(0.28, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          o.connect(g).connect(this.ctx.destination); o.start(now); o.stop(now + 0.25);
+        }
+        if (s % 2 === 1) {
+          const buf = this.ctx.createBuffer(1, 1000, this.ctx.sampleRate);
+          const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / 260);
+          const src = this.ctx.createBufferSource(); src.buffer = buf;
+          const hp = this.ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 6500;
+          const g = this.ctx.createGain(); g.gain.value = 0.065;
+          src.connect(hp).connect(g).connect(this.ctx.destination); src.start(now);
+        }
+        const bass = [73.42, 73.42, 87.31, 65.41];
+        if (s % 4 === 0) {
+          const o = this.ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = bass[Math.floor(s / 4)];
+          const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 280;
+          const g = this.ctx.createGain(); g.gain.setValueAtTime(0.12, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+          o.connect(lp).connect(g).connect(this.ctx.destination); o.start(now); o.stop(now + 0.38);
+        }
+        this.step++;
+      };
+      tick();
+      this.timer = setInterval(tick, (60 / 128 / 2) * 1000);
+    } else if (w === 'clinic') {
+      lbl.textContent = '6HZ BINAURAL';
+      const m = this.ctx.createGain(); m.gain.setValueAtTime(0.001, t); m.gain.linearRampToValueAtTime(0.05, t + 1.8); m.connect(this.ctx.destination);
+      [[174, -0.85, 0.7], [180, 0.85, 0.7], [87, 0, 0.35]].forEach(([f, pan, gv]) => {
+        const o = this.ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+        const g = this.ctx.createGain(); g.gain.value = gv;
+        const p = this.ctx.createStereoPanner(); p.pan.value = pan;
+        o.connect(g).connect(p).connect(m); o.start(t); this.oscs.push(o);
+      });
+    } else {
+      lbl.textContent = w === 'student' ? '14HZ FOCUS' : 'STUDIO DRONE';
+      const m = this.ctx.createGain(); m.gain.value = 0.04; m.connect(this.ctx.destination);
+      const pair = w === 'student' ? [[200, -0.7], [214, 0.7]] : [[110, -0.5], [112, 0.5]];
+      pair.forEach(([f, pan]) => {
+        const o = this.ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+        const p = this.ctx.createStereoPanner(); p.pan.value = pan;
+        o.connect(p).connect(m); o.start(t); this.oscs.push(o);
+      });
+    }
+  },
+  clank() {
+    this.ensure();
+    const t = this.ctx.currentTime;
+    [520, 820, 1340].forEach((f, i) => {
+      const o = this.ctx.createOscillator(); o.type = 'triangle';
+      o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.88, t + 0.15);
+      const g = this.ctx.createGain(); g.gain.setValueAtTime(0.11 / (i + 1), t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+      o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t + 0.18);
+    });
+  },
+  drop() {
+    this.ensure();
+    const t = this.ctx.currentTime;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(28, t + 0.36);
+    g.gain.setValueAtTime(0.38, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+    o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t + 0.42);
+    this.clank();
+  }
+};
+window.toggleAudio = function() {
+  if (AudioMgr.on) AudioMgr.stop(); else AudioMgr.startForWorld(activeWorld);
+};
 
-const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 120);
-camera.position.set(0, 1.8, 8);
+// =========================================================================
+// 4. UI INTERACTIONS (CLINIC, GYM, STUDENT, HUB)
+// =========================================================================
+const WA_NUM = '919361905070';
 
-scene.add(new THREE.HemisphereLight(0x9FB4D6, 0x101218, 0.9));
-const pLight = new THREE.PointLight(0xB8D4E8, 2.0, 28);
-pLight.position.set(0, 3.2, -16); scene.add(pLight);
+let breathTimer = null;
+window.toggleBreath = function(open) {
+  document.getElementById('breathOverlay').classList.toggle('active', open);
+  clearInterval(breathTimer);
+  if (open) {
+    let s = 0; const c = document.getElementById('breathCue'); c.textContent = 'Inhale · 4s';
+    breathTimer = setInterval(() => { s = (s + 1) % 10; c.textContent = s < 4 ? 'Inhale · ' + (4 - s) + 's' : 'Exhale · ' + (10 - s) + 's'; }, 1000);
+  }
+};
+let clinicSymIdx = 0;
+window.toggleSym = function(btn, idx) {
+  document.querySelectorAll('.sym-row').forEach(r => r.classList.remove('open'));
+  btn.parentElement.classList.add('open');
+  clinicSymIdx = idx;
+};
+window.confirmClinic = function() {
+  const n = document.getElementById('cName').value.trim() || 'Guest Patient';
+  const tr = document.getElementById('cTrack').value, sl = document.getElementById('cSlot').value;
+  const ref = 'NILA-' + Math.floor(1000 + Math.random() * 9000);
+  document.getElementById('cRName').textContent = n;
+  document.getElementById('cRDet').innerHTML = tr + '<br/>' + sl + ' · Fairlands, Salem.';
+  document.getElementById('cRRef').textContent = 'REF: ' + ref;
+  const url = 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent('Hello Nila Medical Sanctuary (Demo), confirming ' + ref + ' for ' + n + ' (' + tr + ', ' + sl + ').');
+  document.getElementById('cWaLink').href = url;
+  window.open(url, '_blank', 'noopener');
+};
 
-// Obsidian Reflective Floor
-const floor = new THREE.Mesh(
-  new THREE.PlaneGeometry(40, 90),
-  new THREE.MeshStandardMaterial({ color: 0x0A0C12, metalness: 0.65, roughness: 0.25 })
-);
-floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -25); scene.add(floor);
+window.forgeGymPass = function() {
+  const n = (document.getElementById('gName').value || 'IRON MEMBER').toUpperCase();
+  const tr = document.getElementById('gTrack').value;
+  const ser = 'VJR-2026-' + Math.floor(1000 + Math.random() * 9000);
+  document.getElementById('gCardName').textContent = n;
+  document.getElementById('gCardMeta').innerHTML = 'TRACK: ' + tr + '<br/>SERIAL: ' + ser;
+  document.getElementById('gCardStat').textContent = 'PASS FORGED ✓';
+  const url = 'https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent('Hi Vajra Iron (Demo)! Booking floor assessment for ' + n + ' (' + tr + '). Pass: ' + ser);
+  document.getElementById('gWaLink').href = url;
+  AudioMgr.drop();
+  camShake = 0.25;
+  window.open(url, '_blank', 'noopener');
+};
 
-// Brutalist Corridor Ribs
-const ribMat = new THREE.MeshStandardMaterial({ color: 0x181C26, metalness: 0.4, roughness: 0.5 });
-for (let z = 2; z >= -26; z -= 4.5) {
-  [-4.2, 4.2].forEach(x => {
-    const col = new THREE.Mesh(new THREE.BoxGeometry(0.28, 5.2, 0.28), ribMat);
-    col.position.set(x, 2.6, z); scene.add(col);
+const raxQuips = ['"LIGHTWEIGHT BABY! Load another 20kg."', '"Gravity never sleeps. Neither do we."', '"Chalk up. One more clean rep."', '"Zero excuses. Respect the iron."'];
+let raxQ = 0;
+window.toggleRax = function() {
+  const w = document.getElementById('raxWidget'), t = document.getElementById('raxToggle');
+  w.classList.toggle('collapsed'); t.textContent = w.classList.contains('collapsed') ? '[+]' : '[–]';
+};
+window.pokeRax = function() {
+  raxQ = (raxQ + 1) % raxQuips.length;
+  document.getElementById('raxQuip').textContent = raxQuips[raxQ];
+  AudioMgr.clank();
+};
+
+// STUDENT VAULT + TERMINAL + DOSSIER
+const PROJECTS = [
+  { cat:'ai', label:'AI / LOCAL LLM', title:'Luna Companion 3B', desc:'Fine-tuned Qwen 2.5 3B local AI companion & Live2D VTuber pipeline engineered for 4GB VRAM GPUs with Kokoro-82M TTS.', metric:'Loss 1.026 · 4GB VRAM', tags:['Qwen 2.5 3B','Unsloth','Ollama','Kokoro-82M'], arch:'[Prompt] -> [BGE Vector Memory] -> [Luna Qwen 2.5 3B (RTX 3050)] -> [Kokoro-82M TTS + Live2D]' },
+  { cat:'iot', label:'IOT / EDGE OS', title:'Grassy Offline Room OS', desc:'Zero-cloud room automation combining an ESP8266 4-channel relay controller, local-AP HUD, and headless Ubuntu server.', metric:'0ms Cloud Latency', tags:['ESP8266','C++','Ubuntu Server'], arch:'[Mobile HUD] <--> [ESP8266 Local AP] <--> [4-Ch Opto-Relay] + [Lenovo E41-25 Edge Node]' },
+  { cat:'sec', label:'CYBERSECURITY', title:'Prodigy Stego Hunter v3', desc:'Automated Python CTF forensic pipeline sweeping PNG/JPG/BMP artifacts across LSB planes, EXIF headers & trailing bytes.', metric:'Multi-Layer Forensics', tags:['Python','Stego','CTF'], arch:'[Image] -> [Magic Bytes] -> [EXIF + EOF Extractor] -> [LSB Entropy Scan] -> [Flag Regex]' },
+  { cat:'ai', label:'AI / VISION', title:'IBVAP: Project Sentinel', desc:'Smart India Hackathon 2026 submission (PS #26187) delivering real-time YOLOv8 perimeter anomaly & crowd density alerts.', metric:'SIH 2026 · Real-Time', tags:['YOLOv8','OpenCV','FastAPI'], arch:'[Camera Feed] -> [OpenCV Sampler] -> [YOLOv8 Detector] -> [FastAPI Risk Alert HUD]' },
+  { cat:'sec', label:'AI SECURITY EVAL', title:'Gemma 4 Security Eval', desc:'Open-source offensive security & 50-CWE evaluation suite benchmarking local Ollama models on 4GB VRAM.', metric:'92% Accuracy · 50 CWEs', tags:['Ollama','CWE Eval','RTX 3050'], arch:'[50 CWE Suite] -> [Local Ollama Runner] -> [Refusal / Accuracy Scorer] -> [GitHub Report]' },
+  { cat:'web', label:'WEB SYSTEMS', title:'Prodigy Amp & Vault', desc:'Mobile-first music streaming platform (Supabase + Drive audio) alongside a dual-entry SQLite personal finance ledger.', metric:'246+ Active Users', tags:['Flask','Supabase','SQLite'], arch:'[Mobile Client] <--> [Supabase / Flask API] -> [Drive Audio Proxy & Dual-Entry Ledger]' }
+];
+function renderVault(f) {
+  const g = document.getElementById('vaultGrid'); g.innerHTML = '';
+  PROJECTS.filter(p => f === 'all' || p.cat === f).forEach(p => {
+    const c = document.createElement('div'); c.className = 'proj-card';
+    c.onclick = () => {
+      document.getElementById('dCat').textContent = p.label + ' · ' + p.metric;
+      document.getElementById('dTitle').textContent = p.title;
+      document.getElementById('dDesc').textContent = p.desc;
+      document.getElementById('dArch').textContent = p.arch;
+      document.getElementById('dTags').innerHTML = p.tags.map(t => '<span class="tag">' + t + '</span>').join('');
+      document.getElementById('drawerBg').classList.add('open');
+    };
+    c.innerHTML = '<div><div style="font-family:\'JetBrains Mono\',monospace;font-size:0.64rem;color:#38BDF8;">' + p.label + '</div><h3 style="font-size:1.05rem;margin-top:4px;">' + p.title + '</h3><p style="font-size:0.82rem;color:var(--muted);margin-top:5px;line-height:1.45;">' + p.desc + '</p></div><div style="font-family:\'JetBrains Mono\',monospace;font-size:0.68rem;color:#34D399;padding-top:8px;border-top:1px solid var(--line);display:flex;justify-content:space-between;"><span>' + p.metric + '</span><span>INSPECT ↗</span></div>';
+    g.appendChild(c);
   });
-  const top = new THREE.Mesh(new THREE.BoxGeometry(8.7, 0.22, 0.28), ribMat);
-  top.position.set(0, 5.2, z); scene.add(top);
+}
+renderVault('all');
+window.filterVault = function(cat, btn) {
+  btn.parentElement.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active'); renderVault(cat);
+};
+window.closeDrawer = function() { document.getElementById('drawerBg').classList.remove('open'); };
+window.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+const TERM_DB = {
+  help: 'Commands: whoami | ls projects | ctf | benchmarks | hardware | clear',
+  whoami: 'R. Dinesh ("Prodigy") · B.E. Cyber Security · Salem, TN\nGoal: SOC Analyst, Security Researcher & Systems Builder.',
+  'ls projects': 'luna-companion-3b/  grassy-room-os/  stego-hunter-v3/\nibvap-sentinel/     gemma4-sec-eval/ prodigy-amp-vault/',
+  ctf: '[+] INCURSION 2026 24h CTF Team Captain\n[+] TryHackMe Gold League · AURA CTF Challenge Author\n[+] Smart India Hackathon 2026 · CATCH Hackathon Finalist',
+  benchmarks: '[RTX 3050 4GB] Luna Qwen 2.5 3B: 1.026 loss\n[RTX 3050 4GB] Gemma 4 Security Eval: 46/50 (92.0%)\n[Streak] 100 Days of 100 Python Projects: 100/100',
+  hardware: 'Primary: MSI Thin A15 (Ryzen 5, 16GB DDR5, RTX 3050 4GB)\nEdge Lab: Lenovo E41-25 (Ubuntu Server) + ESP8266 4-Ch Relays'
+};
+window.runTerm = function(raw) {
+  const cmd = raw.trim().toLowerCase(), out = document.getElementById('termOut');
+  if (!cmd) return;
+  if (cmd === 'clear') { out.innerHTML = ''; return; }
+  out.innerHTML += '<div><span style="color:#34D399;">prodigy@kali:~$</span> ' + raw.replace(/</g, '&lt;') + '</div>';
+  out.innerHTML += '<div style="color:' + (TERM_DB[cmd] ? '#C9D8FF' : '#F87171') + ';white-space:pre-wrap;margin-bottom:6px;">' + (TERM_DB[cmd] || ('bash: ' + cmd + ': not found. Try "help".')) + '</div>';
+  out.scrollTop = out.scrollHeight;
+};
+window.updateDossier = function() {
+  const t = document.getElementById('sInq').value, o = document.getElementById('sOrg').value || 'Prospective Partner';
+  document.getElementById('dossierText').textContent = 'INQUIRY: ' + t + '\nFROM: ' + o + '\n-----------------------------\nCANDIDATE: R. DINESH ("PRODIGY")\nDEGREE: B.E. CYBER SECURITY\nGITHUB: github.com/rdineshd176-png';
+};
+window.copyDossier = function() {
+  const txt = document.getElementById('dossierText').textContent;
+  if (navigator.clipboard) navigator.clipboard.writeText(txt);
+  document.getElementById('sCopyStat').textContent = 'COPIED ✓';
+  window.open('https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+};
+
+// =========================================================================
+// 5. UNIFIED 4-WORLD THREE.JS ENGINE (ZERO GLSL ERRORS + ACTION-MOVIE CAMERAS)
+// =========================================================================
+let hubScene, clinicScene, gymScene, stuScene;
+let hubCore, hubCoreMat, hubLight;
+let clinicAst, clinicCore, clinicRings = [], clinicRipples = [];
+let gymBarbell, gymPlates = [], gymBagPivot, gymChalk, gymTotalKg = 20, gymCamMode = 'auto';
+let stuGyro, stuCore, stuCoreMat, stuPt, stuLeds = [], stuMode = 'sec';
+
+const HUB_TRIADS = {
+  relief:  { col: 0xC9B082, cap: 'Clinics: sunlit 3D travertine sanctuary, 0.1 Hz somatic rhythm, and 6 Hz stereo binaural calm.' },
+  drive:   { col: 0xE06338, cap: 'Gyms: 10-station underground iron hall with action-movie camera choreography and 128 BPM pump.' },
+  clarity: { col: 0x38BDF8, cap: 'Students: step inside a live 3D Cyber-Lab with dual monitors, 42U server rack, and IoT bench.' }
+};
+window.setHubTriad = function(k, btn) {
+  btn.parentElement.querySelectorAll('.triad-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('hubTriadCap').textContent = HUB_TRIADS[k].cap;
+  if (hubCoreMat) hubCoreMat.color.setHex(HUB_TRIADS[k].col);
+  if (hubLight) hubLight.color.setHex(HUB_TRIADS[k].col);
+};
+
+const GYM_CAMS = {
+  auto:      { spec: '<strong>Action Spline Auto:</strong> Scroll to dolly through all 10 3D equipment stations with cinematic banking and low-angle sweeps.' },
+  dumbbells: { pos: [0.6, 1.55, 1.4],  look: [-3.6, 0.9, -2.5], roll: -0.05, spec: '<strong>Dumbbell &amp; Kettlebell Bay:</strong> Low-angle tracking shot across 12 hex dumbbells, color-ringed kettlebells, and magnesium chalk bowl.' },
+  rack:      { pos: [0.0, 1.65, -9.2], look: [0.0, 1.55, -14.2], roll: 0.0,  spec: '<strong>Olympic Power Rack:</strong> Hero close-up framing the oak deadlift platform and live loadable competition barbell.' },
+  cables:    { pos: [0.8, 1.85, -21.2],look: [-3.2, 1.35, -27.0], roll: 0.06, spec: '<strong>Cable Crossover &amp; Bench Alley:</strong> Dynamic side-angle Dutch tilt across the 10-brick weight stacks and stitched leather bench press.' },
+  heavy:     { pos: [-0.4, 1.4, -28.8],look: [-2.6, 1.9, -34.5], roll: -0.06, spec: '<strong>Heavy Bag &amp; 45° Leg Press:</strong> Action upward angle on the swaying leather heavy bag opposite the chrome-rail leg press.' },
+  flyover:   { spec: '<strong>Drone Flyover Mode:</strong> Continuous high-altitude orbital sweep showcasing all 10 stations, backlit mirrors, and neon vault wall.' }
+};
+window.setGymCam = function(mode, btn) {
+  gymCamMode = mode;
+  if (btn) { btn.parentElement.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+  document.getElementById('gymCamSpec').innerHTML = GYM_CAMS[mode].spec;
+  AudioMgr.clank();
+};
+
+const STU_MODES = {
+  sec: { col: 0x38BDF8, pos: [0.0, 2.0, 4.6],  look: [0.0, 1.35, -0.5], text: '<strong>Cyber-Lab Camera — Kali Workstation:</strong> Dual-monitor offensive/defensive setup for CTF forensics, Burp Suite web testing, and SIEM log triage.' },
+  ai:  { col: 0x818CF8, pos: [-0.8, 2.1, 3.8], look: [-3.2, 1.5, -1.2], text: '<strong>Cyber-Lab Camera — 42U AI Server Rack:</strong> Dedicated local LLM inference &amp; Unsloth 3B model benchmarking node (RTX 3050 4GB + Ubuntu Edge).' },
+  iot: { col: 0x34D399, pos: [0.9, 1.9, 3.8],  look: [3.1, 1.15, -1.0], text: '<strong>Cyber-Lab Camera — IoT Hardware Bench:</strong> ESP8266 4-channel relay room controller, MQ135 air sensors, and offline local-AP firmware prototyping.' }
+};
+window.setStuMode = function(k, btn) {
+  stuMode = k;
+  btn.parentElement.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('stuModeInfo').innerHTML = STU_MODES[k].text;
+  if (stuCoreMat) stuCoreMat.color.setHex(STU_MODES[k].col);
+  if (stuPt) stuPt.color.setHex(STU_MODES[k].col);
+};
+
+// Procedural CanvasTexture Helpers
+function makeTex(w, h, fn) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  fn(c.getContext('2d'), w, h);
+  return new THREE.CanvasTexture(c);
 }
 
-// Beat 2: 3D Emotional Resonance Core (z = -16)
-const coreMat = new THREE.MeshStandardMaterial({ color: 0xB8D4E8, wireframe: true, emissive: 0x2B4C7E, emissiveIntensity: 0.7 });
-const resCore = new THREE.Mesh(new THREE.IcosahedronGeometry(1.15, 2), coreMat);
-resCore.position.set(0, 2.1, -16); scene.add(resCore);
+const canvas = document.getElementById('webgl-canvas');
+if (typeof THREE !== 'undefined' && canvas) {
+  try {
+    const isMob = window.innerWidth <= 768;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMob ? 1.5 : 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
 
-// Beat 3: Three Diverging Glowing Portal Arches (-38 deg Clinic, 0 deg Gym, +38 deg Student)
-const portalDefs = [
-  { x: -6.2, z: -33, ry: 0.52, color: 0xB8D4E8 },
-  { x:  0.0, z: -35, ry: 0.0,  color: 0xE06338 },
-  { x:  6.2, z: -33, ry: -0.52, color: 0x7AA2F7 }
+    function getFov() {
+      const asp = window.innerWidth / Math.max(1, window.innerHeight);
+      return asp < 0.85 ? 64 : 52;
+    }
+    const camera = new THREE.PerspectiveCamera(getFov(), window.innerWidth / window.innerHeight, 0.1, 140);
+
+    // ---------------------------------------------------------------------
+    // SCENE 0: HUB CORRIDOR
+    // ---------------------------------------------------------------------
+    hubScene = new THREE.Scene();
+    hubScene.background = new THREE.Color(0x06070A);
+    hubScene.fog = new THREE.FogExp2(0x06070A, 0.032);
+    hubScene.add(new THREE.HemisphereLight(0x9FB4D6, 0x101218, 0.95));
+    hubLight = new THREE.PointLight(0xC9B082, 2.2, 28); hubLight.position.set(0, 3.2, -16); hubScene.add(hubLight);
+    const hFloor = new THREE.Mesh(new THREE.PlaneGeometry(40, 90), new THREE.MeshStandardMaterial({ color: 0x0A0C12, metalness: 0.6, roughness: 0.25 }));
+    hFloor.rotation.x = -Math.PI / 2; hFloor.position.set(0, 0, -25); hubScene.add(hFloor);
+    const hRib = new THREE.MeshStandardMaterial({ color: 0x181C26, metalness: 0.4, roughness: 0.5 });
+    for (let z = 2; z >= -26; z -= 4.5) {
+      [-4.0, 4.0].forEach(x => { const c = new THREE.Mesh(new THREE.BoxGeometry(0.26, 5.2, 0.26), hRib); c.position.set(x, 2.6, z); hubScene.add(c); });
+      const tp = new THREE.Mesh(new THREE.BoxGeometry(8.3, 0.22, 0.26), hRib); tp.position.set(0, 5.2, z); hubScene.add(tp);
+    }
+    hubCoreMat = new THREE.MeshStandardMaterial({ color: 0xC9B082, wireframe: true, emissive: 0x2B4C7E, emissiveIntensity: 0.7 });
+    hubCore = new THREE.Mesh(new THREE.IcosahedronGeometry(1.1, 2), hubCoreMat);
+    hubCore.position.set(0, 2.1, -16); hubScene.add(hubCore);
+    function makeDoorNeonTex(title, sub, hexStr) {
+      return makeTex(512, 160, (ctx, w, h) => {
+        ctx.fillStyle = '#07080D'; ctx.fillRect(0, 0, w, h);
+        ctx.shadowColor = hexStr; ctx.shadowBlur = 24;
+        ctx.strokeStyle = hexStr; ctx.lineWidth = 5; ctx.strokeRect(10, 10, w - 20, h - 20);
+        ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 54px Impact, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(title, w / 2, 86);
+        ctx.shadowBlur = 10; ctx.fillStyle = hexStr; ctx.font = 'bold 20px monospace';
+        ctx.fillText(sub, w / 2, 130);
+      });
+    }
+    const hubDoorLeaves = [];
+    const doorWallMat = new THREE.MeshStandardMaterial({ color: 0x10131C, metalness: 0.35, roughness: 0.65 });
+    const doorLeafMat = new THREE.MeshStandardMaterial({ color: 0x181D2A, metalness: 0.6, roughness: 0.32 });
+    const handleMat   = new THREE.MeshStandardMaterial({ color: 0xE2E8F0, metalness: 0.85, roughness: 0.18 });
+
+    [
+      { x: -5.6, z: -33, ry: 0.46, c: 0xC9B082, hex: '#E5C687', title: 'NILA SANCTUARY', sub: 'WING 01 · MEDICAL CLINIC' },
+      { x:  0.0, z: -35, ry: 0.0,  c: 0xE06338, hex: '#FF7B47', title: 'VAJRA IRON',     sub: 'WING 02 · 3D GYM FLOOR' },
+      { x:  5.6, z: -33, ry: -0.46,c: 0x38BDF8, hex: '#38BDF8', title: 'PRODIGY LAB',    sub: 'WING 03 · CYBER PORTFOLIO' }
+    ].forEach(d => {
+      const g = new THREE.Group(); g.position.set(d.x, 0, d.z); g.rotation.y = d.ry;
+      // Architectural Wall Surround (Left, Right, and Upper Header Wall)
+      const wL = new THREE.Mesh(new THREE.BoxGeometry(1.1, 5.6, 0.45), doorWallMat); wL.position.set(-1.9, 2.8, 0); g.add(wL);
+      const wR = new THREE.Mesh(new THREE.BoxGeometry(1.1, 5.6, 0.45), doorWallMat); wR.position.set( 1.9, 2.8, 0); g.add(wR);
+      const wT = new THREE.Mesh(new THREE.BoxGeometry(4.9, 1.8, 0.45), doorWallMat); wT.position.set( 0.0, 4.7, 0); g.add(wT);
+      // Glowing Neon Door Frame Trim
+      const gm = new THREE.MeshBasicMaterial({ color: d.c });
+      const fL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 3.85, 0.5), gm); fL.position.set(-1.32, 1.92, 0); g.add(fL);
+      const fR = new THREE.Mesh(new THREE.BoxGeometry(0.1, 3.85, 0.5), gm); fR.position.set( 1.32, 1.92, 0); g.add(fR);
+      const fT = new THREE.Mesh(new THREE.BoxGeometry(2.74, 0.1, 0.5), gm); fT.position.set( 0.0, 3.82, 0); g.add(fT);
+      // Threshold Step
+      const step = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.12, 0.9), doorWallMat); step.position.set(0, 0.06, 0.3); g.add(step);
+      // Real Double 3D Doors with Metallic Handles & Glowing Center Seam
+      const leftPivot = new THREE.Group(); leftPivot.position.set(-1.26, 0, 0);
+      const dL = new THREE.Mesh(new THREE.BoxGeometry(1.22, 3.74, 0.14), doorLeafMat); dL.position.set(0.61, 1.87, 0); leftPivot.add(dL);
+      const hL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.48, 0.12), handleMat); hL.position.set(1.06, 1.6, 0.12); leftPivot.add(hL);
+      const rightPivot = new THREE.Group(); rightPivot.position.set(1.26, 0, 0);
+      const dR = new THREE.Mesh(new THREE.BoxGeometry(1.22, 3.74, 0.14), doorLeafMat); dR.position.set(-0.61, 1.87, 0); rightPivot.add(dR);
+      const hR = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.48, 0.12), handleMat); hR.position.set(-1.06, 1.6, 0.12); rightPivot.add(hR);
+      g.add(leftPivot, rightPivot);
+      hubDoorLeaves.push({ leftPivot, rightPivot });
+      // Warm Interior Light Plane behind the door
+      const backGlow = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 3.7), new THREE.MeshBasicMaterial({ color: d.c, transparent: true, opacity: 0.28 }));
+      backGlow.position.set(0, 1.87, -0.2); g.add(backGlow);
+      // Overhead Neon Wall Signboard Mounted Above the Door
+      const neonSign = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.4, 1.05),
+        new THREE.MeshBasicMaterial({ map: makeDoorNeonTex(d.title, d.sub, d.hex) })
+      );
+      neonSign.position.set(0, 4.72, 0.25); g.add(neonSign);
+      const signLight = new THREE.PointLight(d.c, 1.4, 10); signLight.position.set(0, 4.5, 1.2); g.add(signLight);
+      hubScene.add(g);
+    });
+
+    // ---------------------------------------------------------------------
+    // SCENE 1: NILA MEDICAL SANCTUARY (3D TRAVERTINE COLONNADE + WATER BASIN + ASTROLABE)
+    // ---------------------------------------------------------------------
+    clinicScene = new THREE.Scene();
+    clinicScene.background = new THREE.Color(0xEEF1F4);
+    clinicScene.fog = new THREE.FogExp2(0xEEF1F4, 0.032);
+    clinicScene.add(new THREE.HemisphereLight(0xFFFDF7, 0x99A6B5, 1.15));
+    const cSun = new THREE.DirectionalLight(0xFFF3DE, 1.0); cSun.position.set(5, 9, 6); clinicScene.add(cSun);
+    const matStone = new THREE.MeshStandardMaterial({ color: 0xE6E9EE, roughness: 0.72, metalness: 0.05 });
+    const matGold = new THREE.MeshStandardMaterial({ color: 0xB89B67, metalness: 0.72, roughness: 0.24 });
+    const cFloor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), matStone);
+    cFloor.rotation.x = -Math.PI / 2; cFloor.position.y = -2.2; clinicScene.add(cFloor);
+    // Reflective Tranquil Water Basin + Concentric Gold Ripple Rings
+    const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.6, 0.16, 48), new THREE.MeshStandardMaterial({ color: 0xDCE5ED, metalness: 0.55, roughness: 0.15 }));
+    basin.position.set(0, -2.12, -1.5); clinicScene.add(basin);
+    for (let i = 0; i < 3; i++) {
+      const rip = new THREE.Mesh(new THREE.TorusGeometry(1.1 + i * 0.85, 0.015, 8, 64), matGold);
+      rip.rotation.x = Math.PI / 2; rip.position.set(0, -2.02, -1.5);
+      clinicScene.add(rip); clinicRipples.push(rip);
+    }
+    // 6 Architectural Sanctuary Colonnade Pillars
+    for (let i = 0; i < 6; i++) {
+      const ang = (i / 6) * Math.PI * 2 + 0.3;
+      const pil = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 7.5, 18), matStone);
+      pil.position.set(Math.cos(ang) * 5.6, 1.55, -1.5 + Math.sin(ang) * 4.8);
+      clinicScene.add(pil);
+    }
+    clinicAst = new THREE.Group(); clinicAst.position.set(0, 0.35, -1.5); clinicScene.add(clinicAst);
+    clinicCore = new THREE.Mesh(new THREE.SphereGeometry(0.88, 36, 36), new THREE.MeshStandardMaterial({ color: 0xF5EFE2, metalness: 0.18, roughness: 0.12, transparent: true, opacity: 0.78 }));
+    clinicAst.add(clinicCore);
+    [1.45, 1.88, 2.32, 2.75].forEach((rad, i) => {
+      const rg = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.016 - i * 0.002, 12, 72), matGold);
+      rg.rotation.x = i * 0.55; rg.rotation.y = i * 0.4;
+      clinicAst.add(rg); clinicRings.push(rg);
+    });
+
+    // ---------------------------------------------------------------------
+    // SCENE 2: VAJRA IRON — COMPLETE 10-STATION ACTION-MOVIE 3D GYM
+    // ---------------------------------------------------------------------
+    gymScene = new THREE.Scene();
+    gymScene.background = new THREE.Color(0x090A0D);
+    gymScene.fog = new THREE.FogExp2(0x090A0D, 0.02);
+    gymScene.add(new THREE.HemisphereLight(0x9BB0C9, 0x2B1E18, 1.1));
+    const gDir = new THREE.DirectionalLight(0xFFE7D6, 0.95); gDir.position.set(6, 12, 8); gymScene.add(gDir);
+
+    const rubberTex = makeTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#141519'; ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 1600; i++) { ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.04)' : 'rgba(224,99,56,0.03)'; ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.strokeRect(1, 1, w - 2, h - 2);
+    });
+    rubberTex.wrapS = rubberTex.wrapT = THREE.RepeatWrapping; rubberTex.repeat.set(8, 28);
+    const oakTex = makeTex(256, 256, (ctx, w, h) => {
+      for (let i = 0; i < 8; i++) { ctx.fillStyle = i % 2 === 0 ? '#7D4E24' : '#966232'; ctx.fillRect(i * 32, 0, 31, h); }
+    });
+    function makePoster(l1, l2, col) {
+      return makeTex(384, 512, (ctx, w, h) => {
+        ctx.fillStyle = '#111216'; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = col; ctx.lineWidth = 10; ctx.strokeRect(16, 16, w - 32, h - 32);
+        ctx.fillStyle = '#F2EFEA'; ctx.font = 'bold 62px Impact,sans-serif'; ctx.textAlign = 'center'; ctx.fillText(l1, w / 2, 215);
+        ctx.fillStyle = col; ctx.fillText(l2, w / 2, 295);
+        ctx.fillStyle = '#888'; ctx.font = 'bold 18px monospace'; ctx.fillText('VAJRA IRON', w / 2, 445);
+      });
+    }
+    const neonTex = makeTex(512, 128, (ctx, w, h) => {
+      ctx.fillStyle = '#0B0B0D'; ctx.fillRect(0, 0, w, h);
+      ctx.shadowColor = '#FF6A33'; ctx.shadowBlur = 20; ctx.strokeStyle = '#FF7B47'; ctx.lineWidth = 4; ctx.strokeRect(12, 12, w - 24, h - 24);
+      ctx.fillStyle = '#FFD7C4'; ctx.font = 'bold 72px Impact,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('VAJRA IRON', w / 2, 90);
+    });
+    function makePlateTex(lbl, hex) {
+      return makeTex(192, 192, (ctx, w, h) => {
+        ctx.fillStyle = '#18191E'; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#' + hex.toString(16).padStart(6, '0'); ctx.lineWidth = 16;
+        ctx.beginPath(); ctx.arc(96, 96, 80, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#F2EFEA'; ctx.font = 'bold 30px Impact,sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(lbl, 96, 56); ctx.fillText('VAJRA', 96, 152);
+      });
+    }
+
+    const mSteel = new THREE.MeshStandardMaterial({ color: 0x2E323B, metalness: 0.48, roughness: 0.4 });
+    const mIron  = new THREE.MeshStandardMaterial({ color: 0x1D1F24, metalness: 0.42, roughness: 0.5 });
+    const mChrom = new THREE.MeshStandardMaterial({ color: 0xDAE0EA, metalness: 0.72, roughness: 0.18 });
+    const mCop   = new THREE.MeshStandardMaterial({ color: 0xE06338, metalness: 0.55, roughness: 0.3, emissive: 0x3D1408, emissiveIntensity: 0.45 });
+    const mLeath = new THREE.MeshStandardMaterial({ color: 0x1A191D, metalness: 0.08, roughness: 0.65 });
+    const mRub   = new THREE.MeshStandardMaterial({ color: 0x15161A, roughness: 0.85 });
+    const mWall  = new THREE.MeshStandardMaterial({ color: 0x121318, roughness: 0.85 });
+    const mMir   = new THREE.MeshStandardMaterial({ color: 0x263240, metalness: 0.78, roughness: 0.12, emissive: 0x0D1520, emissiveIntensity: 0.55 });
+
+    const gFloor = new THREE.Mesh(new THREE.PlaneGeometry(14, 76), new THREE.MeshStandardMaterial({ map: rubberTex, roughness: 0.82 }));
+    gFloor.rotation.x = -Math.PI / 2; gFloor.position.set(0, 0, -23); gymScene.add(gFloor);
+    [-1.8, 1.8].forEach(x => {
+      const s = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 68), new THREE.MeshBasicMaterial({ color: 0xE06338, transparent: true, opacity: 0.35 }));
+      s.rotation.x = -Math.PI / 2; s.position.set(x, 0.005, -22); gymScene.add(s);
+    });
+    [-6.2, 6.2].forEach(x => { const w = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5.4, 74), mWall); w.position.set(x, 2.7, -23); gymScene.add(w); });
+    const gBack = new THREE.Mesh(new THREE.BoxGeometry(12.8, 5.4, 0.4), mWall); gBack.position.set(0, 2.7, -54); gymScene.add(gBack);
+
+    // Overhead Rafters + Spotlights + Volumetric Cones
+    const coneMat = new THREE.MeshBasicMaterial({ color: 0xFFE3C2, transparent: true, opacity: 0.045, side: THREE.DoubleSide, depthWrite: false });
+    for (let z = 4; z >= -48; z -= 8.5) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(12.6, 0.24, 0.26), mSteel); b.position.set(0, 5.0, z); gymScene.add(b);
+      const sh = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.22, 10), mSteel); sh.position.set(0, 4.2, z); gymScene.add(sh);
+      const bl = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), new THREE.MeshBasicMaterial({ color: 0xFFE3C2 })); bl.position.set(0, 4.08, z); gymScene.add(bl);
+      const vc = new THREE.Mesh(new THREE.ConeGeometry(2.4, 4.0, 14, 1, true), coneMat); vc.position.set(0, 2.1, z); gymScene.add(vc);
+      const pl = new THREE.PointLight(0xFFD6B5, 1.4, 17, 1.5); pl.position.set(0, 3.85, z); gymScene.add(pl);
+    }
+    // Mirrors & Posters
+    [[-6, -3, Math.PI / 2], [6, -3, -Math.PI / 2], [-6, -27, Math.PI / 2], [6, -27, -Math.PI / 2]].forEach(([x, z, ry]) => {
+      const g = new THREE.Group(); g.position.set(x, 1.85, z); g.rotation.y = ry;
+      g.add(new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.5, 0.08), mIron));
+      const gl = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.3), mMir); gl.position.z = 0.045; g.add(gl);
+      const led = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.05, 0.05), new THREE.MeshBasicMaterial({ color: 0xFF7B47 })); led.position.set(0, 1.28, 0.04); g.add(led);
+      gymScene.add(g);
+    });
+    [[-6, -15, Math.PI / 2, 'EARN THE', 'IRON', '#E06338'], [6, -15, -Math.PI / 2, 'NO', 'EXCUSES', '#FF7B47'], [-6, -39, Math.PI / 2, 'LIGHTWEIGHT', 'BABY', '#E5B82A'], [6, -39, -Math.PI / 2, 'DISCIPLINE', '> MOOD', '#E06338']].forEach(([x, z, ry, l1, l2, c]) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 2.25), new THREE.MeshBasicMaterial({ map: makePoster(l1, l2, c) }));
+      m.position.set(x, 2.3, z); m.rotation.y = ry; gymScene.add(m);
+    });
+
+    // Station 1: 2-Tier Hex Dumbbell Rack
+    (function() {
+      const r = new THREE.Group(); r.position.set(-3.8, 0, -2.5); r.rotation.y = Math.PI / 2;
+      [-1.4, 0, 1.4].forEach(x => {
+        const ba = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, 0.68), mSteel); ba.position.set(x, 0.04, 0); r.add(ba);
+        const po = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.02, 0.08), mSteel); po.position.set(x, 0.51, -0.18); r.add(po);
+        const lg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.65, 0.08), mSteel); lg.position.set(x, 0.325, 0.22); r.add(lg);
+      });
+      [0.52, 0.98].forEach((y, ti) => {
+        const tr = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.05, 0.36), mSteel); tr.position.set(0, y, ti === 0 ? 0.08 : -0.06); tr.rotation.x = 0.16; r.add(tr);
+        const lp = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.06, 0.03), mCop); lp.position.set(0, y - 0.01, (ti === 0 ? 0.08 : -0.06) + 0.18); r.add(lp);
+        for (let i = 0; i < 6; i++) {
+          const rad = ti === 0 ? 0.095 + i * 0.005 : 0.068 + i * 0.004;
+          const db = new THREE.Group();
+          const h = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.15, 8), mChrom); h.rotation.z = Math.PI / 2; db.add(h);
+          [-1, 1].forEach(s => { const hd = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, 0.085, 6), mIron); hd.rotation.z = Math.PI / 2; hd.position.x = s * 0.105; db.add(hd); });
+          db.rotation.y = Math.PI / 2; db.position.set(-1.15 + i * 0.46, y + rad + 0.025, ti === 0 ? 0.08 : -0.06); r.add(db);
+        }
+      });
+      gymScene.add(r);
+    })();
+    // Station 2: Kettlebell Rack + Chalk Bowl
+    (function() {
+      const kr = new THREE.Group(); kr.position.set(3.8, 0, -2.2); kr.rotation.y = -Math.PI / 2;
+      [-0.95, 0.95].forEach(x => {
+        const f = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.96, 0.07), mSteel); f.position.set(x, 0.48, 0.22); kr.add(f);
+        const b = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.96, 0.07), mSteel); b.position.set(x, 0.48, -0.22); kr.add(b);
+      });
+      const cols = [0xD12E2E, 0xE5B82A, 0x2E9E5B, 0xE06338];
+      [0.42, 0.92].forEach((y, ti) => {
+        const sh = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.05, 0.52), mSteel); sh.position.set(0, y, 0); kr.add(sh);
+        for (let i = 0; i < 4; i++) {
+          const kb = new THREE.Group(), rad = ti === 0 ? 0.115 : 0.092;
+          const bd = new THREE.Mesh(new THREE.SphereGeometry(rad, 12, 12), mIron); bd.position.y = rad; kb.add(bd);
+          const hd = new THREE.Mesh(new THREE.TorusGeometry(rad * 0.68, 0.018, 8, 14), mIron); hd.position.y = rad * 1.68; kb.add(hd);
+          const rg = new THREE.Mesh(new THREE.TorusGeometry(rad * 0.72, 0.012, 6, 14), new THREE.MeshBasicMaterial({ color: cols[i] })); rg.rotation.x = Math.PI / 2; rg.position.y = rad * 1.5; kb.add(rg);
+          kb.position.set(-0.68 + i * 0.45, y + 0.025, 0); kr.add(kb);
+        }
+      });
+      gymScene.add(kr);
+      const ch = new THREE.Group(); ch.position.set(3.6, 0, -4.4);
+      const ft = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.06, 8), mSteel); ft.position.y = 0.03; ch.add(ft);
+      const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.96, 8), mChrom); pl.position.y = 0.51; ch.add(pl);
+      const bw = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.14, 0.18, 14), mSteel); bw.position.y = 1.04; ch.add(bw);
+      const md = new THREE.Mesh(new THREE.SphereGeometry(0.19, 10, 8), new THREE.MeshStandardMaterial({ color: 0xF3F2EE, roughness: 0.95 })); md.scale.set(1, 0.45, 1); md.position.y = 1.12; ch.add(md);
+      gymScene.add(ch);
+    })();
+    // Station 3: Olympic Platform + Power Rack + Live Barbell
+    gymBarbell = new THREE.Group();
+    (function() {
+      const p = new THREE.Group(); p.position.set(0, 0, -15);
+      const rb = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.07, 3.4), mRub); rb.position.y = 0.035; p.add(rb);
+      const ok = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.082, 3.32), new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.55 })); ok.position.y = 0.041; p.add(ok);
+      const tr = new THREE.Mesh(new THREE.BoxGeometry(5.06, 0.05, 3.46), mCop); tr.position.y = 0.025; p.add(tr);
+      [[-1.18, -0.82], [1.18, -0.82], [-1.18, 0.82], [1.18, 0.82]].forEach(([px, pz]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.55, 0.11), mSteel); m.position.set(px, 1.345, pz); p.add(m); });
+      [-1.18, 1.18].forEach(px => {
+        const tp = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 1.75), mSteel); tp.position.set(px, 2.57, 0); p.add(tp);
+        const sp = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 1.65), mCop); sp.position.set(px, 0.92, 0); p.add(sp);
+        const jc = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.22), mCop); jc.position.set(px, 1.52, 0.92); p.add(jc);
+      });
+      const bt = new THREE.Mesh(new THREE.BoxGeometry(2.47, 0.1, 0.1), mSteel); bt.position.set(0, 2.57, -0.82); p.add(bt);
+      const pb = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 2.36, 10), mChrom); pb.rotation.z = Math.PI / 2; pb.position.set(0, 2.5, 0.82); p.add(pb);
+      gymScene.add(p);
+
+      gymBarbell.position.set(0, 1.6, -14.08);
+      const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 1.38, 12), mChrom); sh.rotation.z = Math.PI / 2; gymBarbell.add(sh);
+      [-1, 1].forEach(s => {
+        const co = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.045, 12), mCop); co.rotation.z = Math.PI / 2; co.position.x = s * 0.69; gymBarbell.add(co);
+        const sl = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.56, 12), mChrom); sl.rotation.z = Math.PI / 2; sl.position.x = s * 0.99; gymBarbell.add(sl);
+      });
+      gymScene.add(gymBarbell);
+    })();
+    // Stations 4–10: Cable Crossover, Bench Press, 45° Leg Press, Heavy Bag, Plate Tree, Pull-Up Rig, Neon Wall
+    (function() {
+      const rig = new THREE.Group(); rig.position.set(-3.9, 0, -27); rig.rotation.y = Math.PI / 2;
+      [-1.25, 1.25].forEach(tx => {
+        const ba = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.08, 0.76), mSteel); ba.position.set(tx, 0.04, 0); rig.add(ba);
+        [-0.24, 0.24].forEach(ox => { const c = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.5, 0.08), mSteel); c.position.set(tx + ox, 1.25, 0); rig.add(c); });
+        [-0.1, 0.1].forEach(gx => { const rd = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 2.35, 8), mChrom); rd.position.set(tx + gx, 1.22, 0); rig.add(rd); });
+        for (let b = 0; b < 10; b++) { const br = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.085, 0.24), mIron); br.position.set(tx, 0.22 + b * 0.11, 0); rig.add(br); }
+        const pn = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.03, 0.3), mCop); pn.position.set(tx, 0.77, 0.06); rig.add(pn);
+        const cb = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.05, 6), mChrom); cb.position.set(tx, 1.75, 0.26); rig.add(cb);
+        const hd = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.014, 6, 12), mCop); hd.position.set(tx, 1.2, 0.26); rig.add(hd);
+      });
+      const brd = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.12, 0.14), mSteel); brd.position.set(0, 2.48, 0); rig.add(brd);
+      gymScene.add(rig);
+
+      const bp = new THREE.Group(); bp.position.set(3.6, 0, -26); bp.rotation.y = -Math.PI / 2;
+      const bf = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.07, 0.09), mSteel); bf.position.set(0, 0.035, 0.62); bp.add(bf);
+      const bb = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.07, 0.1), mSteel); bb.position.set(0, 0.035, -0.58); bp.add(bb);
+      const sp = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.08, 1.25), mSteel); sp.position.set(0, 0.05, 0.02); bp.add(sp);
+      [-0.35, 0.5].forEach(z => { const lg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.42, 0.08), mSteel); lg.position.set(0, 0.24, z); bp.add(lg); });
+      const pd = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.09, 1.28), mLeath); pd.position.set(0, 0.48, 0.12); bp.add(pd);
+      [-0.56, 0.56].forEach(x => {
+        const up = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.15, 0.08), mSteel); up.position.set(x, 0.575, -0.58); bp.add(up);
+        const cr = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, 0.14), mCop); cr.position.set(x, 1.15, -0.58); bp.add(cr);
+      });
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 2.0, 10), mChrom); bar.rotation.z = Math.PI / 2; bar.position.set(0, 1.17, -0.58); bp.add(bar);
+      [-0.78, 0.78].forEach(x => { const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.06, 16), new THREE.MeshStandardMaterial({ color: 0xC62828, roughness: 0.45 })); pl.rotation.z = Math.PI / 2; pl.position.set(x, 1.17, -0.58); bp.add(pl); });
+      gymScene.add(bp);
+
+      const lp = new THREE.Group(); lp.position.set(3.7, 0, -34.5); lp.rotation.y = -Math.PI * 0.65;
+      const lb = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.1, 2.2), mSteel); lb.position.set(0, 0.05, 0); lp.add(lb);
+      const st = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.09, 0.48), mLeath); st.position.set(0, 0.45, -0.55); lp.add(st);
+      const bk = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.09, 0.85), mLeath); bk.position.set(0, 0.78, -0.92); bk.rotation.x = Math.PI / 3; lp.add(bk);
+      const bs = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.65, 0.12), mSteel); bs.position.set(0, 0.36, -0.86); lp.add(bs);
+      [-0.36, 0.36].forEach(x => { const rl = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.15, 10), mChrom); rl.position.set(x, 1.05, 0.25); rl.rotation.x = -Math.PI / 4; lp.add(rl); });
+      const sl = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.62, 0.08), mSteel); sl.position.set(0, 1.48, 0.62); sl.rotation.x = Math.PI / 4; lp.add(sl);
+      const ab = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.07, 0.09), mCop); ab.position.set(0, 1.72, 0.84); ab.rotation.x = Math.PI / 4; lp.add(ab);
+      [-0.58, 0.58].forEach(x => { const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.07, 16), mIron); pl.rotation.z = Math.PI / 2; pl.position.set(x, 1.38, 0.55); lp.add(pl); });
+      gymScene.add(lp);
+
+      gymBagPivot = new THREE.Group(); gymBagPivot.position.set(-3.7, 4.9, -34.5);
+      const ch = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.9, 8), mChrom); ch.position.y = -0.95; gymBagPivot.add(ch);
+      const bg = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 1.48, 18), mLeath); bg.position.y = -2.65; gymBagPivot.add(bg);
+      const bd = new THREE.Mesh(new THREE.CylinderGeometry(0.246, 0.246, 0.24, 18), mCop); bd.position.y = -2.45; gymBagPivot.add(bd);
+      gymScene.add(gymBagPivot);
+
+      const tree = new THREE.Group(); tree.position.set(-3.5, 0, -44);
+      const tb = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.08, 0.75), mSteel); tb.position.y = 0.04; tree.add(tb);
+      const ts = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.45, 0.11), mSteel); ts.position.y = 0.76; tree.add(ts);
+      [[0.42, 0.31, 0xD12E2E], [0.88, 0.27, 0xE5B82A], [1.26, 0.22, 0x2E9E5B]].forEach(([y, r, col]) => {
+        const h = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.68, 8), mChrom); h.rotation.z = Math.PI / 2; h.position.y = y; tree.add(h);
+        [-0.22, 0.22].forEach(px => { const pl = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.06, 16), new THREE.MeshStandardMaterial({ color: col, roughness: 0.45 })); pl.rotation.z = Math.PI / 2; pl.position.set(px, y, 0); tree.add(pl); });
+      });
+      gymScene.add(tree);
+
+      const pr = new THREE.Group(); pr.position.set(3.5, 0, -44);
+      [-0.95, 0.95].forEach(x => { const c = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.75, 0.1), mSteel); c.position.set(x, 1.375, 0); pr.add(c); });
+      const ptb = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.0, 10), mChrom); ptb.rotation.z = Math.PI / 2; ptb.position.y = 2.68; pr.add(ptb);
+      [-0.36, 0.36].forEach(rx => {
+        const sr = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.95, 0.01), mIron); sr.position.set(rx, 2.2, 0); pr.add(sr);
+        const rg = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.018, 8, 18), mCop); rg.position.set(rx, 1.62, 0); pr.add(rg);
+      });
+      gymScene.add(pr);
+
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.4), new THREE.MeshBasicMaterial({ map: neonTex }));
+      sign.position.set(0, 3.1, -51.5); gymScene.add(sign);
+
+      // EXTRA EQUIPMENT 1: Commercial Motorized Treadmill (Left, x = -3.8, z = -19.5)
+      const tm = new THREE.Group(); tm.position.set(-3.8, 0, -19.5); tm.rotation.y = Math.PI / 2;
+      const tmDeck = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.14, 2.1), mSteel); tmDeck.position.set(0, 0.14, 0); tm.add(tmDeck);
+      const tmBelt = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.03, 1.85), mRub); tmBelt.position.set(0, 0.22, 0.05); tm.add(tmBelt);
+      [-0.42, 0.42].forEach(x => {
+        const up = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.35, 0.1), mSteel); up.position.set(x, 0.72, -0.82); up.rotation.x = -0.15; tm.add(up);
+      });
+      const tmConsole = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.36, 0.28), mIron); tmConsole.position.set(0, 1.38, -0.92); tmConsole.rotation.x = -0.45; tm.add(tmConsole);
+      const tmScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 0.22), new THREE.MeshBasicMaterial({ color: 0xFF7B47 })); tmScreen.position.set(0, 1.41, -0.77); tmScreen.rotation.x = -0.45; tm.add(tmScreen);
+      gymScene.add(tm);
+
+      // EXTRA EQUIPMENT 2: Assault AirBike with Spinning Fan Wheel (Right, x = +3.8, z = -19.5)
+      const abike = new THREE.Group(); abike.position.set(3.8, 0, -19.5); abike.rotation.y = -Math.PI / 2;
+      const abBase = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.08, 1.45), mSteel); abBase.position.y = 0.04; abike.add(abBase);
+      const abSeatPost = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.88, 0.08), mSteel); abSeatPost.position.set(0, 0.48, 0.42); abike.add(abSeatPost);
+      const abSeat = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 0.32), mLeath); abSeat.position.set(0, 0.94, 0.42); abike.add(abSeat);
+      window.gymAirbikeWheel = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.04, 8, 18), mCop);
+      window.gymAirbikeWheel.rotation.y = Math.PI / 2; window.gymAirbikeWheel.position.set(0, 0.56, -0.42); abike.add(window.gymAirbikeWheel);
+      const abCage = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.14, 14, 1, true), new THREE.MeshStandardMaterial({ color: 0x2E323B, wireframe: true }));
+      abCage.rotation.z = Math.PI / 2; abCage.position.set(0, 0.56, -0.42); abike.add(abCage);
+      gymScene.add(abike);
+
+      // EXTRA EQUIPMENT 3: Concept-Style Rowing Ergometer with Animated Seat (Left, x = -3.7, z = -9.0)
+      const row = new THREE.Group(); row.position.set(-3.7, 0, -9.0); row.rotation.y = Math.PI / 2;
+      const rRail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 2.2), mChrom); rRail.position.set(0, 0.34, 0.1); row.add(rRail);
+      const rFly = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.14, 16), mIron); rFly.rotation.z = Math.PI / 2; rFly.position.set(0, 0.55, -0.92); row.add(rFly);
+      window.gymRowSeat = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.08, 0.28), mLeath); window.gymRowSeat.position.set(0, 0.42, 0.2); row.add(window.gymRowSeat);
+      gymScene.add(row);
+
+      // EXTRA EQUIPMENT 4: Live Overhead LED Gym Timer & BPM Board (Center, z = -22, y = 4.25)
+      const timerTex = makeTex(512, 128, (ctx, w, h) => {
+        ctx.fillStyle = '#090A0D'; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#E06338'; ctx.lineWidth = 4; ctx.strokeRect(6, 6, w - 12, h - 12);
+        ctx.fillStyle = '#FF7B47'; ctx.font = 'bold 58px monospace'; ctx.textAlign = 'center';
+        ctx.fillText('128 BPM  ·  00:45', w / 2, 82);
+      });
+      const timerBoard = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.8), new THREE.MeshBasicMaterial({ map: timerTex }));
+      timerBoard.position.set(0, 4.15, -22.5); gymScene.add(timerBoard);
+
+      // MORE WALL POSTERS & PR LEADERBOARD (FILLS EVERY WALL SECTION)
+      [
+        [-6.0, -8.5,  Math.PI / 2, 'DEADLIFT', 'OR DIE',    '#E06338'],
+        [ 6.0, -8.5, -Math.PI / 2, 'HEAVY',    'IRON',      '#E5B82A'],
+        [-6.0, -21.0, Math.PI / 2, 'TRUST',    'THE GRIND', '#FF7B47'],
+        [ 6.0, -21.0,-Math.PI / 2, 'ZERO',     'EGO',       '#34D399'],
+        [-6.0, -33.0, Math.PI / 2, 'VAJRA',    'PR BOARD',  '#E06338'],
+        [ 6.0, -33.0,-Math.PI / 2, 'NO',       'LIMITS',    '#E5B82A']
+      ].forEach(([x, z, ry, l1, l2, c]) => {
+        const pm = new THREE.Mesh(new THREE.PlaneGeometry(1.65, 2.15), new THREE.MeshBasicMaterial({ map: makePoster(l1, l2, c) }));
+        pm.position.set(x, 2.35, z); pm.rotation.y = ry; gymScene.add(pm);
+      });
+
+      // HANGING CEILING BANNERS (RED/COPPER VERTICAL FLAGS)
+      const bannerTex = makeTex(192, 512, (ctx, w, h) => {
+        ctx.fillStyle = '#14151A'; ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#E06338'; ctx.lineWidth = 8; ctx.strokeRect(8, 8, w - 16, h - 16);
+        ctx.fillStyle = '#FF7B47'; ctx.font = 'bold 44px Impact,sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('VAJRA', w / 2, 160); ctx.fillStyle = '#F2EFEA'; ctx.fillText('IRON', w / 2, 220);
+        ctx.fillStyle = '#E06338'; ctx.font = 'bold 26px monospace'; ctx.fillText('EST.26', w / 2, 340);
+      });
+      const bMat = new THREE.MeshBasicMaterial({ map: bannerTex, side: THREE.DoubleSide });
+      [[-4.8, -6], [4.8, -6], [-4.8, -30], [4.8, -30]].forEach(([x, z]) => {
+        const bn = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 2.1), bMat);
+        bn.position.set(x, 3.85, z); gymScene.add(bn);
+      });
+
+      // BASEBOARD COPPER LED AMBIENT STRIPS ALONG BOTH WALLS
+      [-6.02, 6.02].forEach(x => {
+        const led = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.06, 66), new THREE.MeshBasicMaterial({ color: 0xE06338 }));
+        led.position.set(x, 0.08, -22); gymScene.add(led);
+      });
+
+      // OVERHEAD INDUSTRIAL VENTILATION DUCT
+      const duct = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 64, 12), mSteel);
+      duct.rotation.x = Math.PI / 2; duct.position.set(-4.5, 4.75, -22); gymScene.add(duct);
+
+      // ENTRANCE STEEL LOCKERS (Left, x = -5.5, z = 3.2) & WATER COOLER (Right, x = 5.4, z = 3.2)
+      const lockers = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.1, 2.8), mSteel);
+      lockers.position.set(-5.6, 1.05, 3.2); gymScene.add(lockers);
+      const cooler = new THREE.Group(); cooler.position.set(5.4, 0, 3.2);
+      const cBase = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.0, 0.45), mChrom); cBase.position.y = 0.5; cooler.add(cBase);
+      const cJug = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.48, 12), new THREE.MeshStandardMaterial({ color: 0x38BDF8, transparent: true, opacity: 0.65 })); cJug.position.y = 1.24; cooler.add(cJug);
+      gymScene.add(cooler);
+
+      // STACKED WOODEN PLYO JUMP BOXES (Right, x = 4.2, z = -9.5)
+      const oakMat = new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.6 });
+      const pb1 = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.6, 0.6), oakMat); pb1.position.set(4.2, 0.3, -9.5); gymScene.add(pb1);
+      const pb2 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.45, 0.5), oakMat); pb2.position.set(4.2, 0.825, -9.5); pb2.rotation.y = 0.18; gymScene.add(pb2);
+
+      // BATTLE ROPES ANCHORED NEAR PLATFORM (Left, x = -2.4, z = -11.5)
+      for (let s = 0; s < 2; s++) {
+        const pts = [];
+        for (let k = 0; k < 12; k++) pts.push(new THREE.Vector3(-2.6 + s * 0.28 + Math.sin(k * 0.9) * 0.12, 0.04 + Math.abs(Math.sin(k * 1.1)) * 0.06, -10.0 - k * 0.35));
+        const rope = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.032, 6, false), mIron);
+        gymScene.add(rope);
+      }
+
+      // PREACHER CURL BENCH + EZ-BAR (Right, x = 3.9, z = -15.5)
+      const pc = new THREE.Group(); pc.position.set(3.9, 0, -15.5); pc.rotation.y = -Math.PI / 2;
+      const pcBase = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.08, 1.0), mSteel); pcBase.position.y = 0.04; pc.add(pcBase);
+      const pcPad = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.36, 0.1), mLeath); pcPad.position.set(0, 0.86, -0.22); pcPad.rotation.x = -0.6; pc.add(pcPad);
+      const pcSeat = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.36), mLeath); pcSeat.position.set(0, 0.48, 0.32); pc.add(pcSeat);
+      const ezBar = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.15, 8), mChrom); ezBar.rotation.z = Math.PI / 2; ezBar.position.set(0, 0.76, -0.34); pc.add(ezBar);
+      gymScene.add(pc);
+
+      // FLOOR BUMPER PLATE STACK NEXT TO POWER RACK
+      for (let i = 0; i < 4; i++) {
+        const fp = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.055, 20), i % 2 === 0 ? mRub : mCop);
+        fp.position.set(2.85, 0.03 + i * 0.058, -14.2); gymScene.add(fp);
+      }
+    })();
+
+    const cCnt = isMob ? 120 : 220, cGeo = new THREE.BufferGeometry(), cArr = new Float32Array(cCnt * 3);
+    for (let i = 0; i < cCnt; i++) { cArr[i * 3] = (Math.random() - 0.5) * 11; cArr[i * 3 + 1] = Math.random() * 4.5 + 0.2; cArr[i * 3 + 2] = 6 - Math.random() * 58; }
+    cGeo.setAttribute('position', new THREE.BufferAttribute(cArr, 3));
+    gymChalk = new THREE.Points(cGeo, new THREE.PointsMaterial({ color: 0xF2EFEA, size: 0.045, transparent: true, opacity: 0.45 }));
+    gymScene.add(gymChalk);
+
+    // Live 3D Barbell Plate Loader with Camera Micro-Shake
+    window.gymLoadPlate = function(kg, hex, lbl) {
+      if (gymPlates.length >= 6) { document.getElementById('gymPlateLog').textContent = 'Sleeve full (6/side)! Tap STRIP.'; return; }
+      const idx = gymPlates.length, rad = kg === 20 ? 0.34 : kg === 15 ? 0.31 : kg === 10 ? 0.27 : 0.23;
+      const ft = makePlateTex(lbl, hex);
+      const geo = new THREE.CylinderGeometry(rad, rad, 0.052, 24);
+      const mats = [new THREE.MeshStandardMaterial({ color: hex, roughness: 0.45 }), new THREE.MeshStandardMaterial({ map: ft, roughness: 0.55 }), new THREE.MeshStandardMaterial({ map: ft, roughness: 0.55 })];
+      const tx = 0.75 + idx * 0.066;
+      const lm = new THREE.Mesh(geo, mats); lm.rotation.z = Math.PI / 2; lm.position.x = -1.55;
+      const rm = new THREE.Mesh(geo, mats); rm.rotation.z = Math.PI / 2; rm.position.x = 1.55;
+      gymBarbell.add(lm); gymBarbell.add(rm);
+      gymPlates.push({ lm, rm, tx });
+      gymTotalKg += kg * 2;
+      document.getElementById('gymKg').textContent = gymTotalKg;
+      const tk = document.getElementById('tourKg'); if (tk) tk.textContent = gymTotalKg;
+      const ht = document.getElementById('gymHudTelemetry'); if (ht) ht.textContent = 'BARBELL: ' + gymTotalKg + ' KG · 18 STATIONS LIVE';
+      document.getElementById('gymTier').textContent = gymTotalKg <= 40 ? 'WARMUP SET' : gymTotalKg <= 100 ? 'WORKING IRON' : gymTotalKg <= 160 ? 'HEAVY IRON' : 'APEX BEAST MODE';
+      document.getElementById('gymPlateLog').textContent = gymTotalKg + ' kg loaded (' + gymPlates.length + ' plates/side).';
+      document.getElementById('raxStage').textContent = gymTotalKg <= 60 ? 'RAX · ROOKIE' : gymTotalKg <= 120 ? 'RAX · LIFTER' : 'RAX · APEX TITAN';
+      camShake = kg >= 15 ? 0.16 : 0.08;
+      AudioMgr.clank();
+    };
+    window.gymStripBar = function() {
+      gymPlates.forEach(p => { gymBarbell.remove(p.lm); gymBarbell.remove(p.rm); });
+      gymPlates.length = 0; gymTotalKg = 20;
+      document.getElementById('gymKg').textContent = '20';
+      const tk = document.getElementById('tourKg'); if (tk) tk.textContent = '20';
+      document.getElementById('gymTier').textContent = 'WARMUP · BARE BAR';
+      document.getElementById('gymPlateLog').textContent = '20 kg bare shaft · tap plates to load live 3D iron.';
+      AudioMgr.clank();
+    };
+
+    // ---------------------------------------------------------------------
+    // SCENE 3: PRODIGY 3D STUDENT CYBER-LAB WORLD (DESK + DUAL MONITORS + SERVER RACK + IOT BENCH + GYRO)
+    // ---------------------------------------------------------------------
+    stuScene = new THREE.Scene();
+    stuScene.background = new THREE.Color(0x060911);
+    stuScene.fog = new THREE.FogExp2(0x060911, 0.045);
+    stuScene.add(new THREE.HemisphereLight(0x88B4FF, 0x0A1020, 1.05));
+    stuPt = new THREE.PointLight(0x38BDF8, 2.2, 22); stuPt.position.set(0, 3.6, 2.2); stuScene.add(stuPt);
+
+    const gridFloor = new THREE.GridHelper(28, 28, 0x1E3A5F, 0x0E1729);
+    gridFloor.position.y = 0; stuScene.add(gridFloor);
+    const sDeskMat = new THREE.MeshStandardMaterial({ color: 0x121826, metalness: 0.4, roughness: 0.45 });
+    const sMetal = new THREE.MeshStandardMaterial({ color: 0x1E293B, metalness: 0.6, roughness: 0.32 });
+
+    // Center Workstation Desk + Dual Glowing Monitors
+    const desk = new THREE.Group(); desk.position.set(0, 0, -1.2);
+    const dTop = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.08, 1.15), sDeskMat); dTop.position.y = 0.85; desk.add(dTop);
+    [[-1.25, -0.45], [1.25, -0.45], [-1.25, 0.45], [1.25, 0.45]].forEach(([x, z]) => {
+      const lg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.85, 0.07), sMetal); lg.position.set(x, 0.425, z); desk.add(lg);
+    });
+    const monTex1 = makeTex(384, 224, (ctx, w, h) => {
+      ctx.fillStyle = '#050B14'; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 4; ctx.strokeRect(4, 4, w - 8, h - 8);
+      ctx.fillStyle = '#34D399'; ctx.font = 'bold 16px monospace';
+      ctx.fillText('prodigy@kali:~$ nmap -sV target', 16, 36);
+      ctx.fillStyle = '#7AA2F7'; ctx.fillText('PORT    STATE  SERVICE', 16, 68);
+      ctx.fillStyle = '#EEF2FF'; ctx.fillText('22/tcp  open   ssh', 16, 96); ctx.fillText('443/tcp open   https', 16, 122);
+      ctx.fillStyle = '#38BDF8'; ctx.fillText('[+] STEGO_HUNT v3.0 READY', 16, 166);
+    });
+    const monTex2 = makeTex(384, 224, (ctx, w, h) => {
+      ctx.fillStyle = '#060A14'; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#818CF8'; ctx.lineWidth = 4; ctx.strokeRect(4, 4, w - 8, h - 8);
+      ctx.fillStyle = '#38BDF8'; ctx.font = 'bold 16px monospace'; ctx.fillText('LUNA 3B · RTX 3050 4GB', 16, 34);
+      ctx.strokeStyle = '#34D399'; ctx.lineWidth = 3; ctx.beginPath();
+      for (let x = 20; x < 360; x += 14) ctx.lineTo(x, 120 + Math.sin(x * 0.05) * 34);
+      ctx.stroke();
+    });
+    [[-0.64, 0.16, monTex1], [0.64, -0.16, monTex2]].forEach(([mx, ry, tx]) => {
+      const m = new THREE.Group(); m.position.set(mx, 1.32, -0.25); m.rotation.y = ry;
+      m.add(new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.66, 0.05), sMetal));
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.04, 0.58), new THREE.MeshBasicMaterial({ map: tx })); scr.position.z = 0.03; m.add(scr);
+      const st = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.44, 0.08), sMetal); st.position.set(0, -0.28, -0.04); m.add(st);
+      desk.add(m);
+    });
+    const kbd = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.03, 0.28), new THREE.MeshStandardMaterial({ color: 0x1E293B, emissive: 0x1D4ED8, emissiveIntensity: 0.45 }));
+    kbd.position.set(0, 0.91, 0.22); desk.add(kbd);
+    stuScene.add(desk);
+
+    // Left: 42U Server / Local-AI Rack with Blinking Status LEDs
+    const rack = new THREE.Group(); rack.position.set(-3.2, 0, -1.5); rack.rotation.y = 0.45;
+    const rBody = new THREE.Mesh(new THREE.BoxGeometry(0.95, 2.6, 0.9), sMetal); rBody.position.y = 1.3; rack.add(rBody);
+    for (let i = 0; i < 8; i++) {
+      const ledMat = new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x34D399 : 0x38BDF8 });
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.04, 0.02), ledMat);
+      led.position.set(0, 0.45 + i * 0.27, 0.46); rack.add(led); stuLeds.push(ledMat);
+    }
+    stuScene.add(rack);
+
+    // Right: IoT Hardware Workbench (ESP8266 + 4-Ch Relay + Copper Traces)
+    const iotBench = new THREE.Group(); iotBench.position.set(3.2, 0, -1.2); iotBench.rotation.y = -0.45;
+    const ibTop = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.07, 0.95), sDeskMat); ibTop.position.y = 0.82; iotBench.add(ibTop);
+    [[-0.65, -0.35], [0.65, -0.35], [-0.65, 0.35], [0.65, 0.35]].forEach(([x, z]) => {
+      const lg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.82, 0.06), sMetal); lg.position.set(x, 0.41, z); iotBench.add(lg);
+    });
+    const pcb = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.04, 0.45), new THREE.MeshStandardMaterial({ color: 0x065F46, emissive: 0x10B981, emissiveIntensity: 0.35 }));
+    pcb.position.set(-0.2, 0.88, 0); iotBench.add(pcb);
+    for (let r = 0; r < 4; r++) {
+      const rel = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.1, 0.14), new THREE.MeshStandardMaterial({ color: 0x1D4ED8, emissive: 0x38BDF8, emissiveIntensity: 0.4 }));
+      rel.position.set(0.32, 0.9, -0.24 + r * 0.16); iotBench.add(rel);
+    }
+    stuScene.add(iotBench);
+
+    // Floating Holographic Precision Gyroscope above the Workstation
+    stuGyro = new THREE.Group(); stuGyro.position.set(0, 2.35, -1.2); stuScene.add(stuGyro);
+    stuCoreMat = new THREE.MeshStandardMaterial({ color: 0x38BDF8, wireframe: true, emissive: 0x1D4ED8, emissiveIntensity: 0.7 });
+    stuCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 1), stuCoreMat); stuGyro.add(stuCore);
+    const sRing1 = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.018, 10, 56), new THREE.MeshStandardMaterial({ color: 0x7AA2F7, metalness: 0.6, roughness: 0.25 }));
+    const sRing2 = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.014, 10, 56), new THREE.MeshStandardMaterial({ color: 0x34D399, metalness: 0.5, roughness: 0.3 }));
+    sRing2.rotation.x = Math.PI / 3; stuGyro.add(sRing1, sRing2);
+
+    // ---------------------------------------------------------------------
+    // WORLD SWITCHER + UNIFIED DAMPED ACTION-MOVIE CAMERA LOOP
+    // ---------------------------------------------------------------------
+    const BRANDS = { hub: "Prodigy's Creation", clinic: 'Nila Sanctuary', gym: 'VAJRA IRON', student: 'PRODIGY // LAB' };
+    window.switchWorld = function(w) {
+      if (w === activeWorld) return;
+      const ap = document.getElementById('aperture');
+      ap.classList.remove('clear');
+      setTimeout(() => {
+        activeWorld = w;
+        document.body.className = 'theme-' + w + (document.body.classList.contains('cinema-mode') ? ' cinema-mode' : '');
+        document.getElementById('brandName').textContent = BRANDS[w];
+        ['hub', 'clinic', 'gym', 'student'].forEach(id => {
+          document.getElementById('world-' + id).classList.toggle('active', id === w);
+          document.getElementById('dock-' + id).classList.toggle('active', id === w);
+        });
+        window.scrollTo(0, 0); scrollNorm = 0; orbitYaw = 0; orbitPitch = 0; orbitZoom = 0; if (tourActive) { const startIdx = Math.max(0, MASTER_TOUR.findIndex(x => x.world === activeWorld)); showTourStop(startIdx); }
+        if (AudioMgr.on) AudioMgr.startForWorld(w);
+        setTimeout(() => ap.classList.add('clear'), 90);
+      }, 260);
+    };
+
+    window.addEventListener('mousemove', e => {
+      mouseNX = (e.clientX / window.innerWidth) * 2 - 1;
+      mouseNY = (e.clientY / window.innerHeight) * 2 - 1;
+    });
+    window.addEventListener('scroll', () => {
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      scrollNorm = Math.min(1, Math.max(0, window.scrollY / max));
+      document.getElementById('progressLine').style.width = (scrollNorm * 100).toFixed(1) + '%';
+      if (activeWorld === 'hub') {
+        const sp = Math.max(0, Math.min(1, (scrollNorm - 0.16) / 0.16));
+        const shift = window.innerWidth < 768 ? 42 : 110;
+        document.getElementById('hubSplitL').style.transform = 'translateX(' + (-sp * shift) + 'px)';
+        document.getElementById('hubSplitR').style.transform = 'translateX(' + (sp * shift) + 'px)';
+      } else if (activeWorld === 'clinic') {
+        const shift = window.innerWidth < 768 ? 26 : 75;
+        const p = Math.max(-1, Math.min(1, (scrollNorm - 0.25) * 4));
+        document.getElementById('cParL').style.transform = 'translateX(' + (-p * shift) + 'px)';
+        document.getElementById('cParR').style.transform = 'translateX(' + (p * shift) + 'px)';
+      }
+    }, { passive: true });
+
+    
+// =========================================================================
+// 6. CINEMATIC WORLD TOUR + FREE 3D ORBIT & PINCH ZOOM (FROM CLASSROLL 3D)
+// =========================================================================
+const MASTER_TOUR = [
+  // HUB ATRIUM & NEON DOORS
+  { world:'hub', tag:'HUB · CORRIDOR', title:'OBSIDIAN STUDIO', ghost:'PRODIGY', desc:'Monolithic 3D architecture engineered to replace generic templates with living worlds.', pos:[0, 2.2, 7.5], look:[0, 2.0, -14], roll:0.0, fov:54, dur:4.5 },
+  { world:'hub', tag:'HUB · CORE', title:'EMOTIONAL RESONANCE', ghost:'FEEL', desc:'Relief for Clinics. Drive for Gyms. Clarity for Engineering Portfolios.', pos:[3.4, 2.5, -11.5], look:[0, 2.1, -16], roll:-0.05, fov:48, dur:4.5 },
+  { world:'hub', tag:'HUB · THREE DOORS', title:'CHOOSE YOUR DOOR', ghost:'PORTALS', desc:'Real 3D architectural doors crowned with glowing neon signage — entering Wing 01 next.', pos:[0, 2.6, -24.5], look:[0, 2.4, -34], roll:0.0, fov:56, dur:5.0 },
+  // WORLD 1: NILA MEDICAL SANCTUARY
+  { world:'clinic', tag:'WING 01 · CLINIC', title:'TRAVERTINE COLONNADE', ghost:'SANCTUARY', desc:'Sunlit architectural pillars replacing harsh waiting rooms with unhurried stillness.', pos:[4.8, 2.2, 5.2], look:[0, 0.8, -1.5], roll:-0.03, fov:52, dur:4.8 },
+  { world:'clinic', tag:'WING 01 · 0.1 HZ', title:'SOMATIC ASTROLABE', ghost:'BREATHE', desc:'Exact 10-second physiological breath rhythm (4s inhale, 6s exhale) to lower patient cortisol.', pos:[-1.8, 0.8, 2.4], look:[0, 0.35, -1.5], roll:0.04, fov:44, dur:4.8 },
+  { world:'clinic', tag:'WING 01 · BASIN', title:'REFLECTIVE RIPPLE BASIN', ghost:'CALM', desc:'Concentric champagne-gold ripples radiating across tranquil water beneath the core.', pos:[2.6, -0.4, 2.8], look:[0, -1.7, -1.5], roll:0.0, fov:48, dur:4.8 },
+  // WORLD 2: VAJRA IRON GYM (ALL EQUIPMENT)
+  { world:'gym', tag:'WING 02 · ENTRANCE', title:'ENTER VAJRA IRON', ghost:'IRON', desc:'Volumetric spotlights, magnesium chalk dust, backlit LED mirrors, and 128 BPM drive.', pos:[0, 2.3, 6.8], look:[0, 1.5, -12], roll:0.0, fov:54, dur:4.5 },
+  { world:'gym', tag:'WING 02 · FREE WEIGHTS', title:'HEX DUMBBELL BAY', ghost:'HEAVY', desc:'Dual-tier steel A-frame rack loaded with 12 knurled chrome hex dumbbells (5–50 kg).', pos:[0.9, 1.55, 1.2], look:[-3.8, 0.9, -2.5], roll:-0.06, fov:46, dur:4.5 },
+  { world:'gym', tag:'WING 02 · CONDITIONING', title:'KETTLEBELLS & ROWER', ghost:'GRIND', desc:'Cast-iron kettlebells, standing chalk bowl, and animated sliding-seat rowing ergometer.', pos:[-0.8, 1.55, -2.5], look:[1.5, 0.8, -6.5], roll:0.05, fov:48, dur:4.5 },
+  { world:'gym', tag:'WING 02 · HERO RACK', title:'OLYMPIC POWER RACK', ghost:'140 KG', desc:'Watch the 3D barbell auto-load to 140 kg, execute a live deadlift pull, and strip clean — or tap plates yourself.', pos:[0, 1.62, -9.2], look:[0, 1.55, -14.2], roll:0.0, fov:45, dur:9.2 },
+  { world:'gym', tag:'WING 02 · CARDIO BAY', title:'TREADMILL & AIRBIKE', ghost:'128 BPM', desc:'Commercial motorized treadmill opposite a live spinning-wheel Assault AirBike & LED timer.', pos:[0.2, 1.85, -15.2], look:[0.0, 1.25, -20.0], roll:-0.04, fov:52, dur:4.8 },
+  { world:'gym', tag:'WING 02 · FUNCTIONAL', title:'CABLES & BENCH PRESS', ghost:'STRENGTH', desc:'Twin 10-brick cast-iron cable crossover towers facing a stitched-leather competition bench.', pos:[0.6, 1.85, -21.2], look:[-1.2, 1.2, -26.8], roll:0.06, fov:50, dur:4.8 },
+  { world:'gym', tag:'WING 02 · IMPACT', title:'HEAVY BAG & LEG PRESS', ghost:'IMPACT', desc:'Ceiling-chained swaying leather punching bag opposite twin chrome-rail 45-degree leg press.', pos:[0.0, 1.55, -28.6], look:[0.0, 1.55, -34.5], roll:-0.04, fov:52, dur:4.8 },
+  { world:'gym', tag:'WING 02 · THE VAULT', title:'VAJRA IRON NEON WALL', ghost:'VAJRA', desc:'Olympic plate tree, gymnastic ring rig, and the illuminated VAJRA IRON vault.', pos:[0, 2.4, -39.5], look:[0, 2.5, -51.5], roll:0.0, fov:54, dur:5.0 },
+  // WORLD 3: PRODIGY CYBER-LAB
+  { world:'student', tag:'WING 03 · CYBER-LAB', title:'PRODIGY // CYBER-LAB', ghost:'SYSTEMS', desc:'Inside the B.E. Cyber Security, Local AI & Embedded IoT engineering sanctuary.', pos:[0, 2.8, 6.2], look:[0, 1.4, -1.2], roll:0.0, fov:54, dur:4.8 },
+  { world:'student', tag:'WING 03 · OFFENSIVE', title:'DUAL-MONITOR KALI DESK', ghost:'KALI', desc:'Live offensive security & SOC triage workstation running Nmap, Burp Suite & Stego Hunter.', pos:[0, 1.75, 1.8], look:[0, 1.25, -1.2], roll:-0.03, fov:44, dur:4.8 },
+  { world:'student', tag:'WING 03 · LOCAL AI', title:'42U AI SERVER RACK', ghost:'LUNA 3B', desc:'Luna Companion 3B (Qwen 2.5 3B) & Gemma 4 Security Eval (92% on RTX 3050 4GB).', pos:[-0.5, 1.95, 2.2], look:[-3.2, 1.4, -1.5], roll:0.05, fov:46, dur:4.8 },
+  { world:'student', tag:'WING 03 · HARDWARE', title:'ESP8266 IOT BENCH', ghost:'GRASSY', desc:'Grassy Offline Room OS with 4-channel opto-relays, MQ135 sensors & holographic gyroscope.', pos:[0.6, 1.85, 2.2], look:[3.2, 1.0, -1.2], roll:-0.05, fov:46, dur:5.0 }
 ];
-portalDefs.forEach(d => {
-  const g = new THREE.Group();
-  g.position.set(d.x, 0, d.z); g.rotation.y = d.ry;
-  const glowMat = new THREE.MeshBasicMaterial({ color: d.color });
-  const l = new THREE.Mesh(new THREE.BoxGeometry(0.16, 4.2, 0.16), glowMat); l.position.set(-1.35, 2.1, 0); g.add(l);
-  const r = new THREE.Mesh(new THREE.BoxGeometry(0.16, 4.2, 0.16), glowMat); r.position.set(1.35, 2.1, 0); g.add(r);
-  const t = new THREE.Mesh(new THREE.BoxGeometry(2.86, 0.16, 0.16), glowMat); t.position.set(0, 4.2, 0); g.add(t);
-  scene.add(g);
-});
 
-let wingYaw = 0;
-window.steerWing = function(yaw) { wingYaw = yaw; };
+let tourActive = false, tourPaused = false, tourStep = 0, tourElapsed = 0;
+let orbitYaw = 0, orbitPitch = 0, orbitZoom = 0;
+let isDragging3D = false, lastDragX = 0, lastDragY = 0, pinchStart = 0;
 
-const TRIADS = {
-  relief:  { col: 0xB8D4E8, cap: 'Clinics: lower patient cortisol in 3 seconds through unhurried typography and 0.1 Hz somatic rhythm.' },
-  drive:   { col: 0xE06338, cap: 'Gyms: drop lifters straight onto an iron floor with tactile 3D equipment, weight physics, and 128 BPM energy.' },
-  clarity: { col: 0x7AA2F7, cap: 'Students: prove systems engineering depth via interactive architecture vaults, benchmarks, and a live CLI.' }
+function applyWorldInstant(w) {
+  activeWorld = w;
+  document.body.className = 'theme-' + w + (tourActive ? ' tour-active' : '');
+  document.getElementById('brandName').textContent = BRANDS[w];
+  ['hub', 'clinic', 'gym', 'student'].forEach(id => {
+    document.getElementById('world-' + id).classList.toggle('active', id === w);
+    document.getElementById('dock-' + id).classList.toggle('active', id === w);
+  });
+  if (AudioMgr.on) AudioMgr.startForWorld(w);
+}
+
+function showTourStop(idx) {
+  tourStep = (idx + MASTER_TOUR.length) % MASTER_TOUR.length;
+  tourElapsed = 0;
+  orbitYaw = 0; orbitPitch = 0; orbitZoom = 0;
+  const s = MASTER_TOUR[tourStep];
+  const worldChanged = (s.world !== activeWorld);
+
+  const revealText = () => {
+    document.getElementById('tourWorldBadge').textContent = s.world.toUpperCase();
+    document.getElementById('tourIndex').textContent = String(tourStep + 1).padStart(2, '0') + ' / ' + String(MASTER_TOUR.length).padStart(2, '0');
+    document.getElementById('tourTag').textContent = s.tag;
+    const tEl = document.getElementById('tourTitle'), dEl = document.getElementById('tourDesc'), gEl = document.getElementById('tourGhostBg');
+    tEl.classList.remove('in'); dEl.classList.remove('in'); gEl.classList.remove('in');
+    setTimeout(() => {
+      tEl.textContent = s.title;
+      dEl.textContent = s.desc;
+      gEl.textContent = s.ghost || s.title;
+      tEl.classList.add('in'); dEl.classList.add('in'); gEl.classList.add('in');
+    }, 110);
+    const isRackStop = (s.title === 'OLYMPIC POWER RACK');
+    const bd = document.getElementById('tourBarbellDock'); if (bd) bd.classList.toggle('show', isRackStop);
+    clearAutoBarbell();
+    if (isRackStop) startAutoBarbellDemo();
+    if (s.world === 'gym') AudioMgr.clank();
+  };
+
+  if (worldChanged) {
+    const ap = document.getElementById('aperture');
+    ap.classList.remove('clear');
+    setTimeout(() => {
+      applyWorldInstant(s.world);
+      camPos.set(s.pos[0], s.pos[1] + 0.6, s.pos[2] + 2.5);
+      camLook.set(s.look[0], s.look[1], s.look[2]);
+      revealText();
+      setTimeout(() => ap.classList.add('clear'), 90);
+    }, 240);
+  } else {
+    revealText();
+  }
+}
+
+window.toggleWorldTour = function(force) {
+  tourActive = typeof force === 'boolean' ? force : !tourActive;
+  if (!tourActive) clearAutoBarbell();
+  document.body.classList.toggle('tour-active', tourActive);
+  const btn = document.getElementById('tourBtn');
+  btn.textContent = tourActive ? '■ EXIT TOUR' : '▶ 3D TOUR';
+  if (tourActive) {
+    document.body.classList.remove('cinema-mode');
+    document.getElementById('cinemaBtn').classList.remove('on');
+    document.getElementById('cinemaBtn').textContent = '3D ORBIT';
+    tourPaused = false;
+    document.getElementById('tourPauseBtn').textContent = 'PAUSE';
+    const si = Math.max(0, MASTER_TOUR.findIndex(x => x.world === activeWorld));
+    showTourStop(si);
+  }
 };
-window.setTriad = function(k, btn) {
-  document.querySelectorAll('.triad-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById('triadCap').textContent = TRIADS[k].cap;
-  coreMat.color.setHex(TRIADS[k].col);
-  pLight.color.setHex(TRIADS[k].col);
+window.stepTour = function(dir) { if (tourActive) showTourStop(tourStep + dir); };
+window.toggleTourPause = function() {
+  tourPaused = !tourPaused;
+  document.getElementById('tourPauseBtn').textContent = tourPaused ? 'RESUME' : 'PAUSE';
 };
 
-let scrollP = 0;
-window.addEventListener('scroll', () => {
-  const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-  scrollP = Math.min(1, Math.max(0, window.scrollY / max));
-  // Beat 1 Double-Door Typography Split
-  const splitProgress = Math.max(0, Math.min(1, (scrollP - 0.16) / 0.16));
-  document.getElementById('splitL').style.transform = 'translateX(' + (-splitProgress * 120) + 'px)';
-  document.getElementById('splitR').style.transform = 'translateX(' + (splitProgress * 120) + 'px)';
-  if (scrollP < 0.56 || scrollP > 0.86) wingYaw = 0; // strict scroll-window gating
+// Free 3D Orbit & Pinch-Zoom on Canvas (when in 3D Orbit or World Tour)
+canvas.addEventListener('pointerdown', e => {
+  if (!tourActive && !document.body.classList.contains('cinema-mode')) return;
+  isDragging3D = true; lastDragX = e.clientX; lastDragY = e.clientY;
 });
+window.addEventListener('pointermove', e => {
+  if (!isDragging3D) return;
+  const dx = e.clientX - lastDragX, dy = e.clientY - lastDragY;
+  lastDragX = e.clientX; lastDragY = e.clientY;
+  orbitYaw = THREE.MathUtils.clamp(orbitYaw - dx * 0.005, -1.6, 1.6);
+  orbitPitch = THREE.MathUtils.clamp(orbitPitch + dy * 0.0035, -0.45, 0.55);
+});
+window.addEventListener('pointerup', () => { isDragging3D = false; });
+canvas.addEventListener('wheel', e => {
+  if (!tourActive && !document.body.classList.contains('cinema-mode')) return;
+  e.preventDefault();
+  orbitZoom = THREE.MathUtils.clamp(orbitZoom + e.deltaY * 0.003, -2.5, 5.0);
+}, { passive: false });
+canvas.addEventListener('touchstart', e => {
+  if (e.touches.length === 2) pinchStart = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+}, { passive: true });
+canvas.addEventListener('touchmove', e => {
+  if (e.touches.length === 2 && pinchStart > 0 && (tourActive || document.body.classList.contains('cinema-mode'))) {
+    const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    orbitZoom = THREE.MathUtils.clamp(orbitZoom - (d - pinchStart) * 0.015, -2.5, 5.0);
+    pinchStart = d;
+  }
+}, { passive: true });
+
+
+// =========================================================================
+// 7. AUTO-BARBELL CHOREOGRAPHY + 3D FLOATING GYM LABELS + 2D MOTION TOUR
+// =========================================================================
+let deadliftPhase = 0;
+let autoBarTimers = [];
+
+function clearAutoBarbell() {
+  autoBarTimers.forEach(id => clearTimeout(id));
+  autoBarTimers = [];
+}
+window.triggerDeadliftPull = function() {
+  if (deadliftPhase > 0) return;
+  deadliftPhase = 0.01;
+  AudioMgr.clank();
+};
+function startAutoBarbellDemo() {
+  clearAutoBarbell();
+  // Reset cleanly, then auto-load to 140 KG (20 + 40 + 40 + 40), pull deadlift, and strip!
+  gymStripBar();
+  autoBarTimers.push(setTimeout(() => { if (tourActive) gymLoadPlate(20, 0xD12E2E, '20KG'); }, 650));
+  autoBarTimers.push(setTimeout(() => { if (tourActive) gymLoadPlate(20, 0xD12E2E, '20KG'); }, 1450));
+  autoBarTimers.push(setTimeout(() => { if (tourActive) gymLoadPlate(20, 0xD12E2E, '20KG'); }, 2250));
+  autoBarTimers.push(setTimeout(() => { if (tourActive) triggerDeadliftPull(); }, 3400));
+  autoBarTimers.push(setTimeout(() => { if (tourActive) gymStripBar(); }, 6800));
+}
+
+// 3D Floating Equipment Labels (Live 3D -> 2D Screen Projection during Gym Tour)
+const GYM_EQUIPMENT_ANCHORS = [
+  { name: 'HEX DUMBBELL BAY',     pos: new THREE.Vector3(-3.8, 1.55, -2.5) },
+  { name: 'KETTLEBELLS & CHALK',  pos: new THREE.Vector3( 3.8, 1.55, -2.5) },
+  { name: 'ROWING ERGOMETER',     pos: new THREE.Vector3(-3.7, 1.15, -9.0) },
+  { name: 'PLYO JUMP BOXES',      pos: new THREE.Vector3( 4.2, 1.35, -9.5) },
+  { name: 'OLYMPIC POWER RACK',   pos: new THREE.Vector3( 0.0, 2.75, -14.5) },
+  { name: 'PREACHER CURL BENCH',  pos: new THREE.Vector3( 3.9, 1.35, -15.5) },
+  { name: 'MOTORIZED TREADMILL',  pos: new THREE.Vector3(-3.8, 1.75, -19.5) },
+  { name: 'ASSAULT AIRBIKE',      pos: new THREE.Vector3( 3.8, 1.55, -19.5) },
+  { name: 'DUAL CABLE CROSSOVER', pos: new THREE.Vector3(-3.9, 2.75, -27.0) },
+  { name: 'BENCH PRESS STATION',  pos: new THREE.Vector3( 3.6, 1.55, -26.0) },
+  { name: 'HEAVY LEATHER BAG',    pos: new THREE.Vector3(-3.7, 2.95, -34.5) },
+  { name: '45° ANGLED LEG PRESS', pos: new THREE.Vector3( 3.7, 2.05, -34.5) },
+  { name: 'OLYMPIC PLATE TREE',   pos: new THREE.Vector3(-3.5, 1.75, -44.0) },
+  { name: 'GYMNASTIC RING RIG',   pos: new THREE.Vector3( 3.5, 2.95, -44.0) }
+];
+const gymLabelLayer = document.getElementById('gymFloatingLabels');
+const gymLabelEls = GYM_EQUIPMENT_ANCHORS.map(eq => {
+  const el = document.createElement('div');
+  el.className = 'g-float-tag';
+  el.textContent = eq.name;
+  if (gymLabelLayer) gymLabelLayer.appendChild(el);
+  return el;
+});
+const projVec = new THREE.Vector3();
+function updateGymFloatingLabels() {
+  if (!gymLabelLayer || activeWorld !== 'gym') return;
+  const show = tourActive || document.body.classList.contains('cinema-mode');
+  if (!show) return;
+  const w = window.innerWidth, h = window.innerHeight;
+  GYM_EQUIPMENT_ANCHORS.forEach((eq, i) => {
+    const el = gymLabelEls[i];
+    const dist = camera.position.distanceTo(eq.pos);
+    projVec.copy(eq.pos).project(camera);
+    const inFront = projVec.z < 1 && projVec.z > -1;
+    const x = (projVec.x * 0.5 + 0.5) * w;
+    const y = (-projVec.y * 0.5 + 0.5) * h;
+    if (inFront && dist < 24 && x > 24 && x < w - 24 && y > 62 && y < h - 140) {
+      el.style.display = 'inline-flex';
+      el.style.opacity = Math.max(0.25, Math.min(1, 1.15 - dist / 24)).toFixed(2);
+      el.style.transform = 'translate3d(' + x.toFixed(0) + 'px,' + y.toFixed(0) + 'px,0) translate(-50%,-100%)';
+    } else {
+      el.style.display = 'none';
+    }
+  });
+}
+
+// =========================================================================
+// HEAVY 2D MOTION-GRAPHICS SHOWCASE TOUR (FONTS, COLOR, EDITORIAL MOTION)
+// =========================================================================
+const MOTION_2D_CHAPTERS = [
+  {
+    world: 'hub', bg: '#07080B', ink: '#F2F4F8', accent: '#C8D4E6', orb1: '#3B82F6', orb2: '#94A3B8',
+    font: "'Instrument Serif', serif", kicker: 'CHAPTER 01 · EDITORIAL 2D MOTION',
+    headline: 'CRAFT OVER TEMPLATES.',
+    ribbon: 'EDITORIAL · KINETIC TYPE · SWISS GRID · ZERO TEMPLATES · EDITORIAL · KINETIC TYPE · SWISS GRID · ',
+    sub: 'Before a single 3D polygon loads, high-contrast 2D typography, fluid easing curves, and deliberate negative space establish instant authority.',
+    swatches: [['#07080B','OBSIDIAN'],['#F2F4F8','ICE INK'],['#C8D4E6','SILVER']],
+    cards: [
+      { lbl:'TYPE SYSTEM', val:'Instrument Serif + Space Grotesk', span:true, bar:true },
+      { lbl:'MOTION CURVE', val:'cubic-bezier(0.16, 1, 0.3, 1)', span:false },
+      { lbl:'FPS TARGET', val:'60 FPS CSS GPU', span:false }
+    ]
+  },
+  {
+    world: 'clinic', bg: '#F4F5F7', ink: '#121A24', accent: '#A68B5B', orb1: '#D8C39E', orb2: '#B8D4E8',
+    font: "'Cormorant Garamond', serif", kicker: 'CHAPTER 02 · MEDICAL LUXURY 2D',
+    headline: 'Unhurried. Exact. Calm.',
+    ribbon: 'ALABASTER · CHAMPAGNE GOLD · 0.1 HZ RHYTHM · DOCTOR FIRST · ALABASTER · CHAMPAGNE GOLD · 0.1 HZ · ',
+    sub: '60/30/10 Alabaster & Champagne Gold palette paired with unhurried serif proportions, animated ECG waveforms, and somatic 0.1 Hz breathing cues.',
+    swatches: [['#F4F5F7','ALABASTER'],['#0B111A','OBSIDIAN'],['#A68B5B','GOLD']],
+    cards: [
+      { lbl:'CLINICAL CADENCE', val:'0.1 Hz · 10s Breath Cycle', span:true, bar:true },
+      { lbl:'DISPLAY FONT', val:'Cormorant Garamond', span:false },
+      { lbl:'PSYCHOLOGY', val:'-Cortisol in 3s', span:false }
+    ]
+  },
+  {
+    world: 'gym', bg: '#0B0B0D', ink: '#F2EFEA', accent: '#E06338', orb1: '#E06338', orb2: '#DC2626',
+    font: "'Anton', sans-serif", kicker: 'CHAPTER 03 · BRUTALIST KINETIC 2D',
+    headline: 'FORGED IN IRON.',
+    ribbon: 'VAJRA IRON · 128 BPM · HEAVY STEEL · NO EXCUSES · VAJRA IRON · 128 BPM · HEAVY STEEL · NO EXCUSES · ',
+    sub: 'Ultra-condensed Anton display type, kinetic wireframe hover echoes, forged copper accents, and high-voltage rhythm engineered to trigger pure drive.',
+    swatches: [['#0B0B0D','MATTE IRON'],['#E06338','FORGED COPPER'],['#F2EFEA','CHALK']],
+    cards: [
+      { lbl:'TYPOGRAPHY', val:'ANTON + BARLOW CONDENSED', span:true, bar:true },
+      { lbl:'ENERGY TEMPO', val:'128 BPM PHONK', span:false },
+      { lbl:'INTERACTION', val:'WIREFRAME ECHO', span:false }
+    ]
+  },
+  {
+    world: 'student', bg: '#060911', ink: '#EEF2FF', accent: '#38BDF8', orb1: '#38BDF8', orb2: '#34D399',
+    font: "'Space Grotesk', sans-serif", kicker: 'CHAPTER 04 · CYBER BENTO 2D',
+    headline: 'BREAK & BUILD.',
+    ribbon: 'KALI LINUX · LOCAL AI · ESP8266 IOT · SYSTEMS ARCHITECTURE · KALI LINUX · LOCAL AI · ESP8266 IOT · ',
+    sub: 'Precision monospaced telemetry, glowing cyan/emerald status indicators, modular bento architecture cards, and interactive CLI micro-interactions.',
+    swatches: [['#060911','DEEP NAVY'],['#38BDF8','CYBER CYAN'],['#34D399','TERMINAL']],
+    cards: [
+      { lbl:'SYSTEMS STACK', val:'Space Grotesk + JetBrains Mono', span:true, bar:true },
+      { lbl:'AI BENCHMARK', val:'92% · RTX 3050', span:false },
+      { lbl:'IOT LATENCY', val:'0ms LOCAL AP', span:false }
+    ]
+  }
+];
+
+let m2dIdx = 0, m2dOpen = false, m2dPaused = false, m2dTimer = null, m2dElapsed = 0;
+
+function render2DChapter(idx) {
+  m2dIdx = (idx + MOTION_2D_CHAPTERS.length) % MOTION_2D_CHAPTERS.length;
+  m2dElapsed = 0;
+  const c = MOTION_2D_CHAPTERS[m2dIdx];
+  const ov = document.getElementById('tour2dOverlay');
+  ov.style.background = c.bg;
+  ov.style.color = c.ink;
+  document.getElementById('m2dOrb1').style.background = c.orb1;
+  document.getElementById('m2dOrb2').style.background = c.orb2;
+  document.getElementById('m2dBrand').textContent = '2D MOTION-GRAPHICS SHOWCASE · 0' + (m2dIdx + 1) + ' / 0' + MOTION_2D_CHAPTERS.length;
+  document.getElementById('m2dKicker').textContent = c.kicker;
+  document.getElementById('m2dKicker').style.color = c.accent;
+  document.getElementById('m2dRibbon').textContent = c.ribbon;
+
+  const hEl = document.getElementById('m2dHeadline');
+  const sEl = document.getElementById('m2dSub');
+  hEl.classList.remove('in'); sEl.classList.remove('in');
+  setTimeout(() => {
+    hEl.style.fontFamily = c.font;
+    hEl.textContent = c.headline;
+    sEl.textContent = c.sub;
+    hEl.classList.add('in'); sEl.classList.add('in');
+  }, 90);
+
+  document.getElementById('m2dPalette').innerHTML = c.swatches.map(([hex, name]) =>
+    '<span class="m2d-swatch"><i style="background:' + hex + ';border:1px solid rgba(128,128,128,0.4);"></i>' + name + ' · ' + hex + '</span>'
+  ).join('');
+
+  const bento = document.getElementById('m2dBento');
+  bento.innerHTML = c.cards.map((cd, i) =>
+    '<div class="m2d-card' + (cd.span ? ' span2' : '') + '" style="transition-delay:' + (0.08 * i) + 's;color:' + (i === 0 ? c.accent : c.ink) + ';">' +
+      '<div class="m2d-card-lbl">' + cd.lbl + '</div>' +
+      '<div class="m2d-card-val">' + cd.val + '</div>' +
+      (cd.bar ? '<div class="m2d-bar-anim"><span></span></div>' : '') +
+    '</div>'
+  ).join('');
+  setTimeout(() => bento.querySelectorAll('.m2d-card').forEach(el => el.classList.add('in')), 120);
+
+  document.getElementById('t2dDots').innerHTML = MOTION_2D_CHAPTERS.map((_, i) =>
+    '<button class="t2d-dot' + (i === m2dIdx ? ' active' : '') + '" style="color:' + c.accent + ';" onclick="render2DChapter(' + i + ')"></button>'
+  ).join('');
+}
+window.render2DChapter = render2DChapter;
+
+window.open2DTour = function() {
+  if (tourActive) toggleWorldTour(false);
+  m2dOpen = true; m2dPaused = false;
+  document.getElementById('m2dPauseBtn').textContent = 'PAUSE';
+  const start = Math.max(0, MOTION_2D_CHAPTERS.findIndex(x => x.world === activeWorld));
+  render2DChapter(start);
+  document.getElementById('tour2dOverlay').classList.add('open');
+  clearInterval(m2dTimer);
+  m2dTimer = setInterval(() => {
+    if (!m2dOpen || m2dPaused) return;
+    m2dElapsed += 0.1;
+    const dur = 5.5;
+    document.getElementById('m2dProgFill').style.width = Math.min(100, (m2dElapsed / dur) * 100).toFixed(1) + '%';
+    if (m2dElapsed >= dur) render2DChapter(m2dIdx + 1);
+  }, 100);
+};
+window.close2DTour = function() {
+  m2dOpen = false;
+  clearInterval(m2dTimer);
+  document.getElementById('tour2dOverlay').classList.remove('open');
+};
+window.step2DTour = function(dir) { render2DChapter(m2dIdx + dir); };
+window.toggle2DPause = function() {
+  m2dPaused = !m2dPaused;
+  document.getElementById('m2dPauseBtn').textContent = m2dPaused ? 'RESUME' : 'PAUSE';
+};
+window.jumpFrom2DTo3D = function() {
+  const w = MOTION_2D_CHAPTERS[m2dIdx].world;
+  close2DTour();
+  if (w !== activeWorld) switchWorld(w);
+};
 
 const camPos = new THREE.Vector3(0, 1.8, 8);
-const camLook = new THREE.Vector3(0, 1.8, -10);
-const tPos = new THREE.Vector3();
-const tLook = new THREE.Vector3();
-const clock = new THREE.Clock();
+    const camLook = new THREE.Vector3(0, 1.6, -8);
+    const tPos = new THREE.Vector3(), tLook = new THREE.Vector3();
+    let curRoll = 0, targetRoll = 0;
+    const clock = new THREE.Clock();
 
-function animate() {
-  requestAnimationFrame(animate);
-  const t = clock.getElapsedTime();
-  resCore.rotation.y = t * 0.4; resCore.rotation.x = t * 0.25;
-  const z = 8 - scrollP * 34;
-  tPos.set(wingYaw * 2.5, 1.9, z);
-  tLook.set(wingYaw * 8.5, 1.95, z - 14);
-  camPos.lerp(tPos, 0.075);
-  camLook.lerp(tLook, 0.085);
-  camera.position.copy(camPos);
-  camera.lookAt(camLook);
-  renderer.render(scene, camera);
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      const mob = window.innerWidth <= 768;
+
+      // 1. Update world-specific live 3D animations
+      if (activeWorld === 'hub') {
+        hubCore.rotation.y = t * 0.42; hubCore.rotation.x = t * 0.24;
+        const doorOpen = (tourActive && tourStep === 2) || scrollNorm > 0.65 ? 0.55 : 0.08;
+        hubDoorLeaves.forEach(d => { d.leftPivot.rotation.y += (-doorOpen - d.leftPivot.rotation.y) * 0.05; d.rightPivot.rotation.y += (doorOpen - d.rightPivot.rotation.y) * 0.05; });
+      } else if (activeWorld === 'clinic') {
+        clinicCore.scale.setScalar(1 + Math.sin(t * 0.6283) * 0.075);
+        clinicRings.forEach((rg, i) => {
+          rg.rotation.z = t * (0.14 + i * 0.03) * (i % 2 === 0 ? 1 : -1);
+          rg.rotation.x = i * 0.5 + clinicSymIdx * 0.45;
+        });
+        clinicRipples.forEach((rip, i) => {
+          const s = 0.85 + ((t * 0.22 + i * 0.33) % 1) * 1.1;
+          rip.scale.set(s, s, 1);
+        });
+      } else if (activeWorld === 'gym') {
+        gymBagPivot.rotation.z = Math.sin(t * 1.65) * 0.07;
+        gymBagPivot.rotation.x = Math.cos(t * 1.15) * 0.03;
+        for (const p of gymPlates) {
+          p.lm.position.x += (-p.tx - p.lm.position.x) * 0.16;
+          p.rm.position.x += (p.tx - p.rm.position.x) * 0.16;
+        }
+        gymChalk.position.y = Math.sin(t * 0.35) * 0.12;
+        if (window.gymAirbikeWheel) window.gymAirbikeWheel.rotation.x = t * 5.2;
+        if (window.gymRowSeat) window.gymRowSeat.position.z = 0.2 + Math.sin(t * 2.1) * 0.52;
+        if (deadliftPhase > 0) {
+          deadliftPhase += 0.025;
+          if (deadliftPhase < 1.0) { gymBarbell.position.y = 1.6 + Math.sin(deadliftPhase * Math.PI * 0.5) * 0.45; }
+          else if (deadliftPhase < 1.5) { gymBarbell.position.y = 2.05; }
+          else if (deadliftPhase < 1.85) { const dropT = (deadliftPhase - 1.5) / 0.35; gymBarbell.position.y = 2.05 - dropT * dropT * 0.45; }
+          else { gymBarbell.position.y = 1.6; deadliftPhase = 0; camShake = 0.28; AudioMgr.drop(); }
+        }
+      } else if (activeWorld === 'student') {
+        stuCore.rotation.y = t * 0.5; stuCore.rotation.x = t * 0.3;
+        sRing1.rotation.z = t * 0.4; sRing2.rotation.y = -t * 0.48;
+        stuGyro.position.y = 2.35 + Math.sin(t * 1.2) * 0.12;
+        stuLeds.forEach((m, i) => { m.color.setHex((Math.floor(t * 4 + i) % 3 === 0) ? 0x34D399 : 0x1E3A5F); });
+      }
+
+      // 2. Compute Target Camera (WORLD TOUR vs NORMAL SCROLL/PRESET)
+      let goalFov = getFov();
+      if (tourActive) {
+        const stop = MASTER_TOUR[tourStep] || MASTER_TOUR[0];
+        if (!tourPaused) {
+          tourElapsed += 0.016;
+          document.getElementById('tourBar').style.width = Math.min(100, (tourElapsed / stop.dur) * 100).toFixed(1) + '%';
+          if (tourElapsed >= stop.dur) showTourStop(tourStep + 1);
+        }
+        // Subtle cinematic drift while holding on each tour stop
+        const driftX = Math.sin(t * 0.45) * 0.55;
+        const driftY = Math.cos(t * 0.35) * 0.16;
+        tPos.set(stop.pos[0] + driftX, stop.pos[1] + driftY, stop.pos[2]);
+        tLook.set(stop.look[0], stop.look[1], stop.look[2]);
+        targetRoll = stop.roll || 0;
+        goalFov = mob ? Math.min(64, (stop.fov || 50) + 10) : (stop.fov || 50);
+      } else if (activeWorld === 'hub') {
+        const z = 8 - scrollNorm * 34;
+        tPos.set(mouseNX * 0.5, 1.85, z);
+        tLook.set(mouseNX * 1.2, 1.85, z - 14);
+        targetRoll = -mouseNX * 0.02;
+      } else if (activeWorld === 'clinic') {
+        const ang = scrollNorm * 1.15;
+        tPos.set(Math.sin(ang) * 3.6 + mouseNX * 0.4, (mob ? 1.1 : 0.65) - scrollNorm * 0.4, Math.cos(ang) * (mob ? 7.8 : 6.8) - 1.5);
+        tLook.set(mob ? 0 : -0.8, mob ? -0.15 : 0.2, -1.5);
+        targetRoll = 0;
+      } else if (activeWorld === 'gym') {
+        if (gymCamMode === 'flyover') {
+          const a = t * 0.28;
+          tPos.set(Math.sin(a) * 3.8, 3.6 + Math.sin(t * 0.6) * 0.35, -24 + Math.cos(a) * 20);
+          tLook.set(0, 1.3, -24);
+          targetRoll = Math.cos(a) * 0.05;
+        } else if (gymCamMode !== 'auto') {
+          const c = GYM_CAMS[gymCamMode];
+          tPos.set(c.pos[0], c.pos[1], c.pos[2]);
+          tLook.set(c.look[0], c.look[1], c.look[2]);
+          targetRoll = c.roll || 0;
+        } else {
+          const zPos = 6.8 - scrollNorm * 49.0;
+          const weaveX = Math.sin(scrollNorm * Math.PI * 3) * 1.15;
+          const heroDipY = (scrollNorm > 0.22 && scrollNorm < 0.45) ? 1.55 : 1.92;
+          tPos.set(weaveX + mouseNX * 0.35, heroDipY - mouseNY * 0.12, zPos);
+          tLook.set(weaveX * 0.35 + mouseNX * 0.7, 1.48, zPos - 10.5);
+          targetRoll = -weaveX * 0.035;
+        }
+      } else if (activeWorld === 'student') {
+        const sm = STU_MODES[stuMode];
+        const orbit = scrollNorm * 1.1;
+        tPos.set(sm.pos[0] + Math.sin(orbit) * 1.6 + mouseNX * 0.35, sm.pos[1] - scrollNorm * 0.25, sm.pos[2] + (mob ? 1.4 : 0));
+        tLook.set(sm.look[0], sm.look[1], sm.look[2]);
+        targetRoll = 0;
+      }
+
+      // 3. Apply Free 3D Spherical Orbit & Pinch-Zoom Offsets (ClassRoll 3D Core)
+      if (orbitYaw !== 0 || orbitPitch !== 0 || orbitZoom !== 0) {
+        const off = tPos.clone().sub(tLook);
+        const sph = new THREE.Spherical().setFromVector3(off);
+        sph.theta += orbitYaw;
+        sph.phi = THREE.MathUtils.clamp(sph.phi + orbitPitch, 0.2, Math.PI / 2 - 0.05);
+        sph.radius = THREE.MathUtils.clamp(sph.radius + orbitZoom, 2.0, 22.0);
+        tPos.setFromSpherical(sph).add(tLook);
+      }
+
+      camPos.lerp(tPos, 0.068); camLook.lerp(tLook, 0.078);
+      curRoll += (targetRoll - curRoll) * 0.08;
+      if (Math.abs(camera.fov - goalFov) > 0.1) { camera.fov += (goalFov - camera.fov) * 0.07; camera.updateProjectionMatrix(); }
+      camera.position.copy(camPos);
+      if (camShake > 0.004) {
+        camera.position.x += (Math.random() - 0.5) * camShake;
+        camera.position.y += (Math.random() - 0.5) * camShake;
+        camShake *= 0.86;
+      }
+      camera.lookAt(camLook);
+      camera.rotation.z += curRoll;
+
+      const sMap = { hub: hubScene, clinic: clinicScene, gym: gymScene, student: stuScene };
+      renderer.render(sMap[activeWorld], camera);
+      updateGymFloatingLabels();
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.fov = getFov();
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  } catch (e) {
+    console.warn('3D fallback active:', e);
+  }
 }
-animate();
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
-
-} catch (e) { console.warn('3D fallback active:', e); } }
 </script>
-<script>(function(){if(sessionStorage.getItem('pc_view')==='desktop'){var b=document.getElementById('mobReturnBtn');if(b)b.classList.add('show');}})();</script>
 </body>
 </html>
