@@ -3,7 +3,7 @@ export const SITE_CONFIG = {
   founderName: "R. Dinesh",
   features: {
     enable3D: true,      // Enabled in Phase 2
-    enableAudio: false   // Enabled in Phase 6
+    enableAudio: true    // Enabled in Phase 6
   },
   location: {
     city: "Salem",

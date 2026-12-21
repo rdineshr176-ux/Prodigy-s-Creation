@@ -39,10 +39,7 @@
   --muted: #A9B3C4;
   --accent: #38BDF8;
   --accent-ink: #060911;
-  --accent-soft: rgba(56, 189, 248, 0.14);
-  --accent-line: rgba(56, 189, 248, 0.34);
   --line: rgba(242, 244, 248, 0.16);
-  --line-soft: rgba(242, 244, 248, 0.08);
   --ok: #34D399;
   --err: #F87171;
   --font-ui: 'Space Grotesk', system-ui, -apple-system, sans-serif;
@@ -51,21 +48,6 @@
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
-  --safe-l: env(safe-area-inset-left, 0px);
-  --safe-r: env(safe-area-inset-right, 0px);
-
-  /* Layout rhythm */
-  --maxw: 1180px;
-  --gutter: clamp(16px, 5vw, 56px);
-  --sec-y: clamp(64px, 9vw, 120px);
-  --topbar-h: 62px;
-  --radius-s: 10px;
-  --radius: 16px;
-  --radius-l: 22px;
-  --shadow-1: 0 2px 8px rgba(0, 0, 0, 0.28);
-  --shadow-2: 0 18px 44px rgba(0, 0, 0, 0.42);
-  --shadow-glow: 0 0 0 1px var(--accent-line), 0 18px 54px rgba(56, 189, 248, 0.14);
-  color-scheme: dark;
 }
 
 body[data-world="clinic"] {
@@ -76,14 +58,7 @@ body[data-world="clinic"] {
   --muted: #465466;
   --accent: #6E5326;
   --accent-ink: #FFFFFF;
-  --accent-soft: rgba(110, 83, 38, 0.10);
-  --accent-line: rgba(110, 83, 38, 0.34);
   --line: rgba(18, 26, 36, 0.15);
-  --line-soft: rgba(18, 26, 36, 0.07);
-  --shadow-1: 0 2px 8px rgba(18, 26, 36, 0.07);
-  --shadow-2: 0 18px 44px rgba(18, 26, 36, 0.10);
-  --shadow-glow: 0 0 0 1px var(--accent-line), 0 18px 54px rgba(110, 83, 38, 0.12);
-  color-scheme: light;
 }
 
 body[data-world="gym"] {
@@ -94,11 +69,7 @@ body[data-world="gym"] {
   --muted: #B6B0A6;
   --accent: #E06338;
   --accent-ink: #0B0B0D;
-  --accent-soft: rgba(224, 99, 56, 0.14);
-  --accent-line: rgba(224, 99, 56, 0.34);
   --line: rgba(242, 239, 234, 0.16);
-  --line-soft: rgba(242, 239, 234, 0.08);
-  --shadow-glow: 0 0 0 1px var(--accent-line), 0 18px 54px rgba(224, 99, 56, 0.14);
 }
 
 body[data-world="product"] {
@@ -109,25 +80,18 @@ body[data-world="product"] {
   --muted: #A2AFCE;
   --accent: #38BDF8;
   --accent-ink: #06080F;
-  --accent-soft: rgba(56, 189, 248, 0.14);
-  --accent-line: rgba(56, 189, 248, 0.34);
   --line: rgba(56, 189, 248, 0.22);
-  --line-soft: rgba(56, 189, 248, 0.10);
 }
 
 body[data-world="product"][data-finish="copper"] {
   --accent: #E06338;
   --accent-ink: #0B0B0D;
-  --accent-soft: rgba(224, 99, 56, 0.14);
-  --accent-line: rgba(224, 99, 56, 0.34);
   --line: rgba(224, 99, 56, 0.28);
 }
 
 body[data-world="product"][data-finish="titanium"] {
   --accent: #E2E8F0;
   --accent-ink: #06080F;
-  --accent-soft: rgba(226, 232, 240, 0.14);
-  --accent-line: rgba(226, 232, 240, 0.34);
   --line: rgba(226, 232, 240, 0.28);
 }
 
@@ -139,8 +103,5 @@ body[data-world="portfolio"] {
   --muted: #9BA8C4;
   --accent: #38BDF8;
   --accent-ink: #060911;
-  --accent-soft: rgba(56, 189, 248, 0.14);
-  --accent-line: rgba(56, 189, 248, 0.34);
   --line: rgba(56, 189, 248, 0.22);
-  --line-soft: rgba(56, 189, 248, 0.10);
 }

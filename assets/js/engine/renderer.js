@@ -11,7 +11,6 @@ let lastTime = 0;
 let elapsed = 0;
 let benchmarked = false;
 let destroyed = false;
-let canvasBound = false;
 
 const camPos = new THREE.Vector3(0, 1.85, 8);
 const camLook = new THREE.Vector3(0, 1.85, -8);
@@ -31,7 +30,6 @@ const state = {
   orbitPitch: 0
 };
 
-// Worlds currently shipped (expanded in P4 and P5 so missing modules never trigger 404s)
 const AVAILABLE_WORLDS = new Set(['hub', 'clinic', 'gym', 'product']);
 
 function showLoader(show) {
@@ -54,7 +52,6 @@ function getPixelRatioCap(tier) {
   return Math.min(dpr, 1.75);
 }
 
-
 async function loadWorldModule(worldName, tier) {
   if (!AVAILABLE_WORLDS.has(worldName)) return null;
   showLoader(true);
@@ -73,9 +70,7 @@ async function loadWorldModule(worldName, tier) {
     }
     if (worldName === 'product') {
       const mod = await import('../worlds/product.js');
-      const world = mod.createProductWorld(tier);
-      window.dispatchEvent(new CustomEvent('pc:finish', { detail: { finish: document.body.dataset.finish || '' } }));
-      return world;
+      return mod.createProductWorld(tier);
     }
     return null;
   } catch {
@@ -100,10 +95,7 @@ export async function switch3DWorld(worldName) {
   state.orbitPitch = 0;
 
   const { tier } = probeDevice();
-  const world = await loadWorldModule(worldName, tier);
-  // A newer navigation may have won while this one was loading
-  if (worldName !== activeWorldName || !renderer || activeWorldObj) { world?.dispose?.(); return; }
-  activeWorldObj = world;
+  activeWorldObj = await loadWorldModule(worldName, tier);
 }
 
 function stopLoop() {
@@ -182,8 +174,6 @@ export async function init3DEngine() {
     camera = new THREE.PerspectiveCamera(asp < 0.85 ? 62 : 52, asp, 0.1, 140);
     destroyed = false;
 
-    if (!canvasBound) {
-    canvasBound = true;
     canvas.addEventListener('webglcontextlost', e => {
       e.preventDefault();
       stopLoop();
@@ -195,13 +185,11 @@ export async function init3DEngine() {
     canvas.addEventListener('webglcontextrestored', () => {
       if (document.body.dataset.mode === 'cinematic') init3DEngine();
     });
-    }
 
     await switch3DWorld(document.body.dataset.world || 'hub');
     canvas.classList.add('ready');
     startLoop();
 
-    // 1.5s Runtime Frame-Time Benchmark (skipped when PC_FORCE_3D=1 in test builds)
     if (!benchmarked && !force3D) {
       benchmarked = true;
       const res = await runFrameBenchmark(1500, 40);
@@ -217,7 +205,6 @@ export async function init3DEngine() {
   }
 }
 
-// Fix #3: Raycaster hover (desktop only) & click on 3D doors -> triggers SPA navigation
 function hitTestInteractive(clientX, clientY) {
   if (!camera || !activeWorldObj || !activeWorldObj.interactiveMeshes || activeWorldObj.interactiveMeshes.length === 0) {
     return null;
@@ -239,12 +226,13 @@ window.addEventListener('mousemove', e => {
   state.mouseNX = (e.clientX / window.innerWidth) * 2 - 1;
   state.mouseNY = (e.clientY / window.innerHeight) * 2 - 1;
   if (document.body.dataset.mode === 'cinematic') {
-    const overInteractiveUI = e.target.closest('a, button, input, select, textarea, .panel');
-    const hit = overInteractiveUI ? null : hitTestInteractive(e.clientX, e.clientY);
+    const overUI = e.target.closest('a, button, input, select, textarea, .panel');
+    const hit = overUI ? null : hitTestInteractive(e.clientX, e.clientY);
     document.body.style.cursor = hit ? 'pointer' : '';
   }
 }, { passive: true });
 
+// Touch-safe tap & desktop click on 3D doors (ignores vertical scroll swipes > 10px)
 window.addEventListener('pointerdown', e => {
   downX = e.clientX;
   downY = e.clientY;

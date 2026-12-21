@@ -15,11 +15,5 @@
     "shots": "node scripts/shots.mjs",
     "verify": "npm run build && npm run check && npm run link-audit && npm run gate-test && npm run qa",
     "preview": "npx serve dist -l 4173"
-  },
-  "dependencies": {
-    "@fontsource/instrument-serif": "^5.3.1",
-    "@fontsource/jetbrains-mono": "^5.3.1",
-    "@fontsource/space-grotesk": "^5.3.1",
-    "three": "^0.164.1"
   }
 }

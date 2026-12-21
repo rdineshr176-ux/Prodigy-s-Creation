@@ -1,4 +1,4 @@
-import { bootCore, bindPageInteractions, updatePersistentWa, trackEvent } from './core.js';
+import { bootCore, bindPageInteractions, cleanupPageInteractions, updatePersistentWa, trackEvent } from './core.js';
 
 const APP_ROUTES = ['/', '/demos/clinic/', '/demos/gym/', '/demos/product/'];
 const scrollPositions = new Map();
@@ -14,26 +14,6 @@ function announceRoute(title) {
   if (live) live.textContent = 'Navigated to ' + title;
 }
 
-/**
- * Scroll restoration has to survive the content swap: the document height
- * changes, and Chrome's scroll anchoring can move the viewport afterwards.
- * Waiting two frames and disabling anchoring for the swap keeps it stable.
- */
-function restoreScroll(top, hash) {
-  const apply = () => {
-    if (hash) {
-      const el = document.querySelector(hash);
-      if (el) { el.scrollIntoView({ behavior: 'auto', block: 'start' }); return; }
-    }
-    if (typeof top === 'number' && top > 0) {
-      window.scrollTo({ top, left: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
-    } else {
-      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-    }
-  };
-  requestAnimationFrame(() => requestAnimationFrame(apply));
-}
-
 async function navigateTo(urlStr, push = true) {
   const url = new URL(urlStr, window.location.origin);
   if (url.origin !== window.location.origin) {
@@ -43,10 +23,9 @@ async function navigateTo(urlStr, push = true) {
   const targetPath = normalizePath(url.pathname);
   const currentPath = normalizePath(window.location.pathname);
 
-  // Same page, just a hash: smooth-scroll, no document swap.
   if (targetPath === currentPath && url.hash) {
     const el = document.querySelector(url.hash);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
     return;
   }
 
@@ -55,10 +34,10 @@ async function navigateTo(urlStr, push = true) {
     return;
   }
 
-  // Remember where we were before leaving.
-  const leaveKey = currentPath + window.location.search;
-  scrollPositions.set(leaveKey, window.scrollY);
+  // Save current scroll position before leaving
+  scrollPositions.set(currentPath + window.location.search, window.scrollY);
 
+  // Abort any in-flight navigation
   if (activeController) activeController.abort();
   activeController = new AbortController();
 
@@ -74,14 +53,10 @@ async function navigateTo(urlStr, push = true) {
     const curMain = document.querySelector('main');
     if (!newMain || !curMain) throw new Error('Missing <main>');
 
-    // Swap ONLY <main> — the 3D canvas and the topbar persist.
+    // Swap ONLY <main> — <canvas id="webgl-canvas"> and topbar persist!
+    cleanupPageInteractions();
     curMain.replaceWith(newMain);
     document.title = doc.title;
-
-    const canonical = doc.querySelector('link[rel="canonical"]');
-    const liveCanonical = document.querySelector('link[rel="canonical"]');
-    if (canonical && liveCanonical) liveCanonical.href = canonical.href;
-
     const nextWorld = doc.body.dataset.world || 'hub';
     document.body.dataset.world = nextWorld;
     delete document.body.dataset.finish;
@@ -97,17 +72,14 @@ async function navigateTo(urlStr, push = true) {
     window.dispatchEvent(new CustomEvent('pc:routechange', { detail: { world: nextWorld, path: targetPath } }));
 
     if (url.hash) {
-      restoreScroll(0, url.hash);
-    } else if (!push) {
-      const saved = scrollPositions.get(targetPath + url.search);
-      restoreScroll(typeof saved === 'number' ? saved : 0, null);
+      const targetEl = document.querySelector(url.hash);
+      if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth' });
+    } else if (!push && scrollPositions.has(targetPath + url.search)) {
+      window.scrollTo({ top: scrollPositions.get(targetPath + url.search), behavior: 'instant' });
     } else {
-      restoreScroll(0, null);
+      window.scrollTo({ top: 0, behavior: 'instant' });
       const h1 = newMain.querySelector('h1');
-      if (h1) {
-        h1.setAttribute('tabindex', '-1');
-        h1.focus({ preventScroll: true });
-      }
+      if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); }
     }
   } catch (err) {
     if (err && err.name === 'AbortError') return;
@@ -120,7 +92,6 @@ async function navigateTo(urlStr, push = true) {
 document.addEventListener('click', e => {
   const a = e.target.closest('a[data-spa]');
   if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
-  if (a.hasAttribute('download')) return;
   e.preventDefault();
   navigateTo(a.getAttribute('href'), true);
 });
