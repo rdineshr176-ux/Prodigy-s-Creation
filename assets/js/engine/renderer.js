@@ -53,6 +53,7 @@ function getPixelRatioCap(tier) {
   return Math.min(dpr, 1.75);
 }
 
+
 async function loadWorldModule(worldName, tier) {
   if (!AVAILABLE_WORLDS.has(worldName)) return null;
   showLoader(true);
@@ -235,7 +236,6 @@ window.addEventListener('mousemove', e => {
   }
 }, { passive: true });
 
-// Touch-safe tap & desktop click on 3D doors (ignores vertical scroll swipes > 10px)
 window.addEventListener('pointerdown', e => {
   downX = e.clientX;
   downY = e.clientY;

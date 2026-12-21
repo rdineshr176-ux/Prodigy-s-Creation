@@ -81,7 +81,7 @@ export function bindPageInteractions(root = document) {
         const pkg = form.querySelector('#ePkg')?.value || 'Get a quote';
         const msg = (form.querySelector('#eMsg')?.value || '').trim();
         const sub = encodeURIComponent('Website Enquiry — ' + biz);
-        const body = encodeURIComponent('Name: ' + name + '\\nBusiness: ' + biz + '\\nPackage: ' + pkg + '\\nViewed: ' + lastViewedDemo + '\\nDetails: ' + (msg || 'N/A'));
+        const body = encodeURIComponent('Name: ' + name + '\nBusiness: ' + biz + '\nPackage: ' + pkg + '\nViewed: ' + lastViewedDemo + '\nDetails: ' + (msg || 'N/A'));
         trackEvent('form_submitted', { channel: 'email', biz, pkg });
         window.location.href = 'mailto:' + cfg.email + '?subject=' + sub + '&body=' + body;
       });
