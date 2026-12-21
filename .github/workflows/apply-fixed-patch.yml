@@ -26,7 +26,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cat patch/part-1.bin patch/part-2.bin patch/part-3.bin > /tmp/prodigy-fixed-patch.zip
+          cat \
+            patch/part-00.txt patch/part-01.txt patch/part-02.txt \
+            patch/part-03.txt patch/part-04.txt patch/part-05.txt \
+            patch/part-06.txt patch/part-07.txt patch/part-08a.txt \
+            patch/part-08b.txt patch/part-09.txt patch/part-10.txt \
+            patch/part-11.txt patch/part-12.txt > /tmp/prodigy-fixed-patch.b64
+          base64 --decode /tmp/prodigy-fixed-patch.b64 > /tmp/prodigy-fixed-patch.zip
           python - <<'PY'
           import zipfile
           expected = {
