@@ -1,0 +1,72 @@
+name: Apply Prodigy patch
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/apply-prodigy-patch.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Download and validate patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location \
+            "https://d2ol7oe51mr4n9.cloudfront.net/user_3Nj2QUr7jav8EDYcUtlgRGSJ7Xu/5fbeee8d-79a0-4435-a83a-fb6a4e22954b.zip" \
+            --output /tmp/prodigy-fixes-repo.zip
+          expected="$(printf '%s\n' \
+            'assets/css/components.css' \
+            'assets/js/core.js' \
+            'assets/js/engine/renderer.js' \
+            'assets/js/modes.js' \
+            'assets/js/router.js' \
+            'scripts/build.mjs' | sort)"
+          actual="$(unzip -Z1 /tmp/prodigy-fixes-repo.zip | sort)"
+          if [[ "$actual" != "$expected" ]]; then
+            echo "Patch archive contents did not match the six expected paths."
+            printf 'Actual archive entries:\n%s\n' "$actual"
+            exit 1
+          fi
+          unzip -o /tmp/prodigy-fixes-repo.zip -d "$GITHUB_WORKSPACE"
+
+      - name: Install dependencies and validate patch
+        run: |
+          npm ci
+          node --check assets/js/core.js
+          node --check assets/js/engine/renderer.js
+          node --check assets/js/modes.js
+          node --check assets/js/router.js
+          node --check scripts/build.mjs
+          npm run build
+          npm run check
+          npm run link-audit
+          npm run gate-test
+
+      - name: Commit patch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm .github/workflows/apply-prodigy-patch.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/css/components.css assets/js/core.js assets/js/engine/renderer.js assets/js/modes.js assets/js/router.js scripts/build.mjs
+          git add -u .github/workflows/apply-prodigy-patch.yml
+          git commit -m "Apply Prodigy patch updates"
+          git push
