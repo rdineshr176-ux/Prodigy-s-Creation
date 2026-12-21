@@ -621,6 +621,7 @@ function renderHeader(world) {
   <a class="chip-btn" href="/#pricing" data-spa>Pricing</a>
   <a class="chip-btn" href="/#process" data-spa>Process</a>
   <a class="chip-btn" href="/#faq" data-spa>FAQ</a>
+  <a class="chip-btn" href="/#contact" data-spa>Contact</a>
   ${modeBtnMobile}
   ${soundBtnMobile}
 </nav>`;

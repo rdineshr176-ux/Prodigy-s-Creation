@@ -3,6 +3,7 @@ import { bootCore, bindPageInteractions, updatePersistentWa, trackEvent } from '
 const APP_ROUTES = ['/', '/demos/clinic/', '/demos/gym/', '/demos/product/'];
 const scrollPositions = new Map();
 let activeController = null;
+let shownPath = normalizePath(window.location.pathname);
 
 function normalizePath(pathname) {
   if (!pathname || pathname === '/index.html') return '/';
@@ -21,11 +22,14 @@ async function navigateTo(urlStr, push = true) {
     return;
   }
   const targetPath = normalizePath(url.pathname);
-  const currentPath = normalizePath(window.location.pathname);
+  const currentPath = shownPath;
 
-  if (targetPath === currentPath && url.hash) {
+  if (targetPath === currentPath && (url.hash || !push)) {
+    if (activeController) activeController.abort();
+    if (push) history.pushState({}, '', targetPath + url.search + url.hash);
     const el = document.querySelector(url.hash);
     if (el) el.scrollIntoView({ behavior: 'smooth' });
+    else window.scrollTo({ top: 0 });
     return;
   }
 
@@ -39,11 +43,11 @@ async function navigateTo(urlStr, push = true) {
 
   // Abort any in-flight navigation
   if (activeController) activeController.abort();
-  activeController = new AbortController();
+  const controller = activeController = new AbortController();
 
   try {
     const res = await fetch(targetPath + url.search, {
-      signal: activeController.signal,
+      signal: controller.signal,
       headers: { 'X-Requested-With': 'pc-router' }
     });
     if (!res.ok) throw new Error('Route fetch failed');
@@ -55,6 +59,7 @@ async function navigateTo(urlStr, push = true) {
 
     // Swap ONLY <main> — <canvas id="webgl-canvas"> and topbar persist!
     curMain.replaceWith(newMain);
+    shownPath = targetPath;
     document.title = doc.title;
     const nextWorld = doc.body.dataset.world || 'hub';
     document.body.dataset.world = nextWorld;
@@ -84,7 +89,7 @@ async function navigateTo(urlStr, push = true) {
     if (err && err.name === 'AbortError') return;
     window.location.href = urlStr;
   } finally {
-    activeController = null;
+    if (activeController === controller) activeController = null;
   }
 }
 

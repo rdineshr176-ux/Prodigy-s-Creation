@@ -217,3 +217,25 @@
 /* Fast-mode graceful degradation for 3D-only Gym controls (no dead buttons) */
 body[data-mode="fast"] .only-cinematic { display: none !important; }
 body[data-mode="cinematic"] .only-fast-note { display: none !important; }
+
+/* Mobile and touch */
+section[id] { scroll-margin-top: calc(64px + var(--safe-t)); }
+.chip-btn, .btn, .swatch-btn, .faq-q, .door-card { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.mobile-menu { max-height: calc(100dvh - 80px - var(--safe-t)); overflow-y: auto; overscroll-behavior: contain; }
+.breathe-modal { overflow-y: auto; }
+@media (hover: none) {
+  .btn-primary:hover, .door-card:hover { transform: none; }
+  .btn:active, .chip-btn:active, .door-card:active { transform: scale(0.98); }
+}
+@media (max-width: 860px) {
+  .panel { padding: 18px; backdrop-filter: none; }
+  .door-card, .price-card { padding: 18px; }
+  .btn-row .btn { flex: 1 1 100%; }
+  .grid-3 > *, .grid-2 > * { min-width: 0; }
+}
+@media (max-width: 420px) {
+  .topbar { gap: 8px; }
+  .brand { font-size: 0.9rem; min-width: 0; white-space: normal; line-height: 1.15; }
+  .top-actions .chip-btn { padding: 0 10px; }
+}
+.term-input { min-width: 0; width: 100%; } .term-form > span { flex-shrink: 0; }

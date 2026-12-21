@@ -11,6 +11,7 @@ let lastTime = 0;
 let elapsed = 0;
 let benchmarked = false;
 let destroyed = false;
+let canvasBound = false;
 
 const camPos = new THREE.Vector3(0, 1.85, 8);
 const camLook = new THREE.Vector3(0, 1.85, -8);
@@ -72,7 +73,9 @@ async function loadWorldModule(worldName, tier) {
     }
     if (worldName === 'product') {
       const mod = await import('../worlds/product.js');
-      return mod.createProductWorld(tier);
+      const world = mod.createProductWorld(tier);
+      window.dispatchEvent(new CustomEvent('pc:finish', { detail: { finish: document.body.dataset.finish || '' } }));
+      return world;
     }
     return null;
   } catch {
@@ -97,7 +100,10 @@ export async function switch3DWorld(worldName) {
   state.orbitPitch = 0;
 
   const { tier } = probeDevice();
-  activeWorldObj = await loadWorldModule(worldName, tier);
+  const world = await loadWorldModule(worldName, tier);
+  // A newer navigation may have won while this one was loading
+  if (worldName !== activeWorldName || !renderer || activeWorldObj) { world?.dispose?.(); return; }
+  activeWorldObj = world;
 }
 
 function stopLoop() {
@@ -176,6 +182,8 @@ export async function init3DEngine() {
     camera = new THREE.PerspectiveCamera(asp < 0.85 ? 62 : 52, asp, 0.1, 140);
     destroyed = false;
 
+    if (!canvasBound) {
+    canvasBound = true;
     canvas.addEventListener('webglcontextlost', e => {
       e.preventDefault();
       stopLoop();
@@ -187,6 +195,7 @@ export async function init3DEngine() {
     canvas.addEventListener('webglcontextrestored', () => {
       if (document.body.dataset.mode === 'cinematic') init3DEngine();
     });
+    }
 
     await switch3DWorld(document.body.dataset.world || 'hub');
     canvas.classList.add('ready');

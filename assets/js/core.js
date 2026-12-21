@@ -124,11 +124,23 @@ export function bindPageInteractions(root = document) {
     btn.addEventListener('click', () => {
       const fin = btn.getAttribute('data-set-finish');
       document.body.dataset.finish = fin;
+      window.dispatchEvent(new CustomEvent('pc:finish', { detail: { finish: fin } }));
       root.querySelectorAll('[data-set-finish]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
       const lbl = root.querySelector('#productFinishLabel');
       if (lbl) lbl.textContent = btn.textContent;
     });
   });
+
+  // Gym 3D controls
+  const gym = detail => window.dispatchEvent(new CustomEvent('pc:gym', { detail }));
+  root.querySelectorAll('[data-gym-plate]').forEach(b => b.addEventListener('click', () =>
+    gym({ type: 'plate', kg: Number(b.dataset.gymPlate), hex: Number(b.dataset.gymHex) })));
+  root.querySelector('#gymPullBtn')?.addEventListener('click', () => gym({ type: 'pull' }));
+  root.querySelector('#gymStripBtn')?.addEventListener('click', () => gym({ type: 'strip' }));
+  root.querySelectorAll('[data-gym-cam]').forEach(b => b.addEventListener('click', () => {
+    root.querySelectorAll('[data-gym-cam]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    gym({ type: 'cam', mode: b.dataset.gymCam });
+  }));
 
   // 7. Portfolio XSS-Safe DOM Terminal
   const termForm = root.querySelector('#portfolioTermForm');
@@ -183,6 +195,7 @@ export function bindPageInteractions(root = document) {
       breatheCue.textContent = 'Breathe in... 4s';
       clearInterval(bTimer);
       bTimer = setInterval(() => {
+        if (!breatheModal.isConnected) { clearInterval(bTimer); return; }
         sec = (sec + 1) % 10;
         breatheCue.textContent = sec < 4 ? 'Breathe in... ' + (4 - sec) + 's' : 'Breathe out... ' + (10 - sec) + 's';
       }, 1000);
@@ -266,6 +279,14 @@ export function bootCore() {
       });
     });
   }
+
+  // Close the menu when tapping outside it
+  document.addEventListener('click', e => {
+    if (menuPop?.classList.contains('open') && !menuPop.contains(e.target) && !menuBtn.contains(e.target)) {
+      menuPop.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
 
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape' && menuPop && menuPop.classList.contains('open')) {

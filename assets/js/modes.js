@@ -35,7 +35,8 @@ export function probeDevice() {
 export function resolveInitialMode() {
   const probe = probeDevice();
   if (!probe.webgl) return { mode: 'fast', probe };
-  const saved = localStorage.getItem(STORAGE_KEY);
+  let saved = null;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch {}
   if (saved === 'fast' || saved === 'cinematic') {
     return { mode: saved, probe };
   }
