@@ -36,8 +36,97 @@ export function updatePersistentWa(world) {
   }
 }
 
+/* ------------------------------------------------------------------ *
+ * Small shared helpers
+ * ------------------------------------------------------------------ */
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** Keep Tab / Shift+Tab inside a dialog or sheet. */
+function trapFocus(container, e) {
+  const nodes = Array.from(container.querySelectorAll(FOCUSABLE))
+    .filter(el => el.offsetParent !== null || el === document.activeElement);
+  if (nodes.length === 0) return;
+  const first = nodes[0];
+  const last = nodes[nodes.length - 1];
+  if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault();
+    first.focus();
+  }
+}
+
+let lockCount = 0;
+function lockScroll() {
+  lockCount += 1;
+  document.body.classList.add('is-locked');
+}
+function unlockScroll() {
+  lockCount = Math.max(0, lockCount - 1);
+  if (lockCount === 0) document.body.classList.remove('is-locked');
+}
+
+/* ------------------------------------------------------------------ *
+ * Scroll reveal (progressive enhancement — content stays visible without JS)
+ * ------------------------------------------------------------------ */
+
+// Only top-level blocks: a card and the kicker inside it must not both animate,
+// or the inner text would fade in a second time.
+const REVEAL_SELECTOR = [
+  '.hero .hero-h1', '.hero .lead', '.hero .btn-row', '.hero-stats', '.hero-aside > *',
+  '.avail-pill', '.demo-notice',
+  '.section > .container > .kicker', '.section > .container > .sec-h2',
+  '.section > .container > .lead',
+  '.grid-3 > *', '.grid-2 > *', '.process-step', '.faq-item'
+].join(',');
+
+function initReveal(root) {
+  if (!('IntersectionObserver' in window)) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!document.documentElement.classList.contains('js-anim')) return;
+
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+
+  const seen = new WeakSet();
+  root.querySelectorAll(REVEAL_SELECTOR).forEach(el => {
+    if (seen.has(el)) return;
+    seen.add(el);
+    if (el.classList.contains('reveal')) return;
+    if (el.parentElement && el.parentElement.closest('.reveal')) return;
+    el.classList.add('reveal');
+    // Stagger siblings so cards arrive one after another.
+    const parent = el.parentElement;
+    if (parent) {
+      const idx = Array.from(parent.children).indexOf(el);
+      if (idx > 0 && idx < 8) el.style.transitionDelay = (idx * 60) + 'ms';
+    }
+    io.observe(el);
+  });
+
+  // Anything already in the viewport on load should never sit invisible.
+  requestAnimationFrame(() => {
+    root.querySelectorAll('.reveal:not(.in)').forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) el.classList.add('in');
+    });
+  });
+}
+
+/* ------------------------------------------------------------------ *
+ * Page-level interactions (re-bound after every SPA swap)
+ * ------------------------------------------------------------------ */
+
 export function bindPageInteractions(root = document) {
-  // 1. Founder photo auto-swap (only runs if <img> was rendered at build time)
+  // 1. Founder photo auto-swap (only runs when the build rendered the <img>)
   const fImg = root.querySelector('#founderPhoto');
   if (fImg) {
     const showPhoto = () => {
@@ -52,34 +141,74 @@ export function bindPageInteractions(root = document) {
   // 2. FAQ accordions
   root.querySelectorAll('.faq-q').forEach(btn => {
     btn.addEventListener('click', () => {
-      const item = btn.parentElement;
+      const item = btn.closest('.faq-item');
+      if (!item) return;
       const open = item.classList.toggle('open');
       btn.setAttribute('aria-expanded', String(open));
     });
   });
 
-  // 3. Real Agency Enquiry Form
+  // 3. Real agency enquiry form -> WhatsApp deep link
   const form = root.querySelector('#agencyEnquiryForm');
   if (form) {
+    const nameInput = form.querySelector('#eName');
+    const setBusy = (on) => {
+      const submit = form.querySelector('button[type="submit"]');
+      if (!submit) return;
+      submit.setAttribute('aria-busy', String(on));
+      submit.disabled = on;
+    };
+
+    const collect = () => ({
+      name: (nameInput?.value || '').trim(),
+      biz: form.querySelector('#eBiz')?.value || 'Business',
+      pkg: form.querySelector('#ePkg')?.value || 'Get a quote',
+      msg: (form.querySelector('#eMsg')?.value || '').trim()
+    });
+
+    const showNameError = () => {
+      if (!nameInput) return;
+      nameInput.setAttribute('aria-invalid', 'true');
+      let err = form.querySelector('#eNameError');
+      if (!err) {
+        err = document.createElement('p');
+        err.id = 'eNameError';
+        err.className = 'field-error';
+        err.textContent = 'Please add your name so we know who to reply to.';
+        nameInput.insertAdjacentElement('afterend', err);
+      }
+      nameInput.focus();
+    };
+
+    if (nameInput) {
+      nameInput.addEventListener('input', () => {
+        nameInput.removeAttribute('aria-invalid');
+        const err = form.querySelector('#eNameError');
+        if (err) err.remove();
+      });
+    }
+
     form.addEventListener('submit', e => {
       e.preventDefault();
-      const name = (form.querySelector('#eName')?.value || '').trim() || 'Business Owner';
-      const biz = form.querySelector('#eBiz')?.value || 'Business';
-      const pkg = form.querySelector('#ePkg')?.value || 'Get a quote';
-      const msg = (form.querySelector('#eMsg')?.value || '').trim();
+      const { name, biz, pkg, msg } = collect();
+      if (!name) { showNameError(); return; }
+
       const text = "Hi Prodigy's Creation, I'm " + name + " (" + biz + "). Package: " + pkg +
         " (viewed: " + lastViewedDemo + ")." + (msg ? " Details: " + msg : "");
       trackEvent('form_submitted', { channel: 'whatsapp', biz, pkg });
-      window.open(buildWaUrl(text), '_blank', 'noopener');
+      setBusy(true);
+      const opened = window.open(buildWaUrl(text), '_blank', 'noopener');
+      setTimeout(() => setBusy(false), 1200);
+      // Popup blocked: fall back to navigating in the same tab.
+      if (!opened) window.location.href = buildWaUrl(text);
     });
+
     const emailBtn = form.querySelector('#eEmailBtn');
     if (emailBtn) {
       emailBtn.addEventListener('click', () => {
         if (!cfg.email) return;
-        const name = (form.querySelector('#eName')?.value || '').trim() || 'Business Owner';
-        const biz = form.querySelector('#eBiz')?.value || 'Business';
-        const pkg = form.querySelector('#ePkg')?.value || 'Get a quote';
-        const msg = (form.querySelector('#eMsg')?.value || '').trim();
+        const { name, biz, pkg, msg } = collect();
+        if (!name) { showNameError(); return; }
         const sub = encodeURIComponent('Website Enquiry — ' + biz);
         const body = encodeURIComponent('Name: ' + name + '\nBusiness: ' + biz + '\nPackage: ' + pkg + '\nViewed: ' + lastViewedDemo + '\nDetails: ' + (msg || 'N/A'));
         trackEvent('form_submitted', { channel: 'email', biz, pkg });
@@ -88,7 +217,7 @@ export function bindPageInteractions(root = document) {
     }
   }
 
-  // 4. Clinic Preview-Only Form (Never messages real WhatsApp)
+  // 4. Clinic preview-only form (never messages a real WhatsApp number)
   const clinicForm = root.querySelector('#clinicPreviewForm');
   if (clinicForm) {
     clinicForm.addEventListener('submit', e => {
@@ -104,7 +233,7 @@ export function bindPageInteractions(root = document) {
     });
   }
 
-  // 5. Gym Preview-Only Form
+  // 5. Gym preview-only form
   const gymForm = root.querySelector('#gymPreviewForm');
   if (gymForm) {
     gymForm.addEventListener('submit', e => {
@@ -119,30 +248,51 @@ export function bindPageInteractions(root = document) {
     });
   }
 
-  // 6. Product Colorway Switcher (recolors whole page live)
-  root.querySelectorAll('[data-set-finish]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const fin = btn.getAttribute('data-set-finish');
+  // 6. Product colorway switcher.
+  //    Updates the CSS tokens AND tells the 3D world to recolour (pc:finish).
+  const finishBtns = root.querySelectorAll('[data-set-finish]');
+  if (finishBtns.length) {
+    const label = root.querySelector('#productFinishLabel');
+    const applyFinish = (btn) => {
+      const fin = btn.getAttribute('data-set-finish') || '';
       document.body.dataset.finish = fin;
+      finishBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      if (label) label.textContent = btn.textContent.trim();
       window.dispatchEvent(new CustomEvent('pc:finish', { detail: { finish: fin } }));
-      root.querySelectorAll('[data-set-finish]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-      const lbl = root.querySelector('#productFinishLabel');
-      if (lbl) lbl.textContent = btn.textContent;
+      trackEvent('colorway_changed', { finish: fin || 'cyan' });
+    };
+    finishBtns.forEach(btn => btn.addEventListener('click', () => applyFinish(btn)));
+  }
+
+  // 7. Gym 3D controls -> pc:gym (consumed by assets/js/worlds/gym.js)
+  const gymRail = root.querySelector('[data-gym-plate], #gymPullBtn, #gymStripBtn, [data-gym-cam]');
+  if (gymRail) {
+    const send = detail => window.dispatchEvent(new CustomEvent('pc:gym', { detail }));
+
+    root.querySelectorAll('[data-gym-plate]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const kg = Number(btn.getAttribute('data-gym-plate')) || 0;
+        const hex = Number(btn.getAttribute('data-gym-hex')) || 0x888888;
+        send({ type: 'plate', kg, hex });
+      });
     });
-  });
 
-  // Gym 3D controls
-  const gym = detail => window.dispatchEvent(new CustomEvent('pc:gym', { detail }));
-  root.querySelectorAll('[data-gym-plate]').forEach(b => b.addEventListener('click', () =>
-    gym({ type: 'plate', kg: Number(b.dataset.gymPlate), hex: Number(b.dataset.gymHex) })));
-  root.querySelector('#gymPullBtn')?.addEventListener('click', () => gym({ type: 'pull' }));
-  root.querySelector('#gymStripBtn')?.addEventListener('click', () => gym({ type: 'strip' }));
-  root.querySelectorAll('[data-gym-cam]').forEach(b => b.addEventListener('click', () => {
-    root.querySelectorAll('[data-gym-cam]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    gym({ type: 'cam', mode: b.dataset.gymCam });
-  }));
+    const pullBtn = root.querySelector('#gymPullBtn');
+    if (pullBtn) pullBtn.addEventListener('click', () => send({ type: 'pull' }));
 
-  // 7. Portfolio XSS-Safe DOM Terminal
+    const stripBtn = root.querySelector('#gymStripBtn');
+    if (stripBtn) stripBtn.addEventListener('click', () => send({ type: 'strip' }));
+
+    root.querySelectorAll('[data-gym-cam]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-gym-cam');
+        root.querySelectorAll('[data-gym-cam]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        send({ type: 'cam', mode });
+      });
+    });
+  }
+
+  // 8. Portfolio XSS-safe DOM terminal
   const termForm = root.querySelector('#portfolioTermForm');
   if (termForm) {
     const DB = {
@@ -176,44 +326,74 @@ export function bindPageInteractions(root = document) {
     });
   }
 
-  // 9. Clinic calm "Breathe" moment (plain language, zero pseudo-medical claims)
+  // 9. Clinic "breathe" pause: dialog semantics, Escape, backdrop, focus trap,
+  //    and a guaranteed timer teardown (previously the interval leaked on Escape).
   const breatheOpen = root.querySelector('#clinicBreatheBtn');
   const breatheModal = root.querySelector('#clinicBreatheModal');
-  const breatheClose = root.querySelector('#clinicBreatheClose');
-  const breatheCue = root.querySelector('#clinicBreatheCue');
-  if (breatheOpen && breatheModal && breatheClose && breatheCue) {
-    let bTimer = null;
-    const stopBreathe = () => {
-      clearInterval(bTimer);
+  if (breatheOpen && breatheModal) {
+    const card = breatheModal.querySelector('.breathe-card');
+    const closeBtn = breatheModal.querySelector('#clinicBreatheClose');
+    const xBtn = breatheModal.querySelector('#clinicBreatheX');
+    const cue = breatheModal.querySelector('#clinicBreatheCue');
+    let timer = null;
+    let lastFocus = null;
+
+    const stop = () => {
+      if (timer) { clearInterval(timer); timer = null; }
       breatheModal.hidden = true;
-      breatheOpen.focus();
+      unlockScroll();
+      document.removeEventListener('keydown', onKey);
+      if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
     };
-    breatheOpen.addEventListener('click', () => {
+
+    const onKey = e => {
+      if (e.key === 'Escape') { e.preventDefault(); stop(); return; }
+      if (e.key === 'Tab' && card) trapFocus(card, e);
+    };
+
+    const start = () => {
+      lastFocus = document.activeElement;
       breatheModal.hidden = false;
-      breatheClose.focus();
+      lockScroll();
       let sec = 0;
-      breatheCue.textContent = 'Breathe in... 4s';
-      clearInterval(bTimer);
-      bTimer = setInterval(() => {
-        if (!breatheModal.isConnected) { clearInterval(bTimer); return; }
+      if (cue) cue.textContent = 'Breathe in... 4s';
+      if (timer) clearInterval(timer);
+      timer = setInterval(() => {
         sec = (sec + 1) % 10;
-        breatheCue.textContent = sec < 4 ? 'Breathe in... ' + (4 - sec) + 's' : 'Breathe out... ' + (10 - sec) + 's';
+        if (cue) cue.textContent = sec < 4
+          ? 'Breathe in... ' + (4 - sec) + 's'
+          : 'Breathe out... ' + (10 - sec) + 's';
       }, 1000);
-    });
-    breatheClose.addEventListener('click', stopBreathe);
+      document.addEventListener('keydown', onKey);
+      if (closeBtn) closeBtn.focus();
+    };
+
+    breatheOpen.addEventListener('click', start);
+    if (closeBtn) closeBtn.addEventListener('click', stop);
+    if (xBtn) xBtn.addEventListener('click', stop);
+    // Clicking the dimmed backdrop (not the card) also dismisses.
+    breatheModal.addEventListener('click', e => { if (e.target === breatheModal) stop(); });
   }
 
-  // 8. Package CTA prefill
+  // 10. Package CTA prefill -> selects the matching package on the contact form
   root.querySelectorAll('[data-prefill-pkg]').forEach(link => {
     link.addEventListener('click', () => {
       const sel = document.getElementById('ePkg');
       if (sel) sel.value = link.getAttribute('data-prefill-pkg');
     });
   });
+
+  initReveal(root);
 }
 
-// Global boot (runs once; persists across SPA route swaps)
+/* ------------------------------------------------------------------ *
+ * Global boot (runs once; survives SPA route swaps)
+ * ------------------------------------------------------------------ */
+
 export function bootCore() {
+  document.documentElement.classList.add('js-anim');
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
   if (cfg.enable3D) {
     const { mode } = resolveInitialMode();
     applyMode(mode, false);
@@ -221,7 +401,7 @@ export function bootCore() {
     document.body.dataset.mode = 'fast';
   }
 
-  // Fix #1: Always load 3D engine when entering Cinematic mode (at boot OR via toggle from Fast)
+  // Always load the 3D engine when entering Cinematic mode (at boot or via toggle)
   if (cfg.enable3D && document.body.dataset.world !== 'portfolio') {
     const ensure3DBooted = () => {
       if (document.body.dataset.mode === 'cinematic') {
@@ -238,7 +418,7 @@ export function bootCore() {
   updatePersistentWa(document.body.dataset.world || 'hub');
   bindPageInteractions(document);
 
-  // Mode toggle buttons (only active when enable3D is true in Phase 2+)
+  // Mode toggle buttons
   if (cfg.enable3D) {
     document.querySelectorAll('[data-mode-toggle]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -249,7 +429,7 @@ export function bootCore() {
     });
   }
 
-  // Sound toggle buttons (only active when enableAudio is true in Phase 6+)
+  // Sound toggle buttons
   if (cfg.enableAudio) {
     document.querySelectorAll('[data-sound-toggle]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -264,34 +444,113 @@ export function bootCore() {
     });
   }
 
-  // Mobile Menu
+  initMobileMenu();
+  initWaFloatVisibility();
+  initTopbarState();
+}
+
+/* ------------------------------------------------------------------ *
+ * Mobile navigation sheet
+ * ------------------------------------------------------------------ */
+
+function initMobileMenu() {
   const menuBtn = document.getElementById('menuToggleBtn');
   const menuPop = document.getElementById('mobileMenu');
-  if (menuBtn && menuPop) {
-    menuBtn.addEventListener('click', () => {
-      const open = menuPop.classList.toggle('open');
-      menuBtn.setAttribute('aria-expanded', String(open));
-    });
-    menuPop.querySelectorAll('a, button').forEach(el => {
-      el.addEventListener('click', () => {
-        menuPop.classList.remove('open');
-        menuBtn.setAttribute('aria-expanded', 'false');
+  const backdrop = document.getElementById('menuBackdrop');
+  if (!menuBtn || !menuPop || menuBtn.dataset.bound === '1') return;
+  menuBtn.dataset.bound = '1';
+
+  let lastFocus = null;
+  let isOpen = false;
+
+  const open = () => {
+    if (isOpen) return;
+    isOpen = true;
+    lastFocus = document.activeElement;
+    if (backdrop) { backdrop.hidden = false; }
+    // Double rAF so the transition actually runs after `hidden` is removed.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        menuPop.classList.add('open');
+        if (backdrop) backdrop.classList.add('open');
       });
     });
-  }
+    menuBtn.setAttribute('aria-expanded', 'true');
+    menuBtn.setAttribute('aria-label', 'Close menu');
+    lockScroll();
+    const first = menuPop.querySelector('a, button');
+    if (first) first.focus();
+  };
 
-  // Close the menu when tapping outside it
-  document.addEventListener('click', e => {
-    if (menuPop?.classList.contains('open') && !menuPop.contains(e.target) && !menuBtn.contains(e.target)) {
-      menuPop.classList.remove('open');
-      menuBtn.setAttribute('aria-expanded', 'false');
+  const close = (restoreFocus = true) => {
+    if (!isOpen) return;
+    isOpen = false;
+    menuPop.classList.remove('open');
+    if (backdrop) backdrop.classList.remove('open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+    menuBtn.setAttribute('aria-label', 'Open menu');
+    unlockScroll();
+    if (backdrop) {
+      const done = () => { if (!isOpen) backdrop.hidden = true; };
+      backdrop.addEventListener('transitionend', done, { once: true });
+      setTimeout(done, 320);
     }
+    if (restoreFocus && lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+  };
+
+  menuBtn.addEventListener('click', () => (isOpen ? close() : open()));
+
+  if (backdrop) backdrop.addEventListener('click', () => close());
+
+  // Links close the sheet; mode/sound toggles stay open so the change is visible.
+  menuPop.querySelectorAll('a').forEach(el => {
+    el.addEventListener('click', () => close(false));
   });
 
-  window.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && menuPop && menuPop.classList.contains('open')) {
-      menuPop.classList.remove('open');
-      if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
-    }
+  document.addEventListener('keydown', e => {
+    if (!isOpen) return;
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key === 'Tab') trapFocus(menuPop, e);
   });
+
+  // Leaving mobile widths with the sheet open would trap the page behind it.
+  window.addEventListener('resize', () => {
+    if (isOpen && window.innerWidth > 860) close(false);
+  });
+}
+
+/* ------------------------------------------------------------------ *
+ * Floating WhatsApp button: hide while the contact panel is on screen
+ * ------------------------------------------------------------------ */
+
+function initWaFloatVisibility() {
+  const btn = document.getElementById('persistentWaBtn');
+  const contact = document.getElementById('contact');
+  if (!btn || !contact || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      btn.classList.toggle('is-hidden', entry.isIntersecting);
+    });
+  }, { threshold: 0.25 });
+  io.observe(contact);
+}
+
+/* ------------------------------------------------------------------ *
+ * Topbar shadow once the page is scrolled
+ * ------------------------------------------------------------------ */
+
+function initTopbarState() {
+  const bar = document.getElementById('siteTopbar');
+  if (!bar) return;
+  let ticking = false;
+  const update = () => {
+    bar.classList.toggle('is-stuck', window.scrollY > 8);
+    ticking = false;
+  };
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(update);
+  }, { passive: true });
+  update();
 }

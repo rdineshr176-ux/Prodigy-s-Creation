@@ -39,3 +39,9 @@ In the Vercel Dashboard -> **Deployments**, open the previous working deployment
 - [ ] Open `/` and `/demos/clinic/` on a 360px phone; confirm zero horizontal overflow.
 - [ ] Run `npm run qa` and verify Lighthouse Mobile scores (Fast >= 90, Cinematic >= 75).
 - [ ] Paste your live URL into WhatsApp / LinkedIn to verify the 1200x630 `og-default.png` share preview card.
+
+## Experience modes (mobile behaviour)
+- Phones default to **Fast** mode: text, photos and enquiry buttons load immediately, and three.js is never downloaded before the visitor asks for it.
+- Visitors can opt into **Cinematic** mode at any time from the menu (`Mode: Fast` -> `Mode: Cinematic`); the choice is remembered in `localStorage` under `pc_experience_mode`.
+- Reduced-motion preference, Data Saver, 2G/3G, low memory and missing WebGL always force Fast mode and cannot be overridden.
+- On the gym demo, the plate loader and camera director are Cinematic-only. Fast mode shows an explanatory note instead of dead buttons.
