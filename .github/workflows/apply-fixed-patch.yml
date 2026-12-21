@@ -1,0 +1,78 @@
+name: Apply fixed Prodigy bundle
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/apply-fixed-patch.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Reassemble and validate patch archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat patch/part-1.bin patch/part-2.bin patch/part-3.bin > /tmp/prodigy-fixed-patch.zip
+          python - <<'PY'
+          import zipfile
+          expected = {
+              "README-DEPLOY.md",
+              "assets/css/base.css",
+              "assets/css/components.css",
+              "assets/css/tokens.css",
+              "assets/js/core.js",
+              "assets/js/modes.js",
+              "assets/js/router.js",
+              "scripts/build.mjs",
+              "scripts/qa.mjs",
+          }
+          with zipfile.ZipFile("/tmp/prodigy-fixed-patch.zip") as archive:
+              names = set(archive.namelist())
+              if names != expected:
+                  raise SystemExit(f"Unexpected patch paths: {sorted(names)}")
+              bad = archive.testzip()
+              if bad:
+                  raise SystemExit(f"Corrupt ZIP member: {bad}")
+              archive.extractall("/tmp/prodigy-fixed-unpacked")
+          print("Patch archive verified:", len(expected), "files")
+          PY
+          cp -a /tmp/prodigy-fixed-unpacked/. "$GITHUB_WORKSPACE/"
+
+      - name: Build and run deployment checks
+        run: |
+          npm ci
+          node --check scripts/build.mjs
+          node --check scripts/qa.mjs
+          node --check assets/js/core.js
+          node --check assets/js/modes.js
+          node --check assets/js/router.js
+          npm run build
+          npm run check
+          npm run link-audit
+          npm run gate-test
+
+      - name: Commit clean source update
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf patch
+          rm -f .github/workflows/apply-fixed-patch.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Apply fixed Prodigy Creation bundle"
+          git push
