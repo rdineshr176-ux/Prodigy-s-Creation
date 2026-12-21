@@ -1,10 +1,25 @@
 {
   "name": "prodigys-creation",
-  "version": "5.0.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Prodigy's Creation \u2014 Dual-Platform (Desktop + Dedicated Mobile) 3D Web Suite for Vercel.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "dev": "npx vercel dev",
-    "deploy": "npx vercel --prod"
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check-prod.mjs",
+    "gate-test": "node scripts/gate-selftest.mjs",
+    "link-audit": "node scripts/link-audit.mjs",
+    "qa": "node scripts/qa.mjs",
+    "shots": "node scripts/shots.mjs",
+    "verify": "npm run build && npm run check && npm run link-audit && npm run gate-test && npm run qa",
+    "preview": "npx serve dist -l 4173"
+  },
+  "dependencies": {
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/space-grotesk": "^5.3.1",
+    "three": "^0.164.1"
   }
 }

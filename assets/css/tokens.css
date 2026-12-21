@@ -1,0 +1,107 @@
+/* Self-hosted Font Declarations (populated by scripts/fetch-vendor.sh / .ps1) */
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('/assets/fonts/space-grotesk-latin-400-normal.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('/assets/fonts/space-grotesk-latin-600-normal.woff2') format('woff2');
+  font-weight: 600; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('/assets/fonts/space-grotesk-latin-700-normal.woff2') format('woff2');
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('/assets/fonts/instrument-serif-latin-400-italic.woff2') format('woff2');
+  font-weight: 400; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/assets/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2');
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/assets/fonts/jetbrains-mono-latin-700-normal.woff2') format('woff2');
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+
+/* World Tokens (WCAG AA Contrast Verified) */
+:root {
+  --bg: #07080B;
+  --surface: #0E1118;
+  --surface-glass: rgba(14, 17, 24, 0.88);
+  --ink: #F2F4F8;
+  --muted: #A9B3C4;
+  --accent: #38BDF8;
+  --accent-ink: #060911;
+  --line: rgba(242, 244, 248, 0.16);
+  --ok: #34D399;
+  --err: #F87171;
+  --font-ui: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+body[data-world="clinic"] {
+  --bg: #F4F5F7;
+  --surface: #FFFFFF;
+  --surface-glass: rgba(255, 255, 255, 0.92);
+  --ink: #121A24;
+  --muted: #465466;
+  --accent: #6E5326;
+  --accent-ink: #FFFFFF;
+  --line: rgba(18, 26, 36, 0.15);
+}
+
+body[data-world="gym"] {
+  --bg: #0B0B0D;
+  --surface: #131419;
+  --surface-glass: rgba(19, 20, 25, 0.90);
+  --ink: #F2EFEA;
+  --muted: #B6B0A6;
+  --accent: #E06338;
+  --accent-ink: #0B0B0D;
+  --line: rgba(242, 239, 234, 0.16);
+}
+
+body[data-world="product"] {
+  --bg: #06080F;
+  --surface: #0D1220;
+  --surface-glass: rgba(13, 18, 32, 0.90);
+  --ink: #EEF2FF;
+  --muted: #A2AFCE;
+  --accent: #38BDF8;
+  --accent-ink: #06080F;
+  --line: rgba(56, 189, 248, 0.22);
+}
+
+body[data-world="product"][data-finish="copper"] {
+  --accent: #E06338;
+  --accent-ink: #0B0B0D;
+  --line: rgba(224, 99, 56, 0.28);
+}
+
+body[data-world="product"][data-finish="titanium"] {
+  --accent: #E2E8F0;
+  --accent-ink: #06080F;
+  --line: rgba(226, 232, 240, 0.28);
+}
+
+body[data-world="portfolio"] {
+  --bg: #060911;
+  --surface: #0D1424;
+  --surface-glass: rgba(13, 20, 36, 0.90);
+  --ink: #EEF2FF;
+  --muted: #9BA8C4;
+  --accent: #38BDF8;
+  --accent-ink: #060911;
+  --line: rgba(56, 189, 248, 0.22);
+}
