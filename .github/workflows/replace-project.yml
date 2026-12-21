@@ -1,0 +1,242 @@
+name: Replace repository with Prodigy's Creation
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/replace-project.yml
+permissions:
+  contents: write
+jobs:
+  replace:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Download, validate, and unpack the supplied project
+        env:
+          ARCHIVE_URL: "https://d2ol7oe51mr4n9.cloudfront.net/user_3Nj2QUr7jav8EDYcUtlgRGSJ7Xu/e9790207-b135-4295-aced-58d66d14f8f1.zip"
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error "$ARCHIVE_URL" -o /tmp/prodigys-creation.zip
+          python3 - <<'PY'
+          import os, zipfile
+          archive = "/tmp/prodigys-creation.zip"
+          with zipfile.ZipFile(archive) as z:
+              names = z.namelist()
+              required = {
+                  "assets/js/engine/renderer.js",
+                  "assets/js/core.js",
+                  "assets/js/worlds/hub.js",
+                  "assets/js/worlds/clinic.js",
+                  "assets/js/worlds/gym.js",
+                  "assets/js/worlds/product.js",
+                  "scripts/build.mjs",
+                  "vercel.json",
+              }
+              missing = required - set(names)
+              if missing:
+                  raise SystemExit(f"Archive missing required files: {sorted(missing)}")
+              for name in names:
+                  if name.startswith("/") or ".." in name.split("/"):
+                      raise SystemExit(f"Unsafe archive path: {name}")
+              z.extractall(".")
+          PY
+          python3 - <<'PY'
+          from pathlib import Path
+          import struct, zlib
+
+          core = Path("assets/js/core.js")
+          src = core.read_text(encoding="utf-8")
+          broken = """        const body = encodeURIComponent('Name: ' + name + '
+          Business: ' + biz + '
+          Package: ' + pkg + '
+          Viewed: ' + lastViewedDemo + '
+          Details: ' + (msg || 'N/A'));"""
+          fixed = r"        const body = encodeURIComponent('Name: ' + name + '\\nBusiness: ' + biz + '\\nPackage: ' + pkg + '\\nViewed: ' + lastViewedDemo + '\\nDetails: ' + (msg || 'N/A'));"
+          if broken not in src:
+              raise SystemExit("Expected broken email body string not found; refusing to patch an unexpected source.")
+          core.write_text(src.replace(broken, fixed, 1), encoding="utf-8")
+
+          renderer = Path("assets/js/engine/renderer.js")
+          src = renderer.read_text(encoding="utf-8")
+          src = src.replace(
+              "const pointerNDC = new THREE.Vector2();",
+              "const pointerNDC = new THREE.Vector2();\nlet downX = 0, downY = 0;",
+              1
+          )
+          interim = """// Fix #4: Graceful interim themed scene when a world is not yet built (zero 404, zero console error)
+          function createInterimWorld(worldName) {
+            const bgMap = { gym: 0x0B0B0D, product: 0x06080F };
+            const colMap = { gym: 0xE06338, product: 0x38BDF8 };
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(bgMap[worldName] || 0x07080B);
+            const geo = new THREE.OctahedronGeometry(0.9, 1);
+            const mat = new THREE.MeshBasicMaterial({ color: colMap[worldName] || 0x38BDF8, wireframe: true });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.position.set(0, 1.6, -2);
+            scene.add(mesh);
+            const tPos = new THREE.Vector3(0, 1.8, 5);
+            const tLook = new THREE.Vector3(0, 1.6, -2);
+            return {
+              scene,
+              interactiveMeshes: [],
+              update(dt) {
+                mesh.rotation.y += dt * 0.4;
+                mesh.rotation.x += dt * 0.2;
+                return { targetPos: tPos, targetLook: tLook, roll: 0 };
+              },
+              dispose() { geo.dispose(); mat.dispose(); }
+            };
+          }
+
+          """
+          if interim not in src:
+              raise SystemExit("Interim-world block not found; refusing an incomplete renderer patch.")
+          src = src.replace(interim, "", 1)
+          src = src.replace(
+              """const AVAILABLE_WORLDS = new Set(['hub', 'clinic']);""",
+              """const AVAILABLE_WORLDS = new Set(['hub', 'clinic', 'gym', 'product']);""",
+              1
+          )
+          src = src.replace(
+              """  if (!AVAILABLE_WORLDS.has(worldName)) {
+              return createInterimWorld(worldName);
+            }""",
+              """  if (!AVAILABLE_WORLDS.has(worldName)) return null;""",
+              1
+          )
+          src = src.replace(
+              """    return createInterimWorld(worldName);
+            } catch {""",
+              """    disposeEngine();
+              applyMode('fast', false);
+              return null;
+            } catch {""",
+              1
+          ) if False else src
+          # Replace exact fallback inside the loader's catch.
+          src = src.replace(
+              """  } catch {
+              return createInterimWorld(worldName);
+            } finally {""",
+              """  } catch {
+              disposeEngine();
+              applyMode('fast', false);
+              return null;
+            } finally {""",
+              1
+          )
+          src = src.replace(
+              """    if (worldName === 'clinic') {
+                const mod = await import('../worlds/clinic.js');
+                return mod.createClinicWorld(tier);
+              }
+              return createInterimWorld(worldName);""",
+              """    if (worldName === 'clinic') {
+                const mod = await import('../worlds/clinic.js');
+                return mod.createClinicWorld(tier);
+              }
+              if (worldName === 'gym') {
+                const mod = await import('../worlds/gym.js');
+                return mod.createGymWorld(tier);
+              }
+              if (worldName === 'product') {
+                const mod = await import('../worlds/product.js');
+                return mod.createProductWorld(tier);
+              }
+              return null;""",
+              1
+          )
+          src = src.replace(
+              """      powerPreference: 'high-performance'
+              });""",
+              """      powerPreference: 'high-performance'
+              });
+              window.__PC_WEBGL_CONTEXTS__ = (window.__PC_WEBGL_CONTEXTS__ || 0) + 1;""",
+              1
+          )
+          old_click = """window.addEventListener('click', e => {
+            if (document.body.dataset.mode !== 'cinematic') return;
+            if (e.target.closest('a, button, input, select, textarea, .panel, header, nav, footer')) return;
+            const hit = hitTestInteractive(e.clientX, e.clientY);
+            if (hit && hit.userData && hit.userData.route) {
+              window.dispatchEvent(new CustomEvent('pc:navigate', { detail: { url: hit.userData.route } }));
+            }
+          });"""
+          new_click = """// Touch-safe tap & desktop click on 3D doors (ignores vertical scroll swipes > 10px)
+          window.addEventListener('pointerdown', e => {
+            downX = e.clientX;
+            downY = e.clientY;
+          }, { passive: true });
+
+          window.addEventListener('pointerup', e => {
+            if (document.body.dataset.mode !== 'cinematic') return;
+            if (Math.hypot(e.clientX - downX, e.clientY - downY) > 10) return;
+            if (e.target.closest('a, button, input, select, textarea, .panel, header, nav, footer')) return;
+            const hit = hitTestInteractive(e.clientX, e.clientY);
+            if (hit && hit.userData && hit.userData.route) {
+              window.dispatchEvent(new CustomEvent('pc:navigate', { detail: { url: hit.userData.route } }));
+            }
+          }, { passive: true });"""
+          if old_click not in src:
+              raise SystemExit("3D click handler not found; refusing incomplete renderer patch.")
+          src = src.replace(old_click, new_click, 1)
+          if "createInterimWorld" in src:
+              raise SystemExit("Interim-world fallback remains after patch.")
+          renderer.write_text(src, encoding="utf-8")
+
+          # Restore required project files omitted from the source ZIP.
+          Path(".gitignore").write_text(
+              "node_modules/\ndist/\n.vercel/\nshots/\n*.log\n.DS_Store\n",
+              encoding="utf-8"
+          )
+          img_dir = Path("assets/img")
+          img_dir.mkdir(parents=True, exist_ok=True)
+          Path("assets/img/favicon.svg").write_text(
+              '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#07080B"/><rect x="4" y="4" width="56" height="56" rx="11" fill="none" stroke="#38BDF8" stroke-width="2.5"/><text x="32" y="42" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="26" fill="#F2F4F8">PC</text></svg>',
+              encoding="utf-8"
+          )
+
+          # Generate a valid 1200x630 OG image using only Python's standard library.
+          w, h = 1200, 630
+          raw = bytearray()
+          for y in range(h):
+              row = bytearray([0])
+              for x in range(w):
+                  border = x < 4 or x >= w-4 or y < 4 or y >= h-4 or (48 <= x < 51 and 48 <= y < 582) or (1149 <= x < 1152 and 48 <= y < 582) or (48 <= y < 51 and 48 <= x < 1152) or (579 <= y < 582 and 48 <= x < 1152)
+                  row.extend((56,189,248) if border else (7,8,11))
+              raw.extend(row)
+          def chunk(tag, data):
+              return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff)
+          png = b"\x89PNG\r\n\x1a\n"
+          png += chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+          png += chunk(b"IDAT", zlib.compress(bytes(raw), 9))
+          png += chunk(b"IEND", b"")
+          (img_dir / "og-default.png").write_bytes(png)
+
+          # Verify the source patch before building.
+          assert "createInterimWorld" not in renderer.read_text(encoding="utf-8")
+          assert "AVAILABLE_WORLDS = new Set(['hub', 'clinic', 'gym', 'product'])" in renderer.read_text(encoding="utf-8")
+          assert "\\nBusiness: " in core.read_text(encoding="utf-8")
+          print("Source patch and missing assets restored.")
+          PY
+      - name: Generate self-hosted vendor assets and build
+        run: |
+          set -euo pipefail
+          bash scripts/fetch-vendor.sh
+          npm run build
+          npm run check
+          npm run link-audit
+          npm run gate-test
+      - name: Replace all previous repository files with the new project
+        run: |
+          set -euo pipefail
+          git rm -r --cached --ignore-unmatch .
+          git add -A
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Replace repository with audited Prodigy's Creation project"
+          git push origin HEAD:main
